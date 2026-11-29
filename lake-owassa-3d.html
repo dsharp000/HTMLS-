@@ -87,6 +87,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
 }
 .lbl.water { background: none; box-shadow: none; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: 0.22em;
   text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,40,70,0.7); transform: translate(-50%, -50%); }
+.lbl.home { background: #d8445c; color: #fff; }
 .lbl.north { background: #13201f; color: #fff; font-family: var(--font-data); }
 .lbl small { font-weight: 400; color: #4c5b5a; }
 
@@ -112,6 +113,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     <summary>Lake facts</summary>
     <dl>
       <dt>Surface area</dt><dd>275 acres</dd>
+      <dt>Length</dt><dd id="lenMi">≈ 1.5 mi</dd>
       <dt>Max depth</dt><dd>≈ 24 ft</dd>
       <dt>Volume</dt><dd>1.12 billion gal</dd>
       <dt>Mean depth</dt><dd id="meanDepth">≈ 12.5 ft</dd>
@@ -120,7 +122,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
       <dt>Watershed</dt><dd>Paulins Kill</dd>
       <dt>Fed by</dt><dd>Kittatinny runoff, Bear Swamp</dd>
     </dl>
-    <p class="note">This is a stylized model, not a survey map. The shoreline is an approximation sized to the true 275 acres, and the depths are fitted to the published 24 ft maximum and 1.12 billion gallon volume. The swamp, outlet and road positions are approximate.</p>
+    <p class="note">The shoreline and roads are traced from Google Maps and scaled so the lake covers its published 275 acres. No public depth survey was available, so the lake bed is modelled: it deepens with distance from shore and is fitted to the published 24 ft maximum and 1.12 billion gallon volume.</p>
   </details>
 </section>
 
@@ -142,6 +144,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   <div class="row">
     <label class="check" for="water"><input id="water" type="checkbox" checked> Water surface</label>
     <label class="check" for="labels"><input id="labels" type="checkbox" checked> Labels</label>
+    <button id="cove" type="button">Fly to cove</button>
     <button id="reset" type="button">Reset view</button>
   </div>
 </section>
@@ -161,19 +164,38 @@ button:hover { border-color: var(--accent); color: var(--accent); }
 <script>
 (function () {
   "use strict";
-  // ---------- Units: metres. Scene x = along the lake's long axis (toward NE), z = across (+z toward SE, -z toward NW / Kittatinny Ridge).
+  // ---------- Units: metres. North-up: scene x = east, scene z = south (so -z is north).
+  // Shoreline traced from a Google Maps screenshot, then scaled so the traced area equals 275 acres.
   const FT = 3.28084;
-  const L = 2800;                       // modelled lake length (m)
-  const TARGET_AREA = 275 * 4046.86;    // 275 acres in m²
-  const MAX_DEPTH = 24 / FT;            // 24 ft
-  const VOLUME = 1.12e9 * 0.00378541;   // gallons → m³
+  const TARGET_AREA = 275 * 4046.86;
+  const MAX_DEPTH = 24 / FT;
+  const VOLUME = 1.12e9 * 0.00378541;
   const SURFACE_FT = 866;
-  const AXIS_BEARING = 40;              // long axis runs roughly NE–SW, parallel to the ridge
-  const U0 = -2300, U1 = 2300, V0 = -1700, V1 = 1100, STEP = 20;
+  const RAW = [[440.9,-927.7],[654.6,-808.8],[703.0,-742.7],[727.3,-692.1],[736.1,-685.4],[780.1,-683.2],[804.3,-707.5],[811.0,-725.1],[839.6,-733.9],[855.0,-727.3],[850.6,-687.6],[868.2,-659.0],[817.6,-553.3],[802.1,-535.7],[738.3,-489.4],[742.7,-456.4],[755.9,-443.2],[771.3,-441.0],[777.9,-430.0],[753.7,-372.7],[777.9,-273.6],[819.8,-214.1],[822.0,-194.3],[802.1,-170.1],[764.7,-165.7],[742.7,-154.7],[727.3,-139.2],[709.6,-104.0],[707.4,-66.6],[692.0,-48.9],[564.3,23.7],[553.3,17.1],[551.1,8.3],[579.7,-137.0],[559.9,-152.4],[557.7,-196.5],[540.1,-231.7],[520.2,-249.4],[482.8,-253.8],[443.1,-238.3],[414.5,-218.5],[291.2,-66.6],[240.5,-37.9],[185.5,61.2],[121.6,133.9],[117.2,162.5],[79.7,188.9],[-116.3,429.0],[-292.5,574.4],[-343.1,658.1],[-396.0,726.3],[-525.9,913.5],[-583.2,1030.3],[-618.4,1122.8],[-642.7,1142.6],[-757.2,1131.6],[-770.4,1122.8],[-783.6,1091.9],[-779.2,1032.5],[-785.8,981.8],[-814.5,900.3],[-814.5,884.9],[-807.9,862.9],[-794.6,851.9],[-777.0,781.4],[-777.0,774.8],[-790.2,766.0],[-792.4,757.2],[-783.6,741.8],[-766.0,737.3],[-748.4,669.1],[-750.6,658.1],[-728.6,594.2],[-706.5,431.2],[-693.3,400.4],[-655.9,332.1],[-592.0,274.8],[-556.8,166.9],[-530.3,140.5],[-492.9,118.5],[-426.8,63.4],[-358.6,-48.9],[-292.5,-115.0],[-277.1,-156.9],[-263.8,-172.3],[-189.0,-225.1],[-136.1,-251.6],[-43.6,-363.9],[57.7,-427.8],[70.9,-478.4],[99.6,-498.2],[115.0,-542.3],[176.6,-608.4],[185.5,-674.4]];
+  // Screenshot pixel → metres (same transform the shoreline used)
+  const MPP = 2.2024641745562668, PCX = 602.797, PCY = 802.218;
+  const px = (x, y) => [(x - PCX) * MPP, (y - PCY) * MPP];
 
-  let BASE = 260, Q = 1;
+  // Smooth the traced outline a little (Chaikin) so the corners of the trace don't show.
+  let POLY = RAW;
+  for (let k = 0; k < 2; k++) {
+    const out = [];
+    for (let i = 0; i < POLY.length; i++) {
+      const a = POLY[i], b = POLY[(i + 1) % POLY.length];
+      out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+    }
+    POLY = out;
+  }
+  const N = POLY.length;
 
-  // ---------- deterministic noise
+  const X0 = -1750, X1 = 1750, Z0 = -1700, Z1 = 1700, STEP = 16;
+
+  // Lake long axis (SW → NE) and the across-lake direction toward SE
+  const AX = Math.atan2(px(850, 450)[0] - px(280, 1320)[0], -(px(850, 450)[1] - px(280, 1320)[1]));
+  const PX = Math.cos(AX), PZ = Math.sin(AX);                 // unit vector toward SE
+  const across = (x, z) => x * PX + z * PZ;                   // + toward SE, − toward NW (Kittatinny Ridge)
+
+  // ---------- noise
   function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
   function vnoise(x, y) {
     const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
@@ -184,74 +206,64 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   function fbm(x, y) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < 4; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s / 0.9375; }
   const smooth = (e0, e1, x) => { const t = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1); return t * t * (3 - 2 * t); };
 
-  // ---------- lake shape
-  function cOff(t) { return 45 * Math.sin(2 * Math.PI * t + 0.4) + 20 * Math.sin(5 * Math.PI * t); }
-  function wBase(t) {
-    if (t <= 0 || t >= 1) return 0;
-    return BASE * Math.pow(Math.sin(Math.PI * t), 0.55) * (1 + 0.18 * Math.sin(2.6 * Math.PI * t + 0.5) + 0.08 * Math.sin(7 * Math.PI * t + 1));
-  }
-  function halfW(t, side) {
-    const w = wBase(t);
-    return side > 0 ? w * (1 + 0.45 * Math.exp(-(((t - 0.3) / 0.05) ** 2)))
-                    : w * (1 + 0.25 * Math.exp(-(((t - 0.72) / 0.06) ** 2)));
-  }
-  function lakeAt(u, v) {
-    const t = u / L + 0.5;
-    if (t > 0 && t < 1) {
-      const c = cOff(t), dv = v - c, hw = halfW(t, dv >= 0 ? 1 : -1);
-      if (Math.abs(dv) < hw) {
-        const s = Math.abs(dv) / hw;
-        const raw = Math.pow(1 - s * s, 0.75) * (0.45 + 0.55 * Math.exp(-(((t - 0.62) / 0.25) ** 2))) * Math.pow(Math.sin(Math.PI * t), 0.3);
-        return { inside: true, raw, t };
-      }
-      return { inside: false, d: Math.abs(dv) - hw, t };
+  // ---------- polygon tests
+  function insidePoly(x, z) {
+    let c = false;
+    for (let i = 0, j = N - 1; i < N; j = i++) {
+      const xi = POLY[i][0], zi = POLY[i][1], xj = POLY[j][0], zj = POLY[j][1];
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
     }
-    const eu = t <= 0 ? -L / 2 : L / 2, ev = cOff(t <= 0 ? 0 : 1);
-    return { inside: false, d: Math.hypot(u - eu, v - ev), t };
+    return c;
   }
-  const rawNorm = { max: 1 };
-  function depthAt(raw) { return MAX_DEPTH * Math.pow(raw / rawNorm.max, Q); }
+  function shoreDist(x, z) {
+    let best = 1e12;
+    for (let i = 0, j = N - 1; i < N; j = i++) {
+      const ax = POLY[j][0], az = POLY[j][1], bx = POLY[i][0], bz = POLY[i][1];
+      const dx = bx - ax, dz = bz - az;
+      let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz);
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = ax + t * dx - x, ez = az + t * dz - z, d = ex * ex + ez * ez;
+      if (d < best) best = d;
+    }
+    return Math.sqrt(best);
+  }
+  function lakeAt(x, z) { return { inside: insidePoly(x, z), d: shoreDist(x, z) }; }
 
-  // Fit width to 275 acres, then fit the depth curve to the published volume.
+  // ---------- fit the depth curve: deepest = 24 ft, average depth set by the 1.12 billion gallon volume
+  let DMAX = 1, Q = 1;
+  const depthOf = (d) => MAX_DEPTH * Math.pow(Math.min(d / DMAX, 1), Q);
   (function fit() {
-    const S = 10;
-    for (let pass = 0; pass < 2; pass++) {
-      let n = 0;
-      for (let u = -L / 2; u <= L / 2; u += S) for (let v = -700; v <= 700; v += S) if (lakeAt(u, v).inside) n++;
-      BASE *= TARGET_AREA / (n * S * S);
-    }
-    const raws = [];
-    for (let u = -L / 2; u <= L / 2; u += S) for (let v = -700; v <= 700; v += S) { const r = lakeAt(u, v); if (r.inside) raws.push(r.raw); }
-    rawNorm.max = Math.max.apply(null, raws);
+    const S = 12, ds = [];
+    for (let x = -1000; x <= 1000; x += S) for (let z = -1100; z <= 1250; z += S) if (insidePoly(x, z)) ds.push(shoreDist(x, z));
+    DMAX = Math.max.apply(null, ds);
     const targetMean = VOLUME / TARGET_AREA;
-    let lo = 0.1, hi = 4;
+    let lo = 0.05, hi = 4;
     for (let i = 0; i < 40; i++) {
       Q = (lo + hi) / 2;
-      let sum = 0; for (const r of raws) sum += depthAt(r);
-      const mean = sum / raws.length;
-      if (mean > targetMean) lo = Q; else hi = Q;
+      let sum = 0; for (const d of ds) sum += depthOf(d);
+      if (sum / ds.length > targetMean) lo = Q; else hi = Q;
     }
     document.getElementById("meanDepth").textContent = "≈ " + (targetMean * FT).toFixed(1) + " ft";
+    // length along the long axis
+    const ax = Math.sin(AX), az = -Math.cos(AX);
+    let mn = 1e9, mx = -1e9;
+    for (const p of POLY) { const s = p[0] * ax + p[1] * az; mn = Math.min(mn, s); mx = Math.max(mx, s); }
+    document.getElementById("lenMi").textContent = "≈ " + ((mx - mn) / 1609.34).toFixed(2) + " mi";
   })();
 
-  // ---------- terrain height (true metres relative to the lake surface)
-  const SW_U = L / 2 + 320, SW_V = cOff(1) + 20; // Bear Swamp (approximate)
-  function swampW(u, v) { return 1 - smooth(180, 420, Math.hypot((u - SW_U) * 0.7, v - SW_V)); }
-  function landH(u, v, d) {
+  // ---------- terrain (true metres relative to the lake surface)
+  function landH(x, z, d) {
+    const v = across(x, z);
     let h = 1.2 + 7 * (1 - Math.exp(-d / 140));
-    const ridge = 215 / (1 + Math.exp((v + 1150) / 230));
+    const ridge = 215 / (1 + Math.exp((v + 950) / 230));
     h += ridge;
-    h += (fbm(u / 650 + 3, v / 650) - 0.5) * 60 * smooth(0, 450, d) * (0.35 + ridge / 215);
-    h += (fbm(u / 140, v / 140) - 0.5) * 6 * smooth(0, 120, d);
-    h = Math.max(h, 1.0);
-    const sw = swampW(u, v);
-    if (sw > 0) h = h * (1 - sw) + (0.7 + 0.5 * vnoise(u / 40, v / 40)) * sw;
-    return h;
+    h += (fbm(x / 650 + 3, z / 650) - 0.5) * 60 * smooth(0, 450, d) * (0.35 + ridge / 215);
+    h += (fbm(x / 140, z / 140) - 0.5) * 6 * smooth(0, 120, d);
+    return Math.max(h, 1.0);
   }
-  function heightAt(u, v) {
-    const r = lakeAt(u, v);
-    if (r.inside) return -Math.max(depthAt(r.raw), 0.15);
-    return landH(u, v, r.d);
+  function heightAt(x, z) {
+    const r = lakeAt(x, z);
+    return r.inside ? -Math.max(depthOf(r.d), 0.15) : landH(x, z, r.d);
   }
 
   // ---------- three.js setup
@@ -268,9 +280,9 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.47;
-  controls.minDistance = 400;
+  controls.minDistance = 250;
   controls.maxDistance = 9000;
-  const HOME = { pos: new THREE.Vector3(750, 1900, 3000), target: new THREE.Vector3(0, 0, -150) };
+  const HOME = { pos: new THREE.Vector3(PX * 1500 + 500, 2700, PZ * 1500 + 1300), target: new THREE.Vector3(0, 0, 0) };
   function resetView() { camera.position.copy(HOME.pos); controls.target.copy(HOME.target); controls.update(); }
   resetView();
 
@@ -279,42 +291,39 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   sun.position.set(1800, 2600, 1400);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -3000, right: 3000, top: 2600, bottom: -2600, near: 100, far: 8000 });
+  Object.assign(sun.shadow.camera, { left: -2600, right: 2600, top: 2600, bottom: -2600, near: 100, far: 8000 });
   sun.shadow.bias = -0.0008;
   scene.add(sun);
 
   // ---------- terrain mesh
-  const NX = Math.round((U1 - U0) / STEP), NZ = Math.round((V1 - V0) / STEP);
-  const geo = new THREE.PlaneGeometry(U1 - U0, V1 - V0, NX, NZ);
+  const NX = Math.round((X1 - X0) / STEP), NZ = Math.round((Z1 - Z0) / STEP);
+  const geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, NX, NZ);
   geo.rotateX(-Math.PI / 2);
-  geo.translate((U0 + U1) / 2, 0, (V0 + V1) / 2);
+  geo.translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
   const pos = geo.attributes.position;
   const trueH = new Float32Array(pos.count);
   const colors = new Float32Array(pos.count * 3);
   const C = (hex) => new THREE.Color(hex);
   const pal = {
     sand: C(0xc8b98e), meadow: C(0x8fae6b), forest: C(0x557f47), deep: C(0x3c6237), rock: C(0x8b8a78),
-    swamp: C(0x6c7a45), b0: C(0xb9dbe6), b1: C(0x7fbcd3), b2: C(0x4592b6), b3: C(0x1f6391)
+    b0: C(0xb9dbe6), b1: C(0x7fbcd3), b2: C(0x4592b6), b3: C(0x1f6391)
   };
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
-    const u = pos.getX(i), v = pos.getZ(i);
-    const r = lakeAt(u, v);
+    const x = pos.getX(i), z = pos.getZ(i);
+    const r = lakeAt(x, z);
     let h;
     if (r.inside) {
-      h = -Math.max(depthAt(r.raw), 0.15);
+      h = -Math.max(depthOf(r.d), 0.15);
       const ft = -h * FT;
       tmp.copy(ft < 6 ? pal.b0 : ft < 12 ? pal.b1 : ft < 18 ? pal.b2 : pal.b3);
     } else {
-      h = landH(u, v, r.d);
-      if (r.d < 14) tmp.copy(pal.sand);
+      h = landH(x, z, r.d);
+      if (r.d < 10) tmp.copy(pal.sand);
       else if (h < 14) tmp.copy(pal.meadow).lerp(pal.forest, smooth(4, 14, h));
       else if (h < 110) tmp.copy(pal.forest).lerp(pal.deep, smooth(14, 110, h));
       else tmp.copy(pal.deep).lerp(pal.rock, smooth(150, 215, h) * 0.75);
-      const sw = swampW(u, v);
-      if (sw > 0) tmp.lerp(pal.swamp, sw);
-      const n = (vnoise(u / 55, v / 55) - 0.5) * 0.12;
-      tmp.offsetHSL(0, 0, n);
+      tmp.offsetHSL(0, 0, (vnoise(x / 55, z / 55) - 0.5) * 0.12);
     }
     trueH[i] = h;
     colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
@@ -325,75 +334,116 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   terrain.castShadow = true;
   scene.add(terrain);
 
-  // ---------- diorama skirt (the cut sides of the block)
+  // ---------- diorama skirt
   const edgeIdx = [];
-  for (let x = 0; x <= NX; x++) edgeIdx.push(x);                                  // NW edge
-  for (let z = 1; z <= NZ; z++) edgeIdx.push(z * (NX + 1) + NX);                    // NE edge
-  for (let x = NX - 1; x >= 0; x--) edgeIdx.push(NZ * (NX + 1) + x);               // SE edge
-  for (let z = NZ - 1; z >= 0; z--) edgeIdx.push(z * (NX + 1));                     // SW edge
+  for (let x = 0; x <= NX; x++) edgeIdx.push(x);
+  for (let z = 1; z <= NZ; z++) edgeIdx.push(z * (NX + 1) + NX);
+  for (let x = NX - 1; x >= 0; x--) edgeIdx.push(NZ * (NX + 1) + x);
+  for (let z = NZ - 1; z >= 0; z--) edgeIdx.push(z * (NX + 1));
   const skirtGeo = new THREE.BufferGeometry();
   const skPos = new Float32Array(edgeIdx.length * 2 * 3);
   const skIdx = [];
-  for (let k = 0; k < edgeIdx.length - 1; k++) {
-    const a = k * 2, b = a + 1, c = a + 2, d = a + 3;
-    skIdx.push(a, b, c, c, b, d);
-  }
+  for (let k = 0; k < edgeIdx.length - 1; k++) { const a = k * 2; skIdx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
   skirtGeo.setAttribute("position", new THREE.BufferAttribute(skPos, 3));
   skirtGeo.setIndex(skIdx);
   const skirt = new THREE.Mesh(skirtGeo, new THREE.MeshLambertMaterial({ color: 0x7a6650, side: THREE.DoubleSide }));
   scene.add(skirt);
 
-  // ---------- water
-  const waterGeo = new THREE.PlaneGeometry(L + 140, 1100, 1, 1);
+  // ---------- water (a flat sheet; land is always above it, so only the lake shows through)
+  const waterGeo = new THREE.PlaneGeometry(1900, 2300, 1, 1);
   waterGeo.rotateX(-Math.PI / 2);
   const water = new THREE.Mesh(waterGeo, new THREE.MeshPhongMaterial({
     color: 0x3f8fbd, transparent: true, opacity: 0.5, shininess: 90, specular: 0x99c9e6, depthWrite: false
   }));
-  water.position.set(0, 0, cOff(0.5));
+  water.position.set(20, 0, 100);
   water.renderOrder = 2;
   scene.add(water);
 
-  // ---------- trees, houses, road, outlet stream
-  const trees = [];
-  for (let i = 0; i < 5200 && trees.length < 2600; i++) {
-    const u = U0 + 40 + hash(i, 1.7) * (U1 - U0 - 80), v = V0 + 40 + hash(i, 9.3) * (V1 - V0 - 80);
-    const r = lakeAt(u, v);
-    if (r.inside || r.d < 30 || swampW(u, v) > 0.25) continue;
-    const h = landH(u, v, r.d);
-    const keep = h > 25 ? 0.9 : 0.35 + 0.35 * fbm(u / 300, v / 300);
-    if (hash(i, 4.4) > keep) continue;
-    if (v > 0 && Math.abs(v - roadV(u)) < 30) continue;
-    trees.push({ u, v, s: 0.7 + hash(i, 2.2) * 0.7 });
+  // ---------- roads traced from the map (pixel coords)
+  const TURNPIKE = [[-60,870],[0,855],[130,822],[280,742],[385,640],[600,472],[700,400],[810,312],[1040,125],[1120,60]].map((p) => px(p[0], p[1]));
+  const SHORE_RD = [[300,1420],[330,1330],[390,1220],[470,1110],[560,1000],[650,890],[720,790],[790,705],[830,690],[855,720],[845,790],[870,830],[960,825],[1060,815],[1130,812]].map((p) => px(p[0], p[1]));
+  const OUTLET = [[310,1318],[306,1380],[300,1450],[296,1520],[300,1600],[290,1700]].map((p) => px(p[0], p[1]));
+  const COVE = px(895, 750), HOME_PIN = px(962, 772);
+
+  // ---------- trees and houses
+  function nearRoad(x, z, roads, w) {
+    for (const r of roads) for (let i = 1; i < r.length; i++) {
+      const a = r[i - 1], b = r[i], dx = b[0] - a[0], dz = b[1] - a[1];
+      let t = ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz); t = Math.max(0, Math.min(1, t));
+      if (Math.hypot(a[0] + t * dx - x, a[1] + t * dz - z) < w) return true;
+    }
+    return false;
   }
-  function roadV(u) {
-    const t = Math.min(Math.max(u / L + 0.5, 0.02), 0.98);
-    return cOff(t) + halfW(t, 1) + 70;
+  const trees = [];
+  for (let i = 0; i < 7000 && trees.length < 2800; i++) {
+    const x = X0 + 40 + hash(i, 1.7) * (X1 - X0 - 80), z = Z0 + 40 + hash(i, 9.3) * (Z1 - Z0 - 80);
+    const r = lakeAt(x, z);
+    if (r.inside || r.d < 28) continue;
+    const h = landH(x, z, r.d);
+    const keep = h > 25 ? 0.9 : 0.35 + 0.35 * fbm(x / 300, z / 300);
+    if (hash(i, 4.4) > keep) continue;
+    if (nearRoad(x, z, [TURNPIKE, SHORE_RD], 26)) continue;
+    trees.push({ x, z, s: 0.7 + hash(i, 2.2) * 0.7 });
   }
   const treeMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(9, 26, 6), new THREE.MeshLambertMaterial({ color: 0x2f5a2f }), trees.length);
   treeMesh.castShadow = true;
   scene.add(treeMesh);
 
+  // Cottages ringing the shore: walk the outline and set one back from the water every ~75 m
   const houses = [];
-  for (let k = 0; k < 46; k++) {
-    const t = 0.06 + (k / 45) * 0.88 + (hash(k, 3) - 0.5) * 0.012;
-    const u = (t - 0.5) * L;
-    const c = cOff(t);
-    if (k % 3 === 2) houses.push({ u, v: c - halfW(t, -1) - 35, rot: hash(k, 8) });
-    else houses.push({ u, v: c + halfW(t, 1) + 38, rot: hash(k, 8) });
+  let acc = 0;
+  for (let i = 0; i < N; i++) {
+    const a = POLY[i], b = POLY[(i + 1) % N], seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    acc += seg;
+    if (acc < 75) continue;
+    acc = 0;
+    const nx = -(b[1] - a[1]) / seg, nz = (b[0] - a[0]) / seg;
+    for (const sgn of [1, -1]) {
+      const x = a[0] + nx * 34 * sgn, z = a[1] + nz * 34 * sgn;
+      if (!insidePoly(x, z) && shoreDist(x, z) > 22) { houses.push({ x, z, rot: Math.atan2(nz, nx) }); break; }
+    }
   }
   const houseMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(16, 10, 12), new THREE.MeshLambertMaterial({ color: 0xf1ece2 }), houses.length);
   const roofMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(12, 7, 4), new THREE.MeshLambertMaterial({ color: 0x8a3d2e }), houses.length);
   houseMesh.castShadow = roofMesh.castShadow = true;
   scene.add(houseMesh, roofMesh);
 
-  let road = null, stream = null;
+  // Pin for Cottage Ave & Pond Lily
+  const pin = new THREE.Group();
+  const pinHead = new THREE.Mesh(new THREE.SphereGeometry(16, 20, 14), new THREE.MeshLambertMaterial({ color: 0xd8445c }));
+  pinHead.position.y = 70;
+  const pinStem = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 60, 8), new THREE.MeshLambertMaterial({ color: 0x5a2a32 }));
+  pinStem.position.y = 30;
+  pin.add(pinHead, pinStem);
+  scene.add(pin);
+
   const roadMat = new THREE.MeshLambertMaterial({ color: 0x5e5a54 });
+  const lanesMat = new THREE.MeshLambertMaterial({ color: 0x7d786f });
   const streamMat = new THREE.MeshLambertMaterial({ color: 0x3f8fbd });
+  const dyn = [];
 
   // ---------- rebuild everything that depends on exaggeration
   let landEx = 2.5, depthEx = 30;
   const yOf = (h) => (h >= 0 ? h * landEx : h * depthEx);
   const dummy = new THREE.Object3D();
+  function tube(points, radius, mat, lift, minH) {
+    const v = points.map((p) => new THREE.Vector3(p[0], yOf(Math.max(heightAt(p[0], p[1]), minH)) + lift, p[1]));
+    const curve = new THREE.CatmullRomCurve3(v);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, points.length * 16, radius, 5, false), mat);
+    m.receiveShadow = true;
+    scene.add(m); dyn.push(m);
+  }
+  function densify(pts, step) {
+    const out = [];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+      for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+  const TP_D = densify(TURNPIKE, 40), SR_D = densify(SHORE_RD, 30), OUT_D = densify(OUTLET, 30);
+
   function rebuild() {
     for (let i = 0; i < pos.count; i++) pos.setY(i, yOf(trueH[i]));
     pos.needsUpdate = true;
@@ -401,99 +451,92 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     geo.computeBoundingSphere();
 
     const bottom = -MAX_DEPTH * depthEx - 60;
-    edgeIdx.forEach((vi, k) => {
-      const x = pos.getX(vi), z = pos.getZ(vi), y = pos.getY(vi);
-      skPos.set([x, y, z, x, bottom, z], k * 6);
-    });
+    edgeIdx.forEach((vi, k) => { const x = pos.getX(vi), z = pos.getZ(vi); skPos.set([x, pos.getY(vi), z, x, bottom, z], k * 6); });
     skirtGeo.attributes.position.needsUpdate = true;
     skirtGeo.computeVertexNormals();
     skirtGeo.computeBoundingSphere();
 
     trees.forEach((t, i) => {
-      dummy.position.set(t.u, yOf(heightAt(t.u, t.v)) + 13 * t.s, t.v);
+      dummy.position.set(t.x, yOf(heightAt(t.x, t.z)) + 13 * t.s, t.z);
       dummy.scale.setScalar(t.s); dummy.rotation.set(0, 0, 0); dummy.updateMatrix();
       treeMesh.setMatrixAt(i, dummy.matrix);
     });
     treeMesh.instanceMatrix.needsUpdate = true;
 
     houses.forEach((hs, i) => {
-      const y = yOf(heightAt(hs.u, hs.v));
+      const y = yOf(heightAt(hs.x, hs.z));
       dummy.scale.setScalar(1);
-      dummy.position.set(hs.u, y + 5, hs.v); dummy.rotation.set(0, hs.rot * 0.6 - 0.3, 0); dummy.updateMatrix();
+      dummy.position.set(hs.x, y + 5, hs.z); dummy.rotation.set(0, -hs.rot, 0); dummy.updateMatrix();
       houseMesh.setMatrixAt(i, dummy.matrix);
-      dummy.position.set(hs.u, y + 13.5, hs.v); dummy.rotation.set(0, hs.rot * 0.6 - 0.3 + Math.PI / 4, 0); dummy.updateMatrix();
+      dummy.position.set(hs.x, y + 13.5, hs.z); dummy.rotation.set(0, -hs.rot + Math.PI / 4, 0); dummy.updateMatrix();
       roofMesh.setMatrixAt(i, dummy.matrix);
     });
     houseMesh.instanceMatrix.needsUpdate = roofMesh.instanceMatrix.needsUpdate = true;
 
-    if (road) { scene.remove(road); road.geometry.dispose(); }
-    const rp = [];
-    for (let u = -L / 2 - 500; u <= L / 2 + 150; u += 40) {
-      let v = roadV(u);
-      if (u < -L / 2 + 60) v = roadV(-L / 2 + 60) + (u + L / 2 - 60) * 0.25;
-      rp.push(new THREE.Vector3(u, yOf(heightAt(u, v)) + 2.5, v));
-    }
-    road = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp), 240, 5, 5, false), roadMat);
-    road.receiveShadow = true;
-    scene.add(road);
+    while (dyn.length) { const m = dyn.pop(); scene.remove(m); m.geometry.dispose(); }
+    tube(TP_D, 6.5, roadMat, 3, 1);
+    tube(SR_D, 4.5, lanesMat, 2.5, 1);
+    tube(OUT_D, 5, streamMat, 1.5, 0.5);
 
-    if (stream) { scene.remove(stream); stream.geometry.dispose(); }
-    const sp = [];
-    for (let k = 0; k <= 14; k++) {
-      const u = -L / 2 - k * 55, v = cOff(0) + 35 * Math.sin(k * 0.9) - k * 12;
-      sp.push(new THREE.Vector3(u, yOf(Math.max(heightAt(u, v), 0.5)) + 1.5, v));
-    }
-    stream = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 60, 6, 5, false), streamMat);
-    scene.add(stream);
-
+    pin.position.set(HOME_PIN[0], yOf(heightAt(HOME_PIN[0], HOME_PIN[1])), HOME_PIN[1]);
     labels.forEach((l) => { l.world.y = yOf(l.h) + l.lift; });
+    placeArrow();
   }
 
-  // ---------- north arrow (bearing b maps to (cos(b-40), sin(b-40)) in x/z)
-  const nAng = (0 - AXIS_BEARING) * Math.PI / 180;
-  const nDir = new THREE.Vector3(Math.cos(nAng), 0, Math.sin(nAng));
-  const arrowBase = new THREE.Vector3(U1 - 420, 0, V0 + 380);
+  // ---------- north arrow (north is −z)
+  const arrowBase = new THREE.Vector3(X1 - 280, 0, Z0 + 650);
   const arrow = new THREE.Group();
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 220, 8), new THREE.MeshLambertMaterial({ color: 0x13201f }));
-  shaft.rotation.z = -Math.PI / 2; shaft.position.x = 110;
+  shaft.rotation.x = Math.PI / 2; shaft.position.z = -110;
   const tip = new THREE.Mesh(new THREE.ConeGeometry(30, 80, 12), new THREE.MeshLambertMaterial({ color: 0xb8432f }));
-  tip.rotation.z = -Math.PI / 2; tip.position.x = 260;
+  tip.rotation.x = -Math.PI / 2; tip.position.z = -260;
   arrow.add(shaft, tip);
-  arrow.rotation.y = -nAng;
   scene.add(arrow);
 
   // ---------- labels
   const layer = document.getElementById("labelLayer");
   const labels = [];
-  function addLabel(html, u, v, h, cls, lift) {
+  function addLabel(html, x, z, h, cls, lift) {
     const el = document.createElement("div");
     el.className = "lbl" + (cls ? " " + cls : "");
     el.innerHTML = html;
     layer.appendChild(el);
-    labels.push({ el, h, lift: lift || 0, world: new THREE.Vector3(u, 0, v) });
+    const l = { el, h, lift: lift || 0, world: new THREE.Vector3(x, 0, z) };
+    labels.push(l);
+    return l;
   }
-  addLabel("Lake Owassa", -120, cOff(0.46), 0, "water", 1);
-  addLabel("Kittatinny Ridge <small>≈ 1,550 ft</small>", -300, -1520, heightAt(-300, -1520), "", 40);
-  addLabel("Bear Swamp <small>(approx.)</small>", SW_U, SW_V, 1, "", 30);
-  addLabel("Outlet → Paulins Kill <small>(approx.)</small>", -L / 2 - 420, cOff(0) - 60, 1, "", 30);
-  addLabel("Deepest ≈ 24 ft", 0.12 * L, cOff(0.62), -MAX_DEPTH, "", 0);
-  addLabel("East Shore Lake Owassa Rd", -0.22 * L, roadV(-0.22 * L) + 10, heightAt(-0.22 * L, roadV(-0.22 * L)), "", 25);
-  addLabel("N", arrowBase.x + nDir.x * 330, arrowBase.z + nDir.z * 330, 0, "north", 0);
-  const nLabel = labels[labels.length - 1];
+  const lakeC = px(540, 880);
+  addLabel("Lake Owassa", lakeC[0], lakeC[1], 0, "water", 1);
+  const ridgeP = [-1200, -1350];
+  addLabel("Kittatinny Ridge", ridgeP[0], ridgeP[1], heightAt(ridgeP[0], ridgeP[1]), "", 40);
+  const tpL = px(470, 560);
+  addLabel("W Owassa Turnpike", tpL[0], tpL[1], heightAt(tpL[0], tpL[1]), "", 20);
+  const srL = px(560, 1000);
+  addLabel("E Shore Lake Owassa Rd", srL[0], srL[1], heightAt(srL[0], srL[1]), "", 20);
+  addLabel("Cottage Ave &amp; Pond Lily cove", HOME_PIN[0], HOME_PIN[1], heightAt(HOME_PIN[0], HOME_PIN[1]), "home", 95);
+  const outL = OUTLET[3];
+  addLabel("Outlet stream", outL[0], outL[1], 1, "", 25);
+  const nLabel = addLabel("N", 0, 0, 0, "north", 0);
 
   function placeArrow() {
     const y = yOf(heightAt(arrowBase.x, arrowBase.z)) + 30;
     arrow.position.set(arrowBase.x, y, arrowBase.z);
-    nLabel.world.y = y + 20;
+    nLabel.world.set(arrowBase.x, y + 20, arrowBase.z - 340);
   }
 
   // ---------- controls
   const $ = (id) => document.getElementById(id);
-  $("landEx").addEventListener("input", (e) => { landEx = +e.target.value; $("landExV").textContent = landEx + "×"; rebuild(); placeArrow(); });
-  $("depthEx").addEventListener("input", (e) => { depthEx = +e.target.value; $("depthExV").textContent = depthEx + "×"; rebuild(); placeArrow(); });
+  $("landEx").addEventListener("input", (e) => { landEx = +e.target.value; $("landExV").textContent = landEx + "×"; rebuild(); });
+  $("depthEx").addEventListener("input", (e) => { depthEx = +e.target.value; $("depthExV").textContent = depthEx + "×"; rebuild(); });
   $("water").addEventListener("change", (e) => { water.visible = e.target.checked; });
   $("labels").addEventListener("change", (e) => { layer.hidden = !e.target.checked; });
   $("reset").addEventListener("click", resetView);
+  $("cove").addEventListener("click", () => {
+    const t = new THREE.Vector3(COVE[0], 0, COVE[1]);
+    controls.target.copy(t);
+    camera.position.set(t.x + PX * 650 - 150, 520, t.z + PZ * 650 + 150);
+    controls.update();
+  });
 
   // ---------- pointer readout
   const ray = new THREE.Raycaster();
@@ -508,9 +551,9 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     if (h < 0) {
       $("roKind").textContent = "Lake";
       $("roVal").textContent = "Depth " + (-h * FT).toFixed(1) + " ft";
-      $("roSub").textContent = "Bottom at ≈ " + Math.round(SURFACE_FT + h * FT).toLocaleString() + " ft";
+      $("roSub").textContent = "Modelled, not surveyed";
     } else {
-      $("roKind").textContent = swampW(hit.point.x, hit.point.z) > 0.5 ? "Bear Swamp" : "Land";
+      $("roKind").textContent = "Land";
       $("roVal").textContent = Math.round(SURFACE_FT + h * FT).toLocaleString() + " ft";
       $("roSub").textContent = "+" + Math.round(h * FT) + " ft above the lake";
     }
@@ -536,7 +579,6 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   window.addEventListener("resize", resize);
   resize();
   rebuild();
-  placeArrow();
 
   const v3 = new THREE.Vector3();
   function frame() {
