@@ -1,0 +1,558 @@
+<title>Lake Owassa 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed 3D diorama; a survey-card header top-left, controls bottom-left, depth key bottom-right */
+:root {
+  --bg: #e6ebe7;
+  --scene-bg: #dfe7e4;
+  --panel: rgba(250, 252, 250, 0.9);
+  --fg: #1c2a2b;
+  --muted: #5b6b6a;
+  --line: rgba(28, 42, 43, 0.14);
+  --accent: #1f6391;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1719; --scene-bg: #121c1f; --panel: rgba(20, 30, 33, 0.9);
+    --fg: #e3ecea; --muted: #93a6a4; --line: rgba(227, 236, 234, 0.14); --accent: #6fb6dd;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1719; --scene-bg: #121c1f; --panel: rgba(20, 30, 33, 0.9);
+  --fg: #e3ecea; --muted: #93a6a4; --line: rgba(227, 236, 234, 0.14); --accent: #6fb6dd;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-display); overflow: hidden; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.panel {
+  position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding: 14px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+}
+#head {
+  top: calc(16px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+  width: min(330px, calc(100% - 32px));
+}
+.eyebrow { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 4px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
+summary:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 10px 0 8px; font-size: 13px; }
+dt { color: var(--muted); }
+dd { margin: 0; font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.note { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin: 6px 0 0; }
+
+#controls {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+  width: min(290px, calc(100% - 32px)); display: grid; gap: 10px;
+}
+.ctl label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+.ctl label span { font-family: var(--font-data); font-weight: 500; color: var(--accent); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.check { display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+button {
+  font: 600 12.5px var(--font-display); color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+
+#legend {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  font-size: 12px; display: grid; gap: 5px; min-width: 150px;
+}
+.sw { display: flex; align-items: center; gap: 8px; font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.sw i { width: 22px; height: 12px; border-radius: 2px; display: inline-block; border: 1px solid var(--line); }
+
+#readout {
+  top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  font-family: var(--font-data); font-size: 12.5px; padding: 10px 12px; min-width: 170px;
+}
+#readout b { display: block; font-family: var(--font-display); font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+.lbl {
+  position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  font: 600 12px var(--font-display); color: #13201f;
+  background: rgba(255,255,255,0.82); padding: 3px 7px; border-radius: 4px;
+  transform: translate(-50%, -130%); box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+.lbl.water { background: none; box-shadow: none; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: 0.22em;
+  text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,40,70,0.7); transform: translate(-50%, -50%); }
+.lbl.north { background: #13201f; color: #fff; font-family: var(--font-data); }
+.lbl small { font-weight: 400; color: #4c5b5a; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 21px; }
+  #readout { display: none; }
+  #legend { bottom: auto; top: calc(16px + env(safe-area-inset-top, 0px)); min-width: 0; padding: 10px 12px; }
+  #head { width: calc(100% - 32px - 128px); }
+  .sub { display: none; }
+  .lbl { font-size: 10.5px; }
+  .lbl.water { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div id="stage"></div>
+
+<section id="head" class="panel" aria-label="About Lake Owassa">
+  <div class="eyebrow">Frankford Twp · Sussex Co., NJ</div>
+  <h1>Lake Owassa</h1>
+  <p class="sub">Drag to orbit, scroll or pinch to zoom, right-drag to pan. Hover the terrain for depth or elevation.</p>
+  <details>
+    <summary>Lake facts</summary>
+    <dl>
+      <dt>Surface area</dt><dd>275 acres</dd>
+      <dt>Max depth</dt><dd>≈ 24 ft</dd>
+      <dt>Volume</dt><dd>1.12 billion gal</dd>
+      <dt>Mean depth</dt><dd id="meanDepth">≈ 12.5 ft</dd>
+      <dt>Dam elevation</dt><dd>866 ft</dd>
+      <dt>Former name</dt><dd>Long Pond</dd>
+      <dt>Watershed</dt><dd>Paulins Kill</dd>
+      <dt>Fed by</dt><dd>Kittatinny runoff, Bear Swamp</dd>
+    </dl>
+    <p class="note">This is a stylized model, not a survey map. The shoreline is an approximation sized to the true 275 acres, and the depths are fitted to the published 24 ft maximum and 1.12 billion gallon volume. The swamp, outlet and road positions are approximate.</p>
+  </details>
+</section>
+
+<section id="readout" class="panel" aria-live="polite">
+  <div class="eyebrow" id="roKind">Pointer</div>
+  <b id="roVal">Hover the map</b>
+  <div id="roSub" style="color:var(--muted)">&nbsp;</div>
+</section>
+
+<section id="controls" class="panel" aria-label="View controls">
+  <div class="ctl">
+    <label for="landEx">Terrain exaggeration <span id="landExV">2.5×</span></label>
+    <input id="landEx" type="range" min="1" max="6" step="0.5" value="2.5">
+  </div>
+  <div class="ctl">
+    <label for="depthEx">Lake depth exaggeration <span id="depthExV">30×</span></label>
+    <input id="depthEx" type="range" min="5" max="60" step="5" value="30">
+  </div>
+  <div class="row">
+    <label class="check" for="water"><input id="water" type="checkbox" checked> Water surface</label>
+    <label class="check" for="labels"><input id="labels" type="checkbox" checked> Labels</label>
+    <button id="reset" type="button">Reset view</button>
+  </div>
+</section>
+
+<section id="legend" class="panel" aria-label="Depth key">
+  <div class="eyebrow">Depth (ft)</div>
+  <div class="sw"><i style="background:#b9dbe6"></i>0–6</div>
+  <div class="sw"><i style="background:#7fbcd3"></i>6–12</div>
+  <div class="sw"><i style="background:#4592b6"></i>12–18</div>
+  <div class="sw"><i style="background:#1f6391"></i>18–24</div>
+</section>
+
+<div id="labelLayer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  "use strict";
+  // ---------- Units: metres. Scene x = along the lake's long axis (toward NE), z = across (+z toward SE, -z toward NW / Kittatinny Ridge).
+  const FT = 3.28084;
+  const L = 2800;                       // modelled lake length (m)
+  const TARGET_AREA = 275 * 4046.86;    // 275 acres in m²
+  const MAX_DEPTH = 24 / FT;            // 24 ft
+  const VOLUME = 1.12e9 * 0.00378541;   // gallons → m³
+  const SURFACE_FT = 866;
+  const AXIS_BEARING = 40;              // long axis runs roughly NE–SW, parallel to the ridge
+  const U0 = -2300, U1 = 2300, V0 = -1700, V1 = 1100, STEP = 20;
+
+  let BASE = 260, Q = 1;
+
+  // ---------- deterministic noise
+  function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+  function vnoise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < 4; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s / 0.9375; }
+  const smooth = (e0, e1, x) => { const t = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1); return t * t * (3 - 2 * t); };
+
+  // ---------- lake shape
+  function cOff(t) { return 45 * Math.sin(2 * Math.PI * t + 0.4) + 20 * Math.sin(5 * Math.PI * t); }
+  function wBase(t) {
+    if (t <= 0 || t >= 1) return 0;
+    return BASE * Math.pow(Math.sin(Math.PI * t), 0.55) * (1 + 0.18 * Math.sin(2.6 * Math.PI * t + 0.5) + 0.08 * Math.sin(7 * Math.PI * t + 1));
+  }
+  function halfW(t, side) {
+    const w = wBase(t);
+    return side > 0 ? w * (1 + 0.45 * Math.exp(-(((t - 0.3) / 0.05) ** 2)))
+                    : w * (1 + 0.25 * Math.exp(-(((t - 0.72) / 0.06) ** 2)));
+  }
+  function lakeAt(u, v) {
+    const t = u / L + 0.5;
+    if (t > 0 && t < 1) {
+      const c = cOff(t), dv = v - c, hw = halfW(t, dv >= 0 ? 1 : -1);
+      if (Math.abs(dv) < hw) {
+        const s = Math.abs(dv) / hw;
+        const raw = Math.pow(1 - s * s, 0.75) * (0.45 + 0.55 * Math.exp(-(((t - 0.62) / 0.25) ** 2))) * Math.pow(Math.sin(Math.PI * t), 0.3);
+        return { inside: true, raw, t };
+      }
+      return { inside: false, d: Math.abs(dv) - hw, t };
+    }
+    const eu = t <= 0 ? -L / 2 : L / 2, ev = cOff(t <= 0 ? 0 : 1);
+    return { inside: false, d: Math.hypot(u - eu, v - ev), t };
+  }
+  const rawNorm = { max: 1 };
+  function depthAt(raw) { return MAX_DEPTH * Math.pow(raw / rawNorm.max, Q); }
+
+  // Fit width to 275 acres, then fit the depth curve to the published volume.
+  (function fit() {
+    const S = 10;
+    for (let pass = 0; pass < 2; pass++) {
+      let n = 0;
+      for (let u = -L / 2; u <= L / 2; u += S) for (let v = -700; v <= 700; v += S) if (lakeAt(u, v).inside) n++;
+      BASE *= TARGET_AREA / (n * S * S);
+    }
+    const raws = [];
+    for (let u = -L / 2; u <= L / 2; u += S) for (let v = -700; v <= 700; v += S) { const r = lakeAt(u, v); if (r.inside) raws.push(r.raw); }
+    rawNorm.max = Math.max.apply(null, raws);
+    const targetMean = VOLUME / TARGET_AREA;
+    let lo = 0.1, hi = 4;
+    for (let i = 0; i < 40; i++) {
+      Q = (lo + hi) / 2;
+      let sum = 0; for (const r of raws) sum += depthAt(r);
+      const mean = sum / raws.length;
+      if (mean > targetMean) lo = Q; else hi = Q;
+    }
+    document.getElementById("meanDepth").textContent = "≈ " + (targetMean * FT).toFixed(1) + " ft";
+  })();
+
+  // ---------- terrain height (true metres relative to the lake surface)
+  const SW_U = L / 2 + 320, SW_V = cOff(1) + 20; // Bear Swamp (approximate)
+  function swampW(u, v) { return 1 - smooth(180, 420, Math.hypot((u - SW_U) * 0.7, v - SW_V)); }
+  function landH(u, v, d) {
+    let h = 1.2 + 7 * (1 - Math.exp(-d / 140));
+    const ridge = 215 / (1 + Math.exp((v + 1150) / 230));
+    h += ridge;
+    h += (fbm(u / 650 + 3, v / 650) - 0.5) * 60 * smooth(0, 450, d) * (0.35 + ridge / 215);
+    h += (fbm(u / 140, v / 140) - 0.5) * 6 * smooth(0, 120, d);
+    h = Math.max(h, 1.0);
+    const sw = swampW(u, v);
+    if (sw > 0) h = h * (1 - sw) + (0.7 + 0.5 * vnoise(u / 40, v / 40)) * sw;
+    return h;
+  }
+  function heightAt(u, v) {
+    const r = lakeAt(u, v);
+    if (r.inside) return -Math.max(depthAt(r.raw), 0.15);
+    return landH(u, v, r.d);
+  }
+
+  // ---------- three.js setup
+  const stage = document.getElementById("stage");
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 10, 30000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI * 0.47;
+  controls.minDistance = 400;
+  controls.maxDistance = 9000;
+  const HOME = { pos: new THREE.Vector3(750, 1900, 3000), target: new THREE.Vector3(0, 0, -150) };
+  function resetView() { camera.position.copy(HOME.pos); controls.target.copy(HOME.target); controls.update(); }
+  resetView();
+
+  scene.add(new THREE.HemisphereLight(0xf1f6ff, 0x4a5a3a, 0.75));
+  const sun = new THREE.DirectionalLight(0xfff3dc, 0.9);
+  sun.position.set(1800, 2600, 1400);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -3000, right: 3000, top: 2600, bottom: -2600, near: 100, far: 8000 });
+  sun.shadow.bias = -0.0008;
+  scene.add(sun);
+
+  // ---------- terrain mesh
+  const NX = Math.round((U1 - U0) / STEP), NZ = Math.round((V1 - V0) / STEP);
+  const geo = new THREE.PlaneGeometry(U1 - U0, V1 - V0, NX, NZ);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate((U0 + U1) / 2, 0, (V0 + V1) / 2);
+  const pos = geo.attributes.position;
+  const trueH = new Float32Array(pos.count);
+  const colors = new Float32Array(pos.count * 3);
+  const C = (hex) => new THREE.Color(hex);
+  const pal = {
+    sand: C(0xc8b98e), meadow: C(0x8fae6b), forest: C(0x557f47), deep: C(0x3c6237), rock: C(0x8b8a78),
+    swamp: C(0x6c7a45), b0: C(0xb9dbe6), b1: C(0x7fbcd3), b2: C(0x4592b6), b3: C(0x1f6391)
+  };
+  const tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getX(i), v = pos.getZ(i);
+    const r = lakeAt(u, v);
+    let h;
+    if (r.inside) {
+      h = -Math.max(depthAt(r.raw), 0.15);
+      const ft = -h * FT;
+      tmp.copy(ft < 6 ? pal.b0 : ft < 12 ? pal.b1 : ft < 18 ? pal.b2 : pal.b3);
+    } else {
+      h = landH(u, v, r.d);
+      if (r.d < 14) tmp.copy(pal.sand);
+      else if (h < 14) tmp.copy(pal.meadow).lerp(pal.forest, smooth(4, 14, h));
+      else if (h < 110) tmp.copy(pal.forest).lerp(pal.deep, smooth(14, 110, h));
+      else tmp.copy(pal.deep).lerp(pal.rock, smooth(150, 215, h) * 0.75);
+      const sw = swampW(u, v);
+      if (sw > 0) tmp.lerp(pal.swamp, sw);
+      const n = (vnoise(u / 55, v / 55) - 0.5) * 0.12;
+      tmp.offsetHSL(0, 0, n);
+    }
+    trueH[i] = h;
+    colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  const terrain = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  terrain.receiveShadow = true;
+  terrain.castShadow = true;
+  scene.add(terrain);
+
+  // ---------- diorama skirt (the cut sides of the block)
+  const edgeIdx = [];
+  for (let x = 0; x <= NX; x++) edgeIdx.push(x);                                  // NW edge
+  for (let z = 1; z <= NZ; z++) edgeIdx.push(z * (NX + 1) + NX);                    // NE edge
+  for (let x = NX - 1; x >= 0; x--) edgeIdx.push(NZ * (NX + 1) + x);               // SE edge
+  for (let z = NZ - 1; z >= 0; z--) edgeIdx.push(z * (NX + 1));                     // SW edge
+  const skirtGeo = new THREE.BufferGeometry();
+  const skPos = new Float32Array(edgeIdx.length * 2 * 3);
+  const skIdx = [];
+  for (let k = 0; k < edgeIdx.length - 1; k++) {
+    const a = k * 2, b = a + 1, c = a + 2, d = a + 3;
+    skIdx.push(a, b, c, c, b, d);
+  }
+  skirtGeo.setAttribute("position", new THREE.BufferAttribute(skPos, 3));
+  skirtGeo.setIndex(skIdx);
+  const skirt = new THREE.Mesh(skirtGeo, new THREE.MeshLambertMaterial({ color: 0x7a6650, side: THREE.DoubleSide }));
+  scene.add(skirt);
+
+  // ---------- water
+  const waterGeo = new THREE.PlaneGeometry(L + 140, 1100, 1, 1);
+  waterGeo.rotateX(-Math.PI / 2);
+  const water = new THREE.Mesh(waterGeo, new THREE.MeshPhongMaterial({
+    color: 0x3f8fbd, transparent: true, opacity: 0.5, shininess: 90, specular: 0x99c9e6, depthWrite: false
+  }));
+  water.position.set(0, 0, cOff(0.5));
+  water.renderOrder = 2;
+  scene.add(water);
+
+  // ---------- trees, houses, road, outlet stream
+  const trees = [];
+  for (let i = 0; i < 5200 && trees.length < 2600; i++) {
+    const u = U0 + 40 + hash(i, 1.7) * (U1 - U0 - 80), v = V0 + 40 + hash(i, 9.3) * (V1 - V0 - 80);
+    const r = lakeAt(u, v);
+    if (r.inside || r.d < 30 || swampW(u, v) > 0.25) continue;
+    const h = landH(u, v, r.d);
+    const keep = h > 25 ? 0.9 : 0.35 + 0.35 * fbm(u / 300, v / 300);
+    if (hash(i, 4.4) > keep) continue;
+    if (v > 0 && Math.abs(v - roadV(u)) < 30) continue;
+    trees.push({ u, v, s: 0.7 + hash(i, 2.2) * 0.7 });
+  }
+  function roadV(u) {
+    const t = Math.min(Math.max(u / L + 0.5, 0.02), 0.98);
+    return cOff(t) + halfW(t, 1) + 70;
+  }
+  const treeMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(9, 26, 6), new THREE.MeshLambertMaterial({ color: 0x2f5a2f }), trees.length);
+  treeMesh.castShadow = true;
+  scene.add(treeMesh);
+
+  const houses = [];
+  for (let k = 0; k < 46; k++) {
+    const t = 0.06 + (k / 45) * 0.88 + (hash(k, 3) - 0.5) * 0.012;
+    const u = (t - 0.5) * L;
+    const c = cOff(t);
+    if (k % 3 === 2) houses.push({ u, v: c - halfW(t, -1) - 35, rot: hash(k, 8) });
+    else houses.push({ u, v: c + halfW(t, 1) + 38, rot: hash(k, 8) });
+  }
+  const houseMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(16, 10, 12), new THREE.MeshLambertMaterial({ color: 0xf1ece2 }), houses.length);
+  const roofMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(12, 7, 4), new THREE.MeshLambertMaterial({ color: 0x8a3d2e }), houses.length);
+  houseMesh.castShadow = roofMesh.castShadow = true;
+  scene.add(houseMesh, roofMesh);
+
+  let road = null, stream = null;
+  const roadMat = new THREE.MeshLambertMaterial({ color: 0x5e5a54 });
+  const streamMat = new THREE.MeshLambertMaterial({ color: 0x3f8fbd });
+
+  // ---------- rebuild everything that depends on exaggeration
+  let landEx = 2.5, depthEx = 30;
+  const yOf = (h) => (h >= 0 ? h * landEx : h * depthEx);
+  const dummy = new THREE.Object3D();
+  function rebuild() {
+    for (let i = 0; i < pos.count; i++) pos.setY(i, yOf(trueH[i]));
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+
+    const bottom = -MAX_DEPTH * depthEx - 60;
+    edgeIdx.forEach((vi, k) => {
+      const x = pos.getX(vi), z = pos.getZ(vi), y = pos.getY(vi);
+      skPos.set([x, y, z, x, bottom, z], k * 6);
+    });
+    skirtGeo.attributes.position.needsUpdate = true;
+    skirtGeo.computeVertexNormals();
+    skirtGeo.computeBoundingSphere();
+
+    trees.forEach((t, i) => {
+      dummy.position.set(t.u, yOf(heightAt(t.u, t.v)) + 13 * t.s, t.v);
+      dummy.scale.setScalar(t.s); dummy.rotation.set(0, 0, 0); dummy.updateMatrix();
+      treeMesh.setMatrixAt(i, dummy.matrix);
+    });
+    treeMesh.instanceMatrix.needsUpdate = true;
+
+    houses.forEach((hs, i) => {
+      const y = yOf(heightAt(hs.u, hs.v));
+      dummy.scale.setScalar(1);
+      dummy.position.set(hs.u, y + 5, hs.v); dummy.rotation.set(0, hs.rot * 0.6 - 0.3, 0); dummy.updateMatrix();
+      houseMesh.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(hs.u, y + 13.5, hs.v); dummy.rotation.set(0, hs.rot * 0.6 - 0.3 + Math.PI / 4, 0); dummy.updateMatrix();
+      roofMesh.setMatrixAt(i, dummy.matrix);
+    });
+    houseMesh.instanceMatrix.needsUpdate = roofMesh.instanceMatrix.needsUpdate = true;
+
+    if (road) { scene.remove(road); road.geometry.dispose(); }
+    const rp = [];
+    for (let u = -L / 2 - 500; u <= L / 2 + 150; u += 40) {
+      let v = roadV(u);
+      if (u < -L / 2 + 60) v = roadV(-L / 2 + 60) + (u + L / 2 - 60) * 0.25;
+      rp.push(new THREE.Vector3(u, yOf(heightAt(u, v)) + 2.5, v));
+    }
+    road = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp), 240, 5, 5, false), roadMat);
+    road.receiveShadow = true;
+    scene.add(road);
+
+    if (stream) { scene.remove(stream); stream.geometry.dispose(); }
+    const sp = [];
+    for (let k = 0; k <= 14; k++) {
+      const u = -L / 2 - k * 55, v = cOff(0) + 35 * Math.sin(k * 0.9) - k * 12;
+      sp.push(new THREE.Vector3(u, yOf(Math.max(heightAt(u, v), 0.5)) + 1.5, v));
+    }
+    stream = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 60, 6, 5, false), streamMat);
+    scene.add(stream);
+
+    labels.forEach((l) => { l.world.y = yOf(l.h) + l.lift; });
+  }
+
+  // ---------- north arrow (bearing b maps to (cos(b-40), sin(b-40)) in x/z)
+  const nAng = (0 - AXIS_BEARING) * Math.PI / 180;
+  const nDir = new THREE.Vector3(Math.cos(nAng), 0, Math.sin(nAng));
+  const arrowBase = new THREE.Vector3(U1 - 420, 0, V0 + 380);
+  const arrow = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 220, 8), new THREE.MeshLambertMaterial({ color: 0x13201f }));
+  shaft.rotation.z = -Math.PI / 2; shaft.position.x = 110;
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(30, 80, 12), new THREE.MeshLambertMaterial({ color: 0xb8432f }));
+  tip.rotation.z = -Math.PI / 2; tip.position.x = 260;
+  arrow.add(shaft, tip);
+  arrow.rotation.y = -nAng;
+  scene.add(arrow);
+
+  // ---------- labels
+  const layer = document.getElementById("labelLayer");
+  const labels = [];
+  function addLabel(html, u, v, h, cls, lift) {
+    const el = document.createElement("div");
+    el.className = "lbl" + (cls ? " " + cls : "");
+    el.innerHTML = html;
+    layer.appendChild(el);
+    labels.push({ el, h, lift: lift || 0, world: new THREE.Vector3(u, 0, v) });
+  }
+  addLabel("Lake Owassa", -120, cOff(0.46), 0, "water", 1);
+  addLabel("Kittatinny Ridge <small>≈ 1,550 ft</small>", -300, -1520, heightAt(-300, -1520), "", 40);
+  addLabel("Bear Swamp <small>(approx.)</small>", SW_U, SW_V, 1, "", 30);
+  addLabel("Outlet → Paulins Kill <small>(approx.)</small>", -L / 2 - 420, cOff(0) - 60, 1, "", 30);
+  addLabel("Deepest ≈ 24 ft", 0.12 * L, cOff(0.62), -MAX_DEPTH, "", 0);
+  addLabel("East Shore Lake Owassa Rd", -0.22 * L, roadV(-0.22 * L) + 10, heightAt(-0.22 * L, roadV(-0.22 * L)), "", 25);
+  addLabel("N", arrowBase.x + nDir.x * 330, arrowBase.z + nDir.z * 330, 0, "north", 0);
+  const nLabel = labels[labels.length - 1];
+
+  function placeArrow() {
+    const y = yOf(heightAt(arrowBase.x, arrowBase.z)) + 30;
+    arrow.position.set(arrowBase.x, y, arrowBase.z);
+    nLabel.world.y = y + 20;
+  }
+
+  // ---------- controls
+  const $ = (id) => document.getElementById(id);
+  $("landEx").addEventListener("input", (e) => { landEx = +e.target.value; $("landExV").textContent = landEx + "×"; rebuild(); placeArrow(); });
+  $("depthEx").addEventListener("input", (e) => { depthEx = +e.target.value; $("depthExV").textContent = depthEx + "×"; rebuild(); placeArrow(); });
+  $("water").addEventListener("change", (e) => { water.visible = e.target.checked; });
+  $("labels").addEventListener("change", (e) => { layer.hidden = !e.target.checked; });
+  $("reset").addEventListener("click", resetView);
+
+  // ---------- pointer readout
+  const ray = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointermove", (e) => {
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObject(terrain)[0];
+    if (!hit) { $("roKind").textContent = "Pointer"; $("roVal").textContent = "Off the map"; $("roSub").innerHTML = "&nbsp;"; return; }
+    const h = heightAt(hit.point.x, hit.point.z);
+    if (h < 0) {
+      $("roKind").textContent = "Lake";
+      $("roVal").textContent = "Depth " + (-h * FT).toFixed(1) + " ft";
+      $("roSub").textContent = "Bottom at ≈ " + Math.round(SURFACE_FT + h * FT).toLocaleString() + " ft";
+    } else {
+      $("roKind").textContent = swampW(hit.point.x, hit.point.z) > 0.5 ? "Bear Swamp" : "Land";
+      $("roVal").textContent = Math.round(SURFACE_FT + h * FT).toLocaleString() + " ft";
+      $("roSub").textContent = "+" + Math.round(h * FT) + " ft above the lake";
+    }
+  });
+
+  // ---------- theme-aware background
+  function applyTheme() {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--scene-bg").trim() || "#dfe7e4";
+    renderer.setClearColor(bg);
+    scene.fog = new THREE.Fog(bg, 7000, 16000);
+  }
+  applyTheme();
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (e) {}
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // ---------- resize + loop
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  rebuild();
+  placeArrow();
+
+  const v3 = new THREE.Vector3();
+  function frame() {
+    controls.update();
+    renderer.render(scene, camera);
+    if (!layer.hidden) {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      for (const l of labels) {
+        v3.copy(l.world).project(camera);
+        const on = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+        l.el.style.display = on ? "" : "none";
+        if (on) l.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * w}px, ${(-v3.y * 0.5 + 0.5) * h}px) ` + (l.el.classList.contains("water") ? "translate(-50%,-50%)" : "translate(-50%,-130%)");
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
