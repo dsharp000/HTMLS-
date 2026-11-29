@@ -122,7 +122,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
       <dt>Watershed</dt><dd>Paulins Kill</dd>
       <dt>Fed by</dt><dd>Kittatinny runoff, Bear Swamp</dd>
     </dl>
-    <p class="note">The shoreline and roads are traced from Google Maps and scaled so the lake covers its published 275 acres. No public depth survey was available, so the lake bed is modelled: it deepens with distance from shore and is fitted to the published 24 ft maximum and 1.12 billion gallon volume.</p>
+    <p class="note">The shoreline and roads are traced from Google Maps and scaled so the lake covers its published 275 acres. Depths are interpolated from the spot depths on a lake contour chart, so they follow the real deep basin off the east-shore peninsula, but they are approximate between contours. Not for navigation.</p>
   </details>
 </section>
 
@@ -229,22 +229,21 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   }
   function lakeAt(x, z) { return { inside: insidePoly(x, z), d: shoreDist(x, z) }; }
 
-  // ---------- fit the depth curve: deepest = 24 ft, average depth set by the 1.12 billion gallon volume
-  let DMAX = 1, Q = 1;
-  const depthOf = (d) => MAX_DEPTH * Math.pow(Math.min(d / DMAX, 1), Q);
-  (function fit() {
-    const S = 12, ds = [];
-    for (let x = -1000; x <= 1000; x += S) for (let z = -1100; z <= 1250; z += S) if (insidePoly(x, z)) ds.push(shoreDist(x, z));
-    DMAX = Math.max.apply(null, ds);
-    const targetMean = VOLUME / TARGET_AREA;
-    let lo = 0.05, hi = 4;
-    for (let i = 0; i < 40; i++) {
-      Q = (lo + hi) / 2;
-      let sum = 0; for (const d of ds) sum += depthOf(d);
-      if (sum / ds.length > targetMean) lo = Q; else hi = Q;
+  // ---------- depths: spot depths (ft) read off a lake contour chart, aligned to the traced shoreline,
+  // blended by inverse-distance weighting and tapered to zero at the water's edge.
+  const SPOTS = [[833.3,412.7,3],[845.0,502.2,13],[834.7,539.7,14],[839.8,574.2,15],[830.3,646.0,16],[783.6,617.4,24],[773.3,651.5,22],[633.8,716.7,15],[694.0,786.8,12],[630.2,819.6,12],[623.4,816.0,12],[698.4,718.3,16],[579.1,852.6,14],[493.8,987.8,12],[470.1,976.9,12],[408.6,1123.0,9],[340.4,1224.3,6],[551.7,958.4,8],[470.0,1035.3,11],[347.8,898.4,5],[368.2,898.9,7],[531.8,697.0,7],[272.2,1308.5,3],[859.9,705.1,8],[871.7,743.1,7],[915.9,764.8,3],[939.7,758.5,1],[902.6,586.0,10],[936.8,518.2,5]]
+    .map((p) => { const m = px(p[0], p[1]); return [m[0], m[1], p[2] / FT]; });
+  function depthAt(x, z, d) {
+    let ws = 0, sum = 0;
+    for (const sp of SPOTS) {
+      const dx = sp[0] - x, dz = sp[1] - z, w = 1 / Math.pow(dx * dx + dz * dz + 900, 1.3);
+      ws += w; sum += w * sp[2];
     }
-    document.getElementById("meanDepth").textContent = "≈ " + (targetMean * FT).toFixed(1) + " ft";
-    // length along the long axis
+    return Math.min(sum / ws, MAX_DEPTH) * Math.pow(Math.min(d / 45, 1), 0.7);
+  }
+  const deepest = SPOTS.reduce((a, b) => (b[2] > a[2] ? b : a));
+  (function stats() {
+    document.getElementById("meanDepth").textContent = "≈ " + ((VOLUME / TARGET_AREA) * FT).toFixed(1) + " ft";
     const ax = Math.sin(AX), az = -Math.cos(AX);
     let mn = 1e9, mx = -1e9;
     for (const p of POLY) { const s = p[0] * ax + p[1] * az; mn = Math.min(mn, s); mx = Math.max(mx, s); }
@@ -263,7 +262,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   }
   function heightAt(x, z) {
     const r = lakeAt(x, z);
-    return r.inside ? -Math.max(depthOf(r.d), 0.15) : landH(x, z, r.d);
+    return r.inside ? -Math.max(depthAt(x, z, r.d), 0.15) : landH(x, z, r.d);
   }
 
   // ---------- three.js setup
@@ -314,7 +313,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     const r = lakeAt(x, z);
     let h;
     if (r.inside) {
-      h = -Math.max(depthOf(r.d), 0.15);
+      h = -Math.max(depthAt(x, z, r.d), 0.15);
       const ft = -h * FT;
       tmp.copy(ft < 6 ? pal.b0 : ft < 12 ? pal.b1 : ft < 18 ? pal.b2 : pal.b3);
     } else {
@@ -515,7 +514,8 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   addLabel("E Shore Lake Owassa Rd", srL[0], srL[1], heightAt(srL[0], srL[1]), "", 20);
   addLabel("Cottage Ave &amp; Pond Lily cove", HOME_PIN[0], HOME_PIN[1], heightAt(HOME_PIN[0], HOME_PIN[1]), "home", 95);
   const outL = OUTLET[3];
-  addLabel("Outlet stream", outL[0], outL[1], 1, "", 25);
+  addLabel("Lake Owassa Dam &amp; outlet", outL[0], outL[1], 1, "", 25);
+  addLabel("Deepest ≈ 24 ft", deepest[0], deepest[1], -MAX_DEPTH, "", 0);
   const nLabel = addLabel("N", 0, 0, 0, "north", 0);
 
   function placeArrow() {
@@ -551,7 +551,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     if (h < 0) {
       $("roKind").textContent = "Lake";
       $("roVal").textContent = "Depth " + (-h * FT).toFixed(1) + " ft";
-      $("roSub").textContent = "Modelled, not surveyed";
+      $("roSub").textContent = "Interpolated from chart contours";
     } else {
       $("roKind").textContent = "Land";
       $("roVal").textContent = Math.round(SURFACE_FT + h * FT).toLocaleString() + " ft";
