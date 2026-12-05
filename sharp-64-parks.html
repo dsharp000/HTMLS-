@@ -119,6 +119,13 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.12;
 .vnum small { font: 600 9px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
 .vnum b { font: 600 26px/1 var(--serif); color: var(--brass-2); margin-top: 3px; }
 .visit.repeat .vnum { background: var(--paper); color: var(--ink-3); box-shadow: 0 0 0 6px var(--sand-2), inset 0 0 0 2px var(--line); }
+.visit.first .vcard { box-shadow: var(--shadow), inset 0 0 0 2px var(--brass); }
+.visit.planned .vcard { outline: 2px dashed var(--brass); outline-offset: -2px; }
+.vtag { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; background: var(--sand); color: var(--ink-2); }
+.visit.first .vtag.vof { background: var(--brass); color: #fff; }
+.visit.planned .vtag.vof { background: rgba(185,133,58,.14); color: var(--brass-ink); }
+.tl-legend { display: flex; gap: 20px; flex-wrap: wrap; margin: -20px 0 32px; font-size: 13px; color: var(--ink-3); }
+.tl-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 7px; vertical-align: -2px; background: var(--paper); }
 .visit.repeat .vnum b { font-size: 18px; color: var(--brass-ink); }
 .visit.planned .vnum { background: var(--paper); color: var(--brass-ink); box-shadow: 0 0 0 6px var(--sand-2), inset 0 0 0 2px var(--brass); }
 .visit.planned .vnum b { color: var(--brass-ink); }
@@ -298,6 +305,10 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
         </div>
         <button type="button" class="sort-btn" id="sortBtn" aria-live="polite"><span>Order:</span><b id="sortLbl">First visit first</b>
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 2v10M1.5 9.5 4 12l2.5-2.5M10 12V2M7.5 4.5 10 2l2.5 2.5"/></svg></button>
+      </div>
+      <div class="tl-legend">
+        <span><i style="box-shadow:inset 0 0 0 2px var(--brass)"></i>First visit, with its place among the national parks that existed that year</span>
+        <span><i style="box-shadow:inset 0 0 0 1px var(--line)"></i>Return visit</span>
       </div>
       <ol class="tl" id="tl"></ol>
     </div>
@@ -551,6 +562,21 @@ const PARKS = [
   { id: 'zion',           name: 'Zion', state: 'UT' },
 ];
 
+/* When each park became a national park, for the ones added since 1999.
+   Every other park already was one by then (54 at the start of 1999). */
+const ADDED = {
+  'black-canyon':  '1999-10-21',
+  'cuyahoga':      '2000-10-11',
+  'congaree':      '2003-11-10',
+  'great-sand':    '2004-09-13',
+  'pinnacles':     '2013-01-10',
+  'gateway-arch':  '2018-02-22',
+  'indiana-dunes': '2019-02-15',
+  'white-sands':   '2019-12-20',
+  'new-river':     '2020-12-27',
+  'chiricahua':    '2026-10-20',
+};
+
 /* ---------- Helpers ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -588,6 +614,15 @@ entries.forEach(v => {
 const firsts = entries.filter(v => v.kind === 'first');
 const planned = entries.filter(v => v.kind === 'planned');
 const plannedIds = new Set(planned.map(v => v.park));
+// How many national parks existed by the end of the visit's year (or month, or day, if given).
+function parksAsOf(d) {
+  const [y, m = 12, day = 31] = String(d || '9999').split('-');
+  const end = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return PARKS.filter(p => !ADDED[p.id] || ADDED[p.id] <= end).length;
+}
+const ORD = k => k + (k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th');
+const visitCount = {};
+entries.forEach(v => { if (v.kind !== 'skip') v.nth = visitCount[v.park] = (visitCount[v.park] || 0) + 1; });
 const allPhotos = park => entries.filter(v => v.park === park).flatMap(v => v.photos);
 
 /* ---------- Stats ---------- */
@@ -623,14 +658,15 @@ $('#boardGrid').innerHTML = [
 /* ---------- Timeline ---------- */
 let newestFirst = false;
 function visitHtml(v) {
-  const label = v.kind === 'first' ? `<small>Park</small><b>${v.n}</b>` : v.kind === 'planned' ? `<small>Next</small><b>${firsts.length + 1}</b>` : `<small>Again</small><b>↺</b>`;
+  const label = v.kind === 'first' ? `<small>Park</small><b>${v.n}</b>` : v.kind === 'planned' ? `<small>Next</small><b>${firsts.length + 1}</b>` : `<small>Visit</small><b>${ORD(v.nth)}</b>`;
   const ph = v.photos;
   const hasDetail = v.notes.length || ph.length || v.with.length;
   return `<li class="visit ${v.kind}"${v.kind !== 'repeat' ? ` id="park-${v.park}"` : ''}>
     <div class="vnum">${label}</div>
     <article class="vcard">
       <div class="vcard-body">
-        <div class="vmeta"><span class="vdate">${v.kind === 'planned' ? 'Planned · ' : ''}${esc(fmtDate(v.date))}</span><span class="vstate">${esc(v.p.state)}</span>${v.kind === 'repeat' ? '<span>· Return visit</span>' : ''}</div>
+        <div class="vmeta"><span class="vdate">${v.kind === 'planned' ? 'Planned · ' : ''}${esc(fmtDate(v.date))}</span><span class="vstate">${esc(v.p.state)}</span></div>
+        <div class="vmeta" style="margin-top:8px">${v.kind !== 'repeat' ? `<span class="vtag vof">Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}</span>` : ''}<span class="vtag">${ORD(v.nth)} visit</span></div>
         <h3>${esc(v.p.name)}</h3>
         ${v.title ? `<p class="vtitle">${esc(v.title)}</p>` : ''}
         <div class="notes">${v.notes.map(p => `<p>${esc(p)}</p>`).join('')}</div>
