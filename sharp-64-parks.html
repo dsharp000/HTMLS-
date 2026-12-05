@@ -160,6 +160,80 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.12;
 .sort-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 9px 16px; border-radius: 999px; font: 500 14px/1.2 var(--sans); }
 .sort-btn b { font-weight: 600; }
 
+/* Timeline cards open the visit */
+.vcard { position: relative; transition: transform .2s, box-shadow .2s; }
+.vcard:hover { transform: translateY(-2px); }
+.vcard h3 a { text-decoration: none; }
+.vcard h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.vcard h3 a:focus-visible { outline: none; }
+.vcard:focus-within { outline: 3px solid var(--brass); outline-offset: 3px; }
+.vcard .teaser { margin: 10px 0 0; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vopen { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--brass-ink); }
+.vcard:hover .vopen { text-decoration: underline; text-underline-offset: 3px; }
+.vstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 26px 24px; }
+.vstrip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+
+/* ---------- Visit detail ---------- */
+.detail { position: fixed; inset: 0; z-index: 100; background: var(--sand); overflow-y: auto; display: none; }
+.detail.open { display: block; animation: rise .35s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+body.locked { overflow: hidden; }
+.close-btn[hidden] { display: none; }
+.close-btn { position: fixed; top: 14px; right: 18px; z-index: 110; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--ink); box-shadow: var(--shadow); display: grid; place-items: center; }
+.d-hero { position: relative; height: min(56vh, 560px); min-height: 380px; color: #fff; display: flex; align-items: end; overflow: hidden; background: radial-gradient(120% 90% at 85% 10%, #2a5470 0%, var(--navy-2) 40%, var(--navy) 100%); }
+.d-hero > .art { position: absolute; inset: 0; }
+.d-hero > .art img { width: 100%; height: 100%; object-fit: cover; }
+.d-hero > .big-n { position: absolute; right: 4%; bottom: -6%; font: 700 clamp(200px, 34vw, 420px)/1 var(--serif); color: rgba(217,169,92,.13); letter-spacing: -.04em; pointer-events: none; }
+.d-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,36,54,.5) 0%, rgba(14,36,54,.15) 60%, rgba(14,36,54,0) 90%), linear-gradient(180deg, rgba(14,36,54,.3), rgba(14,36,54,.05) 35%, rgba(14,36,54,.88)); }
+.d-hero .wrap { position: relative; z-index: 2; width: 100%; padding-bottom: 56px; }
+.d-hero .eyebrow { color: #f4cb85; text-shadow: 0 1px 6px rgba(8,20,32,.8); }
+.d-hero h1 { font-size: clamp(38px, 6vw, 72px); margin: 14px 0 10px; text-shadow: 0 2px 16px rgba(8,20,32,.55); }
+.d-hero p { font: italic 400 clamp(18px, 2vw, 22px)/1.4 var(--serif); max-width: 640px; margin: 0; text-shadow: 0 1px 10px rgba(8,20,32,.7); }
+.d-facts { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; margin-top: -40px; position: relative; z-index: 3; overflow: hidden; }
+.d-fact { padding: 22px 24px; border-left: 1px solid var(--line); min-width: 0; }
+.d-fact:first-child { border-left: 0; background: var(--navy); color: #fff; }
+.d-fact span { display: block; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.d-fact b { font: 600 18px/1.25 var(--serif); }
+.d-fact:first-child span { color: rgba(255,255,255,.65); }
+.d-fact:first-child b { font-size: 30px; color: var(--brass-2); line-height: 1.05; }
+.d-body { display: grid; grid-template-columns: 1fr 330px; gap: 56px; padding: 60px 0 96px; }
+.d-body > * { min-width: 0; }
+.d-body section + section { margin-top: 52px; }
+.d-body h2 { font-size: 30px; margin: 12px 0 18px; }
+.d-prose p { font-size: 17px; color: var(--ink-2); margin: 0 0 1em; }
+.d-prose p:first-child::first-letter { font-family: var(--serif); float: left; font-size: 64px; line-height: .9; padding: 6px 10px 0 0; color: var(--brass); }
+.d-empty { border: 2px dashed rgba(18,40,58,.18); border-radius: var(--radius); padding: 26px; margin: 0; color: var(--ink-3); font-style: italic; }
+.d-who { display: flex; gap: 10px; flex-wrap: wrap; }
+.d-who span { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow); font-weight: 600; }
+.d-who span i { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: var(--brass-2); display: grid; place-items: center; font: 600 14px/1 var(--serif); font-style: normal; }
+.d-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.d-gallery > .shot:first-child { grid-column: span 2; grid-row: span 2; }
+.d-gallery.n1 { grid-template-columns: 1fr; }
+.d-gallery.n1 > .shot { aspect-ratio: 3 / 2; grid-column: auto; grid-row: auto; }
+.d-gallery.n2 { grid-template-columns: repeat(2, 1fr); }
+.d-gallery.n2 > .shot:first-child { grid-column: auto; grid-row: auto; }
+.d-gallery .ph { aspect-ratio: 1; border: 2px dashed rgba(18,40,58,.18); border-radius: 10px; display: grid; place-items: center; color: var(--ink-3); font-size: 14px; font-style: italic; }
+.d-gallery .ph:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.d-card { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; }
+.d-card + .d-card { margin-top: 20px; }
+.d-card h3 { font-size: 20px; margin-bottom: 14px; }
+.d-visits { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.d-visits a { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: var(--ink-2); }
+.d-visits a:hover { background: var(--sand); }
+.d-visits a.on { background: var(--navy); color: #fff; }
+.d-visits a b { font-weight: 600; }
+.d-visits a small { font-size: 12px; opacity: .7; }
+.d-card .btn { width: 100%; justify-content: center; }
+.btn-dark { background: var(--navy); color: #fff; }
+.d-card .btn + .btn { margin-top: 10px; }
+.d-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+.d-nav a { display: block; padding: 12px 14px; border-radius: 10px; background: var(--sand); text-decoration: none; min-width: 0; }
+.d-nav a:hover { background: var(--sand-2); }
+.d-nav a.nx { text-align: right; grid-column: 2; }
+.d-nav small { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.d-nav b { display: block; font: 600 15px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 2px 0; }
+.d-nav span { font-size: 12px; color: var(--brass-ink); font-weight: 600; }
+
 /* ---------- Still to go ---------- */
 .togo { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .togo-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px; background: var(--paper); border-radius: 10px; box-shadow: var(--shadow); text-decoration: none; }
@@ -190,6 +264,7 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
+  .d-body { grid-template-columns: 1fr; gap: 40px; }
   .board { grid-template-columns: repeat(6, 1fr); }
 }
 @media (max-width: 760px) {
@@ -223,6 +298,15 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
   .vphotos { grid-template-columns: repeat(2, 1fr); padding: 0 18px 18px; }
   .vphotos.n3 { grid-template-columns: repeat(2, 1fr); }
   .vphotos.n3 .shot:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .vstrip { padding: 0 18px 18px; }
+  .d-facts { grid-template-columns: 1fr 1fr; margin-top: -28px; }
+  .d-fact { padding: 16px 18px; }
+  .d-fact:first-child { grid-column: 1 / -1; }
+  .d-fact:nth-child(n+2) { border-top: 1px solid var(--line); }
+  .d-fact:nth-child(2), .d-fact:nth-child(4) { border-left: 0; }
+  .d-hero .wrap { padding-bottom: 46px; }
+  .d-body { padding: 44px 0 90px; }
+  .close-btn { top: auto; bottom: 18px; right: 18px; }
   .lightbox { grid-template-columns: minmax(0, 1fr); }
   .lightbox figure { padding: 64px 0 84px; }
   .lb-prev, .lb-next { position: absolute; bottom: 20px; }
@@ -348,6 +432,10 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
   </div>
 </footer>
 
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div>
+<button class="close-btn" id="closeBtn" aria-label="Close" hidden>
+  <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg>
+</button>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
   <button type="button" class="lb-btn lb-prev" aria-label="Previous photo">‹</button>
   <figure><img id="lbImg" alt=""><figcaption><span id="lbCap"></span><span id="lbCount"></span></figcaption></figure>
@@ -367,7 +455,8 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
      date:   '2018-03-14',           // '2018', '2018-03' or '2018-03-14'
      title:  'Snow on the Watchman', // optional one-line headline
      with:   ['Mom', 'Dad', 'X'],    // who came along
-     notes:  ['A paragraph…', 'Another paragraph…'],   // optional
+     notes:  ['When and how I got there…', 'What I saw…'],   // the blurb:
+                                     // one or more paragraphs
      photos: [                       // optional, a few is plenty
        { src: 'photos/64-parks/zion/01-narrows.jpg', caption: 'The Narrows' },
      ],
@@ -381,7 +470,10 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
    used when there is one; otherwise the full photo is shown.
 
    Been to a park more than once? Add another entry with the same park.
-   The first one gets the number, the rest show as return visits.
+   The first one gets the number, the rest show as 2nd, 3rd… visits.
+
+   Every visit has its own page (click its card, or its tile on the
+   board) with the date, the blurb, who came along and the photos.
 
    Planned but not yet visited: add  planned: true  and it shows as the
    next one up instead of being counted.
@@ -623,6 +715,7 @@ function parksAsOf(d) {
 const ORD = k => k + (k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th');
 const visitCount = {};
 entries.forEach(v => { if (v.kind !== 'skip') v.nth = visitCount[v.park] = (visitCount[v.park] || 0) + 1; });
+const hrefOf = v => `#/visit/${v.park}/${v.nth}`;
 const allPhotos = park => entries.filter(v => v.park === park).flatMap(v => v.photos);
 
 /* ---------- Stats ---------- */
@@ -647,10 +740,10 @@ let slot = firsts.length;
 $('#boardGrid').innerHTML = [
   ...firsts.map(v => {
     const c = coverOf(v);
-    return `<a class="tile done${c ? ' has-img' : ''}" href="#park-${v.park}"${c ? ` style="background-image:url('${esc(thumbOf(c))}'), url('${esc(c)}')"` : ''} title="${esc(v.p.name)} · ${esc(fmtDate(v.date))}">
+    return `<a class="tile done${c ? ' has-img' : ''}" href="${hrefOf(v)}"${c ? ` style="background-image:url('${esc(thumbOf(c))}'), url('${esc(c)}')"` : ''} title="${esc(v.p.name)} · ${esc(fmtDate(v.date))}">
       <span class="tn">${v.n}</span><span><span class="tname">${esc(shortName(v.p))}</span><span class="tst">${esc(v.p.state)}</span></span></a>`;
   }),
-  ...planned.map(v => `<a class="tile planned" href="#park-${v.park}" title="${esc(v.p.name)} · planned ${esc(fmtDate(v.date))}">
+  ...planned.map(v => `<a class="tile planned" href="${hrefOf(v)}" title="${esc(v.p.name)} · planned ${esc(fmtDate(v.date))}">
       <span class="tn">${++slot}</span><span><span class="tname">${esc(shortName(v.p))}</span><span class="tst">Planned</span></span></a>`),
   ...rest.map(p => `<div class="tile" title="${esc(p.name)}"><span class="tn">${++slot}</span><span><span class="tname">${esc(shortName(p))}</span><span class="tst">${esc(p.state)}</span></span></div>`),
 ].join('');
@@ -660,21 +753,19 @@ let newestFirst = false;
 function visitHtml(v) {
   const label = v.kind === 'first' ? `<small>Park</small><b>${v.n}</b>` : v.kind === 'planned' ? `<small>Next</small><b>${firsts.length + 1}</b>` : `<small>Visit</small><b>${ORD(v.nth)}</b>`;
   const ph = v.photos;
-  const hasDetail = v.notes.length || ph.length || v.with.length;
   return `<li class="visit ${v.kind}"${v.kind !== 'repeat' ? ` id="park-${v.park}"` : ''}>
     <div class="vnum">${label}</div>
     <article class="vcard">
       <div class="vcard-body">
         <div class="vmeta"><span class="vdate">${v.kind === 'planned' ? 'Planned · ' : ''}${esc(fmtDate(v.date))}</span><span class="vstate">${esc(v.p.state)}</span></div>
         <div class="vmeta" style="margin-top:8px">${v.kind !== 'repeat' ? `<span class="vtag vof">Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}</span>` : ''}<span class="vtag">${ORD(v.nth)} visit</span></div>
-        <h3>${esc(v.p.name)}</h3>
+        <h3><a href="${hrefOf(v)}">${esc(v.p.name)}</a></h3>
         ${v.title ? `<p class="vtitle">${esc(v.title)}</p>` : ''}
-        <div class="notes">${v.notes.map(p => `<p>${esc(p)}</p>`).join('')}</div>
-        ${!hasDetail && v.kind !== 'planned' ? '<p class="soon">Stories and photos coming soon.</p>' : ''}
+        ${v.notes.length ? `<p class="teaser">${esc(v.notes[0])}</p>` : ''}
         ${v.with.length ? `<div class="with"><span>With</span>${v.with.map(w => `<span class="who">${esc(w)}</span>`).join('')}</div>` : ''}
-        ${v.trip ? `<div class="vlinks"><a href="sharp-discovery-tours.html#/trip/${esc(v.trip)}">See the whole journey →</a></div>` : ''}
+        <span class="vopen">Open the visit${ph.length ? ` · ${ph.length} photo${ph.length > 1 ? 's' : ''}` : ''} →</span>
       </div>
-      ${ph.length ? `<div class="vphotos n${Math.min(ph.length, 4)}">${ph.map((p, k) => `<button type="button" class="shot" data-i="${v.i}" data-k="${k}" aria-label="Open photo: ${esc(p.caption || v.p.name)}">${imgTag(p.src, p.caption || v.p.name)}${p.caption ? `<span class="cap">${esc(p.caption)}</span>` : ''}</button>`).join('')}</div>` : ''}
+      ${ph.length ? `<div class="vstrip" aria-hidden="true">${ph.slice(0, 4).map(p => imgTag(p.src, '')).join('')}</div>` : ''}
     </article>
   </li>`;
 }
@@ -705,9 +796,94 @@ const togo = [...planned.map(v => ({ p: v.p, planned: v })), ...rest.map(p => ({
 $('#togoHead').textContent = togo.length ? (togo.length === 1 ? 'The last one' : `The ${togo.length} that are left`) : 'All 64';
 $('#togoList').innerHTML = togo.length
   ? `<div class="togo">${togo.map(({ p, planned: pl }) => pl
-      ? `<a class="togo-item planned" href="#park-${p.id}"><b>${esc(shortName(p))}</b><span>Planned · ${esc(fmtDate(pl.date))}</span></a>`
+      ? `<a class="togo-item planned" href="${hrefOf(pl)}"><b>${esc(shortName(p))}</b><span>Planned · ${esc(fmtDate(pl.date))}</span></a>`
       : `<div class="togo-item"><b>${esc(shortName(p))}</b><span>${esc(p.state)}</span></div>`).join('')}</div>`
   : '<div class="togo-done"><b>All 64. Every one.</b>Every national park in the United States, done.</div>';
+
+/* ---------- Visit detail ---------- */
+const shown = entries.filter(v => v.kind !== 'skip');
+const detail = $('#detail'), closeBtn = $('#closeBtn');
+let current = null;
+const questLabel = v => `Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}`;
+function renderDetail(v) {
+  const k = shown.indexOf(v), prev = shown[k - 1], next = shown[k + 1];
+  const mine = shown.filter(x => x.park === v.park);
+  const ph = v.photos, cover = ph.length ? ph[Math.min(v.cover || 0, ph.length - 1)] : null;
+  const eyebrow = v.kind === 'repeat' ? `${ORD(v.nth)} visit · ${esc(v.p.state)}`
+    : `${questLabel(v)} · ${v.kind === 'planned' ? 'Planned' : '1st visit'} · ${esc(v.p.state)}`;
+  const navLink = (x, dir, cls) => x ? `<a class="${cls}" href="${hrefOf(x)}"><small>${dir}</small><b>${esc(shortName(x.p))}</b><span>${esc(fmtDate(x.date))}</span></a>` : '';
+  detail.innerHTML = `
+    <div class="d-hero">
+      ${cover ? `<div class="art"><img src="${esc(cover.src)}" alt="${esc(cover.caption || v.p.name)}"></div>` : `<div class="big-n" aria-hidden="true">${v.kind === 'repeat' ? ORD(v.nth) : (v.n || firsts.length + 1)}</div>`}
+      <div class="wrap">
+        <div class="eyebrow">${eyebrow}</div>
+        <h1 id="dTitle">${esc(v.p.name)}</h1>
+        ${v.title ? `<p>${esc(v.title)}</p>` : ''}
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="d-facts">
+        <div class="d-fact"><span>${v.kind === 'planned' ? 'Planned for' : 'When'}</span><b>${esc(fmtDate(v.date))}</b></div>
+        <div class="d-fact"><span>Where</span><b>${esc(v.p.state)}</b></div>
+        <div class="d-fact"><span>Visit</span><b>${ORD(v.nth)} of ${mine.length}</b></div>
+        <div class="d-fact"><span>The quest</span><b>${v.kind === 'repeat' ? 'Return trip' : questLabel(v)}</b></div>
+      </div>
+      <div class="d-body">
+        <div>
+          <section>
+            <div class="eyebrow">When &amp; how</div>
+            <h2>The visit</h2>
+            ${v.notes.length ? `<div class="d-prose">${v.notes.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : `<p class="d-empty">The story of this visit is still to be written: when and how I got there, and what I saw.</p>`}
+          </section>
+          <section>
+            <div class="eyebrow">Who came along</div>
+            <h2>Who I was with</h2>
+            ${v.with.length ? `<div class="d-who">${v.with.map(w => `<span><i>${esc(String(w).trim()[0] || '?')}</i>${esc(w)}</span>`).join('')}</div>` : '<p class="d-empty">Still to be added.</p>'}
+          </section>
+          <section>
+            <div class="eyebrow">Gallery</div>
+            <h2>Photos</h2>
+            ${ph.length
+              ? `<div class="d-gallery n${Math.min(ph.length, 3)}">${ph.map((p, j) => `<button type="button" class="shot" data-k="${j}" aria-label="Open photo: ${esc(p.caption || v.p.name)}">${imgTag(p.src, p.caption || v.p.name)}${p.caption ? `<span class="cap">${esc(p.caption)}</span>` : ''}</button>`).join('')}</div>`
+              : `<div class="d-gallery"><div class="ph">Photos coming soon</div><div class="ph"></div><div class="ph"></div></div>`}
+          </section>
+        </div>
+        <aside>
+          <div class="d-card">
+            <h3>${mine.length > 1 ? `My ${mine.length} visits to ${esc(shortName(v.p))}` : `My visit to ${esc(shortName(v.p))}`}</h3>
+            <ul class="d-visits">${mine.map(x => `<li><a href="${hrefOf(x)}"${x === v ? ' class="on" aria-current="page"' : ''}><b>${esc(fmtDate(x.date))}</b><small>${x.kind === 'planned' ? 'Planned' : ORD(x.nth) + ' visit'}</small></a></li>`).join('')}</ul>
+          </div>
+          <div class="d-card">
+            ${v.trip ? `<a class="btn btn-primary" href="sharp-discovery-tours.html#/trip/${esc(v.trip)}">See the whole journey →</a>` : ''}
+            <a class="btn btn-dark" href="#/" data-back="${esc(v.park)}">← Back to the timeline</a>
+          </div>
+          <div class="d-card d-nav">${navLink(prev, '← Previous', 'pv')}${navLink(next, 'Next →', 'nx')}</div>
+        </aside>
+      </div>
+    </div>`;
+}
+let lastScroll = 0;
+function route() {
+  const m = location.hash.match(/^#\/visit\/([\w-]+)\/(\d+)/);
+  const v = m && shown.find(x => x.park === m[1] && x.nth === +m[2]);
+  if (v) {
+    if (!detail.classList.contains('open')) lastScroll = scrollY;
+    current = v; renderDetail(v);
+    detail.classList.add('open'); detail.scrollTop = 0;
+    closeBtn.hidden = false; document.body.classList.add('locked');
+    document.title = `${v.p.name} · The 64 · Sharp Discovery Tours`;
+  } else {
+    current = null;
+    if (detail.classList.contains('open')) {
+      detail.classList.remove('open'); closeBtn.hidden = true; document.body.classList.remove('locked');
+      document.title = 'The 64 · Sharp Discovery Tours';
+      scrollTo(0, lastScroll);
+    }
+  }
+}
+closeBtn.addEventListener('click', () => { location.hash = '#/'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && detail.classList.contains('open')) location.hash = '#/'; });
+addEventListener('hashchange', route);
 
 /* ---------- Photo viewer ---------- */
 const lb = { el: $('#lightbox'), list: [], i: 0, from: null };
@@ -721,9 +897,8 @@ function lbShow(i) {
 }
 function lbClose() { lb.el.hidden = true; $('#lbImg').removeAttribute('src'); lb.from && lb.from.focus(); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('.vphotos .shot'); if (!b) return;
-  const v = entries.find(x => x.i === +b.dataset.i); if (!v) return;
-  lb.list = v.photos; lb.from = b; lb.el.hidden = false; lbShow(+b.dataset.k); $('.lb-close').focus();
+  const b = e.target.closest('.d-gallery .shot'); if (!b || !current) return;
+  lb.list = current.photos; lb.from = b; lb.el.hidden = false; lbShow(+b.dataset.k); $('.lb-close').focus();
 });
 lb.el.addEventListener('click', e => {
   if (e.target.closest('.lb-prev')) lbShow(lb.i - 1);
@@ -736,7 +911,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') lbShow(lb.i + 1);
   else if (e.key === 'ArrowLeft') lbShow(lb.i - 1);
   else return;
-  e.preventDefault();
+  e.preventDefault(); e.stopImmediatePropagation();
 }, true);
 let lbX = null;
 lb.el.addEventListener('touchstart', e => { lbX = e.touches[0].clientX; }, { passive: true });
@@ -755,6 +930,7 @@ $('#menuBtn').addEventListener('click', () => {
   if (open) nav.classList.add('solid'); else onScroll();
 });
 $('#navLinks').addEventListener('click', () => { $('#navLinks').classList.remove('open'); onScroll(); });
+route();
 </script>
 <!-- razors-edge-home: floating link back to the Razor's Edge hub. Identical in every app; update them together. -->
 <a id="re-home" href="index.html" aria-label="Back to Razor's Edge" title="Razor's Edge">
