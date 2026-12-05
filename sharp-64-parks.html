@@ -94,7 +94,8 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.12;
 .tile { position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px dashed rgba(18,40,58,.28); background: transparent; color: var(--ink-3); padding: 8px 9px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; text-decoration: none; overflow: hidden; font: inherit; transition: transform .2s, box-shadow .2s; }
 .tile .tn { font: 600 13px/1 var(--serif); opacity: .7; }
 .tile .tname { font: 600 12px/1.15 var(--sans); }
-.tile .tst { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin-top: 2px; }
+.tile .tname { display: block; }
+.tile .tst { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin-top: 2px; }
 .tile.done { border: 0; background: var(--navy); color: #fff; box-shadow: var(--shadow); }
 .tile.done .tn { color: var(--brass-2); opacity: 1; font-size: 18px; }
 .tile.done:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
@@ -884,9 +885,45 @@ const VISITS = [
       'Part of our 2017 total solar eclipse trip, with Jillian, X, Mike and Keith.',
       'We did the main loop from the visitor center out into the park, among the old-growth trees in the swamp.',
     ] },
-  { park: 'zion', date: '2018', trip: 'grand-circle-2018' },
-  { park: 'bryce', date: '2018', trip: 'grand-circle-2018' },
-  { park: 'grand-canyon', date: '2018', trip: 'grand-circle-2018' },
+  { park: 'zion', date: '2018', when: 'March 2018', trip: 'grand-circle-2018',
+    title: 'Our first RV',
+    with: ['Jillian', 'X'],
+    notes: [
+      'The Grand Circle, our first RV trip, with Jillian and X. We picked up the RV in Las Vegas and drove to Zion with a look at Kolob Canyon on the way, then camped at Watchman Campground, the same campground I stayed in back in 2000.',
+      'We spent a full day in Zion Canyon on the Emerald Pools trail, at Weeping Rock and on a walk up into the Narrows. The next morning we hiked the Canyon Overlook Trail before heading through the tunnel toward Bryce.',
+    ],
+    photos: [
+      { src: 'photos/grand-circle-2018/01-first-rv-springdale.jpg', caption: 'Our very first RV, parked under the Watchman' },
+      { src: 'photos/grand-circle-2018/02-narrows.jpg', caption: 'Wading the Virgin River at the start of the Narrows' },
+      { src: 'photos/grand-circle-2018/05-mom-in-the-crack.jpg', caption: 'Jillian (and V, on the way) in a crack in the rock on the Emerald Pools trail' },
+      { src: 'photos/grand-circle-2018/09-watchman.jpg', caption: 'The Watchman under a clear blue sky' },
+    ] },
+  { park: 'bryce', date: '2018', when: 'March 2018', trip: 'grand-circle-2018',
+    title: 'Snow on the hoodoos',
+    with: ['Jillian', 'X'],
+    notes: [
+      'Two hours from Zion to Bryce, with a night at the Cannonville KOA.',
+      'In the morning a fresh dusting of snow covered the hoodoos. We took it in from Inspiration Point before heading on toward Coral Pink Sand Dunes, Horseshoe Bend and Page.',
+    ],
+    photos: [
+      { src: 'photos/grand-circle-2018/16-bryce-amphitheater.jpg', caption: 'The Bryce Amphitheater dusted with snow' },
+      { src: 'photos/grand-circle-2018/11-bryce-mom-and-x.jpg', caption: 'Jillian and X at Inspiration Point' },
+      { src: 'photos/grand-circle-2018/15-x-bryce-snow.jpg', caption: 'X at the railing after a fresh snowfall' },
+      { src: 'photos/grand-circle-2018/12-bryce-hoodoos.jpg', caption: 'Snow among the hoodoos' },
+    ] },
+  { park: 'grand-canyon', date: '2018', when: 'March 2018', trip: 'grand-circle-2018',
+    title: 'X at the rim',
+    with: ['Jillian', 'X'],
+    notes: [
+      'After Antelope Canyon and Monument Valley we drove to the Grand Canyon and camped at Trailer Village on the South Rim.',
+      'We spent a day along the South Rim, out to the Desert View Watchtower and looking down into the inner gorge, then drove west to camp near Kingman before returning the RV in Vegas.',
+    ],
+    photos: [
+      { src: 'photos/grand-circle-2018/38-blue-sky-canyon.jpg', caption: 'The Grand Canyon under a cloudless sky' },
+      { src: 'photos/grand-circle-2018/37-x-at-the-rim.jpg', caption: 'X taking in the Grand Canyon' },
+      { src: 'photos/grand-circle-2018/34-desert-view-watchtower.jpg', caption: 'The Desert View Watchtower' },
+      { src: 'photos/grand-circle-2018/39-inner-gorge.jpg', caption: 'Looking down into the inner gorge from the South Rim' },
+    ] },
   { park: 'big-bend', date: '2018' },
   { park: 'cuyahoga', date: '2018' },
   { park: 'olympic', date: '2019', trip: 'olympic-quest-2019' },
