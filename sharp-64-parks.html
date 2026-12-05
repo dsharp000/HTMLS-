@@ -453,6 +453,7 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
    {
      park:   'zion',                 // id from the PARKS list below
      date:   '2018-03-14',           // '2018', '2018-03' or '2018-03-14'
+     when:   'Spring break 2018',    // optional: how the date reads on the page
      title:  'Snow on the Watchman', // optional one-line headline
      with:   ['Mom', 'Dad', 'X'],    // who came along
      notes:  ['When and how I got there…', 'What I saw…'],   // the blurb:
@@ -479,7 +480,14 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
    next one up instead of being counted.
    ===================================================================== */
 const VISITS = [
-  { park: 'badlands', date: '1999' },
+  { park: 'badlands', date: '1999', when: 'Summer 1999',
+    title: 'Where it all started',
+    with: ['Spence', 'Schweizer'],
+    notes: [
+      'Summer 1999: three of us, Spence, Schweizer and me, in a 1994 Ford Ranger with a stick shift, driving from Doylestown all the way to Missoula, Montana.',
+      'We made the most of the road: Chicago, Omaha, the Corn Palace in Mitchell, Mount Rushmore and the Little Bighorn battlefield. And in South Dakota, my first national park.',
+      'We had already seen a lot by then, but the rolling Badlands were captivating. Park number one.',
+    ] },
   { park: 'n-cascades', date: '1999' },
   { park: 'gateway-arch', date: '2000' },
   { park: 'rocky-mtn', date: '2000' },
@@ -684,6 +692,7 @@ function fmtDate(d) {
   if (!m) return String(y);
   return day ? `${MONTHS[m - 1]} ${day}, ${y}` : `${MONTHS[m - 1]} ${y}`;
 }
+const whenOf = v => v.when || fmtDate(v.date);
 $('#year').textContent = new Date().getFullYear();
 if (HERO.src) $('#heroArt').innerHTML = `<img src="${esc(HERO.src)}" alt="${esc(HERO.alt)}" style="object-position:${esc(HERO.pos || '50% 50%')}">`;
 
@@ -740,10 +749,10 @@ let slot = firsts.length;
 $('#boardGrid').innerHTML = [
   ...firsts.map(v => {
     const c = coverOf(v);
-    return `<a class="tile done${c ? ' has-img' : ''}" href="${hrefOf(v)}"${c ? ` style="background-image:url('${esc(thumbOf(c))}'), url('${esc(c)}')"` : ''} title="${esc(v.p.name)} · ${esc(fmtDate(v.date))}">
+    return `<a class="tile done${c ? ' has-img' : ''}" href="${hrefOf(v)}"${c ? ` style="background-image:url('${esc(thumbOf(c))}'), url('${esc(c)}')"` : ''} title="${esc(v.p.name)} · ${esc(whenOf(v))}">
       <span class="tn">${v.n}</span><span><span class="tname">${esc(shortName(v.p))}</span><span class="tst">${esc(v.p.state)}</span></span></a>`;
   }),
-  ...planned.map(v => `<a class="tile planned" href="${hrefOf(v)}" title="${esc(v.p.name)} · planned ${esc(fmtDate(v.date))}">
+  ...planned.map(v => `<a class="tile planned" href="${hrefOf(v)}" title="${esc(v.p.name)} · planned ${esc(whenOf(v))}">
       <span class="tn">${++slot}</span><span><span class="tname">${esc(shortName(v.p))}</span><span class="tst">Planned</span></span></a>`),
   ...rest.map(p => `<div class="tile" title="${esc(p.name)}"><span class="tn">${++slot}</span><span><span class="tname">${esc(shortName(p))}</span><span class="tst">${esc(p.state)}</span></span></div>`),
 ].join('');
@@ -757,7 +766,7 @@ function visitHtml(v) {
     <div class="vnum">${label}</div>
     <article class="vcard">
       <div class="vcard-body">
-        <div class="vmeta"><span class="vdate">${v.kind === 'planned' ? 'Planned · ' : ''}${esc(fmtDate(v.date))}</span><span class="vstate">${esc(v.p.state)}</span></div>
+        <div class="vmeta"><span class="vdate">${v.kind === 'planned' ? 'Planned · ' : ''}${esc(whenOf(v))}</span><span class="vstate">${esc(v.p.state)}</span></div>
         <div class="vmeta" style="margin-top:8px">${v.kind !== 'repeat' ? `<span class="vtag vof">Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}</span>` : ''}<span class="vtag">${ORD(v.nth)} visit</span></div>
         <h3><a href="${hrefOf(v)}">${esc(v.p.name)}</a></h3>
         ${v.title ? `<p class="vtitle">${esc(v.title)}</p>` : ''}
@@ -796,7 +805,7 @@ const togo = [...planned.map(v => ({ p: v.p, planned: v })), ...rest.map(p => ({
 $('#togoHead').textContent = togo.length ? (togo.length === 1 ? 'The last one' : `The ${togo.length} that are left`) : 'All 64';
 $('#togoList').innerHTML = togo.length
   ? `<div class="togo">${togo.map(({ p, planned: pl }) => pl
-      ? `<a class="togo-item planned" href="${hrefOf(pl)}"><b>${esc(shortName(p))}</b><span>Planned · ${esc(fmtDate(pl.date))}</span></a>`
+      ? `<a class="togo-item planned" href="${hrefOf(pl)}"><b>${esc(shortName(p))}</b><span>Planned · ${esc(whenOf(pl))}</span></a>`
       : `<div class="togo-item"><b>${esc(shortName(p))}</b><span>${esc(p.state)}</span></div>`).join('')}</div>`
   : '<div class="togo-done"><b>All 64. Every one.</b>Every national park in the United States, done.</div>';
 
@@ -811,7 +820,7 @@ function renderDetail(v) {
   const ph = v.photos, cover = ph.length ? ph[Math.min(v.cover || 0, ph.length - 1)] : null;
   const eyebrow = v.kind === 'repeat' ? `${ORD(v.nth)} visit · ${esc(v.p.state)}`
     : `${questLabel(v)} · ${v.kind === 'planned' ? 'Planned' : '1st visit'} · ${esc(v.p.state)}`;
-  const navLink = (x, dir, cls) => x ? `<a class="${cls}" href="${hrefOf(x)}"><small>${dir}</small><b>${esc(shortName(x.p))}</b><span>${esc(fmtDate(x.date))}</span></a>` : '';
+  const navLink = (x, dir, cls) => x ? `<a class="${cls}" href="${hrefOf(x)}"><small>${dir}</small><b>${esc(shortName(x.p))}</b><span>${esc(whenOf(x))}</span></a>` : '';
   detail.innerHTML = `
     <div class="d-hero">
       ${cover ? `<div class="art"><img src="${esc(cover.src)}" alt="${esc(cover.caption || v.p.name)}"></div>` : `<div class="big-n" aria-hidden="true">${v.kind === 'repeat' ? ORD(v.nth) : (v.n || firsts.length + 1)}</div>`}
@@ -823,7 +832,7 @@ function renderDetail(v) {
     </div>
     <div class="wrap">
       <div class="d-facts">
-        <div class="d-fact"><span>${v.kind === 'planned' ? 'Planned for' : 'When'}</span><b>${esc(fmtDate(v.date))}</b></div>
+        <div class="d-fact"><span>${v.kind === 'planned' ? 'Planned for' : 'When'}</span><b>${esc(whenOf(v))}</b></div>
         <div class="d-fact"><span>Where</span><b>${esc(v.p.state)}</b></div>
         <div class="d-fact"><span>Visit</span><b>${ORD(v.nth)} of ${mine.length}</b></div>
         <div class="d-fact"><span>The quest</span><b>${v.kind === 'repeat' ? 'Return trip' : questLabel(v)}</b></div>
@@ -851,7 +860,7 @@ function renderDetail(v) {
         <aside>
           <div class="d-card">
             <h3>${mine.length > 1 ? `My ${mine.length} visits to ${esc(shortName(v.p))}` : `My visit to ${esc(shortName(v.p))}`}</h3>
-            <ul class="d-visits">${mine.map(x => `<li><a href="${hrefOf(x)}"${x === v ? ' class="on" aria-current="page"' : ''}><b>${esc(fmtDate(x.date))}</b><small>${x.kind === 'planned' ? 'Planned' : ORD(x.nth) + ' visit'}</small></a></li>`).join('')}</ul>
+            <ul class="d-visits">${mine.map(x => `<li><a href="${hrefOf(x)}"${x === v ? ' class="on" aria-current="page"' : ''}><b>${esc(whenOf(x))}</b><small>${x.kind === 'planned' ? 'Planned' : ORD(x.nth) + ' visit'}</small></a></li>`).join('')}</ul>
           </div>
           <div class="d-card">
             ${v.trip ? `<a class="btn btn-primary" href="sharp-discovery-tours.html#/trip/${esc(v.trip)}">See the whole journey →</a>` : ''}
