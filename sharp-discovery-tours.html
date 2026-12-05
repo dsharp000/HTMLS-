@@ -202,6 +202,24 @@ footer a { color: rgba(255,255,255,.8); text-decoration: none; }
 footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
 
 
+/* ---------- The 64 ---------- */
+.the64 { padding: 0 0 96px; }
+.the64-card { display: grid; grid-template-columns: 1fr 1.1fr; background: var(--navy); color: #fff; border-radius: var(--radius); overflow: hidden; text-decoration: none; box-shadow: var(--shadow-lg); transition: transform .25s; }
+.the64-card:hover { transform: translateY(-4px); }
+.the64-art { position: relative; min-height: 300px; }
+.the64-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.the64-card:hover .the64-art img { transform: scale(1.04); }
+.the64-body { padding: 44px 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; align-items: flex-start; }
+.the64-body .eyebrow { color: var(--brass-2); }
+.the64-body h2 { font-size: clamp(28px, 3.4vw, 40px); }
+.the64-body p { margin: 0 0 8px; color: rgba(255,255,255,.78); }
+@media (max-width: 760px) {
+  .the64 { padding-bottom: 64px; }
+  .the64-card { grid-template-columns: 1fr; }
+  .the64-art { min-height: 200px; }
+  .the64-body { padding: 26px 22px 28px; }
+}
+
 /* ---------- Summer traditions ---------- */
 .traditions { background: var(--sand-2); }
 .tradition { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
@@ -421,6 +439,7 @@ body.locked { overflow: hidden; }
     <nav class="nav-links" id="navLinks">
       <a href="#journeys">Journeys</a>
       <a href="#traditions">Traditions</a>
+      <a href="sharp-64-parks.html">The 64</a>
       <a href="#upcoming">Departures</a>
       <a href="#dispatches">Dispatches</a>
       <a href="#about">About</a>
@@ -489,6 +508,20 @@ body.locked { overflow: hidden; }
       <div class="filter-panel" id="filterPanel" hidden><div class="filters" id="filters"></div></div>
       <p class="filter-status" id="filterStatus" hidden></p>
       <div class="grid" id="journeyGrid"></div>
+    </div>
+  </section>
+
+  <section class="the64" id="the64">
+    <div class="wrap">
+      <a class="the64-card" href="sharp-64-parks.html">
+        <div class="the64-art"><img src="photos/grand-circle-2018/36-south-rim-clouds-sm.jpg" alt="" loading="lazy"></div>
+        <div class="the64-body">
+          <div class="eyebrow">A collection · The 64</div>
+          <h2>Every national park, one at a time.</h2>
+          <p>All 64 U.S. national parks in the order we reached them, from park one to park 64: when we went, who came along, and a few pictures from each.</p>
+          <span class="btn btn-primary">Open the 64 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+        </div>
+      </a>
     </div>
   </section>
 
@@ -598,6 +631,7 @@ body.locked { overflow: hidden; }
     <nav>
       <a href="#journeys">Journeys</a>
       <a href="#upcoming">Departures</a>
+      <a href="sharp-64-parks.html">The 64</a>
       <a href="#dispatches">Dispatches</a>
       <a href="index.html">Razor's Edge</a>
     </nav>
