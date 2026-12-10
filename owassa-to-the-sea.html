@@ -122,9 +122,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   <div class="bar"><i id="bar"></i></div>
   <div class="stats"><span id="miles">0 mi traveled</span><span id="total">of ≈ — mi</span></div>
   <div class="clock" aria-live="off">
-    <div class="eyebrow">Real time (estimated)</div>
-    <div id="clock">≈ 9 months</div>
-    <div id="clockSub">The clock starts after the drop’s typical wait of 6–12 months in Lake Owassa.</div>
+    <div class="eyebrow">Real time since the dam (estimated)</div>
+    <div id="clock">0 hr</div>
+    <div id="clockSub">The clock starts as the drop goes over Owassa’s dam.</div>
   </div>
   <ol class="steps" id="steps"></ol>
   <details>
@@ -546,10 +546,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   const $ = (id) => document.getElementById(id);
   const stepsEl = $("steps");
   // ---------- real-time estimate
-  // Typical wait in Owassa (≈ 9 months, range 6–12), then rough average speeds:
+  // Clock starts at Owassa's dam. Rough average speeds:
   // brooks ≈ 0.5 mph, Paulins Kill ≈ 1 mph, Delaware to Trenton ≈ 1.5 mph, and below Trenton the tide pushes the
   // water back and forth so its net seaward drift is only ≈ 0.09 mph (about two months to reach the ocean).
-  const LAKE_DAYS = 9 * 30.4;
   function mphAt(km) {
     if (km < STAGES[3].km) return 0.5;
     if (km < STAGES[6].km) return 1.0;
@@ -575,15 +574,17 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     return (d / 30.4).toFixed(1) + " months";
   }
   function fmtTotal(h) {
-    const days = LAKE_DAYS + h / 24;
-    const mo = Math.floor(days / 30.4), d = Math.round(days - mo * 30.4);
-    return "≈ " + mo + " mo" + (d ? " " + d + " d" : "");
+    if (h < 48) return (h < 1 ? Math.round(h * 60) + " min" : Math.floor(h) + " hr " + Math.round((h % 1) * 60) + " min");
+    const days = h / 24;
+    if (days < 45) return "Day " + Math.floor(days) + ", " + Math.floor(h % 24) + " hr";
+    const wk = Math.floor(days / 7), d = Math.round(days - wk * 7);
+    return wk + " wk" + (d ? " " + d + " d" : "");
   }
   STAGES.forEach((s, i) => {
     const li = document.createElement("li");
     li.append(s.name);
     const t = document.createElement("span"); t.className = "t";
-    t.textContent = i === 0 ? "6–12 mo wait" : "+" + fmtTravel(hoursAt(s.km));
+    t.textContent = i === 0 ? "start" : fmtTravel(hoursAt(s.km));
     li.appendChild(t);
     stepsEl.appendChild(li);
   });
@@ -604,9 +605,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     const h = hoursAt(progressKm);
     $("clock").textContent = fmtTotal(h);
     if (progressKm >= ROUTE_KM - 0.01) {
-      $("clockSub").textContent = "About " + Math.round(LAKE_DAYS / 30.4) + " months in Owassa plus " + fmtTravel(h) + " downstream. Real drops vary from about 7 to 15 months.";
+      $("clockSub").textContent = "About " + fmtTravel(h) + " from Owassa’s dam to the Atlantic. Storms speed it up; dry spells slow it down.";
     } else if (progressKm > 0) {
-      $("clockSub").textContent = "≈ 9 months in Owassa + " + fmtTravel(h) + " since leaving the dam.";
+      $("clockSub").textContent = "Brooks ≈ ½ mph, Paulins Kill ≈ 1 mph, Delaware ≈ 1½ mph, then a slow tidal drift below Trenton.";
     }
   }
   function speedKmPerSec(km) {
