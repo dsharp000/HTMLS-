@@ -1,0 +1,599 @@
+<title>Audubon to the Sea</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed relief model of SE Pennsylvania, NJ and Delaware; journey card top-left, controls bottom-left, legend bottom-right */
+:root {
+  --bg: #e4e9ea;
+  --scene-bg: #dde5e8;
+  --panel: rgba(250, 252, 252, 0.92);
+  --fg: #182628;
+  --muted: #5a6a6c;
+  --line: rgba(24, 38, 40, 0.14);
+  --accent: #0b7fa8;
+  --drop: #19b4e6;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1618; --scene-bg: #111b1e; --panel: rgba(19, 29, 32, 0.92);
+    --fg: #e2ebec; --muted: #93a5a7; --line: rgba(226, 235, 236, 0.14); --accent: #5cc2e6; --drop: #5fd3f5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1618; --scene-bg: #111b1e; --panel: rgba(19, 29, 32, 0.92);
+  --fg: #e2ebec; --muted: #93a5a7; --line: rgba(226, 235, 236, 0.14); --accent: #5cc2e6; --drop: #5fd3f5;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-display); overflow: hidden; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.panel {
+  position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding: 14px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+}
+.eyebrow { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 4px 0 2px; font-size: 24px; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+#journey {
+  top: calc(16px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+  width: min(340px, calc(100% - 32px)); display: grid; gap: 10px;
+  max-height: calc(100% - 230px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto;
+}
+#stageName { font-size: 17px; font-weight: 800; color: var(--accent); }
+#stageText { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--fg); min-height: 3em; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--drop); border-radius: 3px; }
+.stats { display: flex; justify-content: space-between; font-family: var(--font-data); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12px; }
+ol.steps li { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+ol.steps li .t { margin-left: auto; font-family: var(--font-data); font-size: 11px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.clock { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.clock .eyebrow { grid-column: 1 / -1; }
+#clock { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+#clockSub { font-size: 11.5px; color: var(--muted); line-height: 1.4; grid-column: 1 / -1; }
+ol.steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
+ol.steps li.done { color: var(--fg); }
+ol.steps li.done::before { background: var(--drop); border-color: var(--drop); }
+ol.steps li.now { color: var(--accent); font-weight: 600; }
+ol.steps li.now::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+details summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.note { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin: 6px 0 0; }
+
+#controls {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+  width: min(340px, calc(100% - 32px)); display: grid; gap: 10px;
+}
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+button {
+  font: 600 13px var(--font-display); color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 11px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover { filter: brightness(1.08); color: #fff; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctl label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+.ctl label span { font-family: var(--font-data); font-weight: 500; color: var(--accent); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.check { display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+
+#legend {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  font-size: 12px; display: grid; gap: 5px;
+}
+.sw { display: flex; align-items: center; gap: 8px; }
+.sw i { width: 22px; height: 10px; border-radius: 2px; display: inline-block; border: 1px solid var(--line); }
+.sw i.ln { height: 4px; border: none; }
+
+.lbl {
+  position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  font: 700 12.5px var(--font-display); color: #10303a;
+  background: rgba(255,255,255,0.88); padding: 3px 8px; border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.lbl.pk { background: #0b6f94; color: #fff; }
+@media (max-width: 640px) {
+  h1 { font-size: 19px; }
+  #legend { display: none; }
+  ol.steps { display: none; }
+  #journey { padding: 10px 12px; gap: 6px; }
+  #stageText { font-size: 12px; min-height: 0; }
+  .lbl { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.lbl.rv { background: #2f86c4; color: #fff; }
+.lbl.side { background: rgba(255,255,255,0.85); color: #2a6f98; font-weight: 600; font-size: 11.5px; }
+.lbl.place { background: none; box-shadow: none; color: #3b4a4c; font-weight: 600; font-size: 11.5px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.lbl.home { background: #d8445c; color: #fff; }
+</style>
+
+<div id="stage"></div>
+
+<section id="journey" class="panel" aria-live="polite">
+  <div>
+    <div class="eyebrow">Audubon, PA · Schuylkill &amp; Delaware watersheds</div>
+    <h1>Audubon to the Sea</h1>
+  </div>
+  <div>
+    <div id="stageName">Mockingbird Ln</div>
+    <p id="stageText">Press “Let it rain” to follow one raindrop from Audubon through the runs, creeks and rivers to the Atlantic.</p>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="stats"><span id="miles">0 mi traveled</span><span id="total">of ≈ — mi</span></div>
+  <div class="clock" aria-live="off">
+    <div class="eyebrow">Real time since it landed (estimated)</div>
+    <div id="clock">0 min</div>
+    <div id="clockSub">The clock starts when the raindrop hits the ground.</div>
+  </div>
+  <ol class="steps" id="steps"></ol>
+  <details>
+    <summary>About this map</summary>
+    <p class="note">State outlines and the Delaware River line come from U.S. Census boundaries. The terrain is a stylized model of the region’s landforms (the rolling Piedmont around Audubon and Valley Forge, the fall line through Philadelphia and Wilmington, and the flat Coastal Plain). It is not survey elevation data. Rivers are drawn through known towns and landmarks, so their bends are approximate. The first leg, from Mockingbird Ln into Mine Run, is my best guess: Mine Run reaches Perkiomen Creek at Mill Grove, but I could not confirm which way rain drains from your street. Travel times are rough estimates.</p>
+  </details>
+</section>
+
+<section id="controls" class="panel" aria-label="Controls">
+  <div class="row">
+    <button id="play" class="primary" type="button">Let it rain</button>
+    <button id="pause" type="button" disabled>Pause</button>
+    <button id="reset" type="button">Reset view</button>
+  </div>
+  <div class="row">
+    <label class="check" for="follow"><input id="follow" type="checkbox" checked> Follow the drop</label>
+  </div>
+  <div class="ctl">
+    <label for="ex">Vertical exaggeration <span id="exV">30×</span></label>
+    <input id="ex" type="range" min="10" max="80" step="10" value="30">
+  </div>
+</section>
+
+<section id="legend" class="panel" aria-label="Legend">
+  <div class="eyebrow">Legend</div>
+  <div class="sw"><i class="ln" style="background:#0b6f94"></i>Runs &amp; creeks on the route</div>
+  <div class="sw"><i class="ln" style="background:#2f86c4"></i>Rivers</div>
+  <div class="sw"><i class="ln" style="background:#7fb7dc"></i>Creeks it passes</div>
+  <div class="sw"><i class="ln" style="background:#19b4e6;height:6px;border-radius:3px"></i>Drop’s path</div>
+  <div class="sw"><i style="background:#8fb36e"></i>Piedmont</div>
+  <div class="sw"><i style="background:#cbbf92"></i>Coastal Plain</div>
+</section>
+
+<div id="labelLayer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  "use strict";
+  const GEO = {"NJ":[[-75.4167,39.8019],[-75.3557,39.8397],[-75.2696,39.8491],[-75.2122,39.8654],[-75.1404,39.8886],[-75.1296,39.9591],[-75.0614,39.9917],[-74.9753,40.0493],[-74.8604,40.0836],[-74.8173,40.1275],[-74.7814,40.1206],[-74.724,40.1507],[-74.7707,40.2151],[-74.8425,40.2503],[-74.8676,40.295],[-74.943,40.3414],[-74.9681,40.3998],[-75.0578,40.4161],[-75.0722,40.4548],[-75.065,40.5364],[-75.1009,40.5682],[-75.1619,40.5639],[-75.1906,40.5914],[-75.1978,40.6085],[-75.2014,40.6472],[-75.1763,40.673],[-75.205,40.6919],[-75.1727,40.7778],[-75.1332,40.7735],[-75.0506,40.8705],[-75.0973,40.9238],[-75.1188,40.9685],[-75.1332,40.9891],[-75.0255,41.0398],[-74.9681,41.0948],[-74.9932,41.0922],[-74.9214,41.1386],[-74.8819,41.1807],[-74.8317,41.2872],[-74.7527,41.3465],[-74.6953,41.3576],[-74.3687,41.2039],[-74.2359,41.1429],[-74.2107,41.1334],[-73.9057,40.9977],[-73.8949,40.9968],[-73.9164,40.9178],[-73.9344,40.8817],[-73.9846,40.7992],[-74.0097,40.7649],[-74.0241,40.709],[-74.0456,40.6901],[-74.0708,40.6609],[-74.1605,40.6446],[-74.2036,40.6309],[-74.2036,40.5931],[-74.2179,40.5587],[-74.2502,40.545],[-74.261,40.502],[-74.261,40.4651],[-74.2251,40.453],[-74.1354,40.4565],[-74.0492,40.4187],[-73.999,40.4109],[-73.9846,40.4487],[-73.9703,40.3714],[-73.981,40.2795],[-74.0313,40.1232],[-74.0313,40.1008],[-74.0779,39.911],[-74.0959,39.7624],[-74.2395,39.5553],[-74.3112,39.4995],[-74.3005,39.4789],[-74.3364,39.4316],[-74.4584,39.3449],[-74.541,39.3002],[-74.6379,39.2212],[-74.7132,39.1198],[-74.7922,38.9918],[-74.864,38.9402],[-74.9322,38.9282],[-74.9717,38.9402],[-74.9501,39.0158],[-74.8963,39.0992],[-74.8855,39.1584],[-74.9142,39.1773],[-75.0255,39.1937],[-75.047,39.2151],[-75.1117,39.2126],[-75.1368,39.1816],[-75.1691,39.2023],[-75.1763,39.2426],[-75.2409,39.2744],[-75.2516,39.3002],[-75.2875,39.2899],[-75.3414,39.3483],[-75.3665,39.3414],[-75.406,39.3818],[-75.4311,39.3912],[-75.467,39.4394],[-75.5352,39.4608],[-75.5137,39.5811],[-75.5567,39.606],[-75.5603,39.6301],[-75.5101,39.6859],[-75.4778,39.7134],[-75.4598,39.7658],[-75.4132,39.7941],[-75.4167,39.8019]],"PA":[[-76.2387,39.722],[-76.5689,39.7211],[-76.7879,39.7211],[-76.9996,39.7203],[-77.2186,39.7203],[-77.4591,39.7203],[-77.4698,39.7203],[-78.0979,39.7228],[-78.342,39.7228],[-78.3815,39.7228],[-78.8086,39.7228],[-78.9271,39.7228],[-79.3937,39.7211],[-79.4762,39.7211],[-79.7634,39.7211],[-79.9177,39.7211],[-80.4202,39.7211],[-80.5207,39.7211],[-80.5171,39.8912],[-80.5207,39.9625],[-80.5207,40.0166],[-80.5207,40.1592],[-80.5171,40.3998],[-80.5207,40.4771],[-80.5207,40.6386],[-80.5207,40.8516],[-80.5207,40.9006],[-80.5207,41.1248],[-80.5207,41.1334],[-80.5171,41.209],[-80.5207,41.4891],[-80.5207,41.5002],[-80.5207,41.8499],[-80.5207,41.9779],[-80.3484,42.0303],[-80.1869,42.0938],[-80.1546,42.1145],[-80.1187,42.166],[-80.0721,42.1686],[-80.0613,42.1445],[-79.9321,42.2064],[-79.7634,42.27],[-79.7634,42.0002],[-79.6126,41.9994],[-79.0599,41.9994],[-78.9199,41.9985],[-78.3097,41.9994],[-78.2056,41.9994],[-77.7498,41.9985],[-77.6098,41.9994],[-77.1252,41.9994],[-76.9673,42.0011],[-76.9278,42.0019],[-76.5581,42.0002],[-76.1454,41.9985],[-76.1059,41.9985],[-75.7434,41.9976],[-75.4849,41.9994],[-75.4024,41.9994],[-75.3593,41.9994],[-75.3091,41.9487],[-75.2911,41.9521],[-75.2624,41.8662],[-75.2086,41.8696],[-75.1475,41.8507],[-75.0758,41.7983],[-75.1045,41.7708],[-75.0542,41.7528],[-75.0435,41.6239],[-75.0686,41.6016],[-74.986,41.5088],[-74.9824,41.4796],[-74.943,41.4839],[-74.8891,41.4556],[-74.8963,41.4401],[-74.8066,41.4427],[-74.7563,41.4246],[-74.6953,41.3576],[-74.7527,41.3465],[-74.8317,41.2872],[-74.8819,41.1807],[-74.9214,41.1386],[-74.9932,41.0922],[-74.9681,41.0948],[-75.0255,41.0398],[-75.1332,40.9891],[-75.1188,40.9685],[-75.0973,40.9238],[-75.0506,40.8705],[-75.1332,40.7735],[-75.1727,40.7778],[-75.205,40.6919],[-75.1763,40.673],[-75.2014,40.6472],[-75.1978,40.6085],[-75.1906,40.5914],[-75.1619,40.5639],[-75.1009,40.5682],[-75.065,40.5364],[-75.0722,40.4548],[-75.0578,40.4161],[-74.9681,40.3998],[-74.943,40.3414],[-74.8676,40.295],[-74.8425,40.2503],[-74.7707,40.2151],[-74.724,40.1507],[-74.7814,40.1206],[-74.8173,40.1275],[-74.8604,40.0836],[-74.9753,40.0493],[-75.0614,39.9917],[-75.1296,39.9591],[-75.1404,39.8886],[-75.2122,39.8654],[-75.2696,39.8491],[-75.3557,39.8397],[-75.4167,39.8019],[-75.4993,39.8337],[-75.5962,39.8371],[-75.6644,39.8216],[-75.7182,39.7924],[-75.79,39.722],[-76.1346,39.722],[-76.2315,39.722],[-76.2387,39.722]],"NY":[[[-75.4024,41.9994],[-75.4849,41.9994],[-75.7434,41.9976],[-76.1059,41.9985],[-76.1454,41.9985],[-76.5581,42.0002],[-76.9278,42.0019],[-76.9673,42.0011],[-77.1252,41.9994],[-77.6098,41.9994],[-77.7498,41.9985],[-78.2056,41.9994],[-78.3097,41.9994],[-78.9199,41.9985],[-79.0599,41.9994],[-79.6126,41.9994],[-79.7634,42.0002],[-79.7634,42.27],[-79.6449,42.3155],[-79.4547,42.4108],[-79.3506,42.489],[-79.2429,42.532],[-79.1496,42.5534],[-79.1353,42.5698],[-79.1101,42.6136],[-79.0635,42.6445],[-79.0491,42.6892],[-78.9199,42.7373],[-78.8517,42.7837],[-78.8661,42.8524],[-78.9127,42.8868],[-78.9055,42.9237],[-78.9307,42.9555],[-79.0132,42.9856],[-79.006,43.0474],[-79.0204,43.0663],[-79.0742,43.0775],[-79.0419,43.1436],[-79.0599,43.251],[-79.0706,43.2622],[-78.9701,43.2811],[-78.8338,43.3171],[-78.6328,43.3575],[-78.4892,43.3747],[-78.4641,43.3713],[-78.3707,43.3764],[-78.2343,43.3687],[-78.1051,43.3756],[-77.9939,43.3653],[-77.7964,43.3395],[-77.7139,43.3232],[-77.6601,43.2828],[-77.5775,43.2433],[-77.5344,43.2347],[-77.5021,43.2501],[-77.3765,43.2776],[-77.2652,43.2776],[-77.1109,43.2879],[-77.0355,43.2716],[-76.953,43.2708],[-76.9027,43.2922],[-76.795,43.3094],[-76.7232,43.3438],[-76.6981,43.3446],[-76.6156,43.4194],[-76.5222,43.4683],[-76.4864,43.4752],[-76.4182,43.5216],[-76.3679,43.5259],[-76.2961,43.513],[-76.2351,43.5293],[-76.2028,43.5749],[-76.1992,43.6805],[-76.2279,43.8042],[-76.2997,43.8386],[-76.2602,43.8816],[-76.21,43.891],[-76.2028,43.8627],[-76.1274,43.8979],[-76.1382,43.9348],[-76.2064,43.9752],[-76.2854,43.9623],[-76.2674,43.9872],[-76.3212,44.031],[-76.3751,44.0319],[-76.3715,44.1006],[-76.3141,44.1994],[-76.2459,44.2037],[-76.1633,44.2398],[-76.1633,44.281],[-76.0987,44.2999],[-76.0018,44.3472],[-75.9695,44.3429],[-75.8618,44.403],[-75.8223,44.4322],[-75.808,44.4717],[-75.7649,44.5155],[-75.6177,44.6195],[-75.5065,44.7054],[-75.3055,44.8265],[-75.3091,44.8368],[-75.065,44.9305],[-74.9717,44.9837],[-74.9071,44.9837],[-74.8281,45.0155],[-74.7276,44.9949],[-74.663,44.9992],[-74.3364,44.9923],[-74.1461,44.9915],[-74.0277,44.9958],[-73.6759,45.0026],[-73.3421,45.0112],[-73.3385,44.9176],[-73.3637,44.8918],[-73.378,44.8377],[-73.3314,44.7887],[-73.3673,44.7415],[-73.3744,44.6624],[-73.3888,44.6358],[-73.3601,44.5636],[-73.3385,44.5465],[-73.3062,44.5001],[-73.2919,44.4408],[-73.335,44.3721],[-73.3134,44.2638],[-73.3924,44.1891],[-73.4103,44.1126],[-73.439,44.0448],[-73.4067,44.0216],[-73.4103,43.9331],[-73.3744,43.8755],[-73.378,43.8085],[-73.3493,43.7716],[-73.3637,43.7536],[-73.4067,43.6883],[-73.4319,43.5903],[-73.396,43.568],[-73.3708,43.6247],[-73.3026,43.6247],[-73.2955,43.5792],[-73.2488,43.5542],[-73.256,43.3146],[-73.2739,42.9435],[-73.2775,42.8335],[-73.2919,42.8017],[-73.2632,42.7459],[-73.3529,42.5096],[-73.5072,42.0861],[-73.4965,42.05],[-73.4857,42.05],[-73.518,41.6669],[-73.5288,41.5269],[-73.5431,41.3662],[-73.5503,41.2958],[-73.4821,41.2125],[-73.7262,41.1008],[-73.6544,41.0131],[-73.658,40.9848],[-73.6831,40.9487],[-73.7585,40.9126],[-73.7657,40.8766],[-73.7657,40.8448],[-73.8123,40.8465],[-73.7872,40.8018],[-73.7693,40.8001],[-73.7154,40.8697],[-73.6759,40.8568],[-73.64,40.8929],[-73.5647,40.9161],[-73.4965,40.9229],[-73.4857,40.9461],[-73.4067,40.9204],[-73.3996,40.9556],[-73.3673,40.9315],[-73.2955,40.9247],[-73.2309,40.9049],[-73.1483,40.929],[-73.1411,40.9659],[-73.0801,40.9728],[-73.0442,40.9625],[-72.775,40.965],[-72.635,40.9822],[-72.5848,40.9977],[-72.4771,41.0518],[-72.4448,41.0862],[-72.4017,41.0973],[-72.3551,41.1403],[-72.2797,41.1583],[-72.2366,41.1566],[-72.3012,41.1119],[-72.3335,41.1068],[-72.2797,41.0802],[-72.2618,41.0424],[-72.2007,41.032],[-72.1613,41.0535],[-72.1038,40.9917],[-72.05,41.0063],[-71.9674,41.0475],[-71.9603,41.0716],[-71.8992,41.081],[-71.8562,41.0707],[-71.8741,41.0527],[-72.1146,40.9719],[-72.3946,40.8663],[-72.574,40.813],[-72.8648,40.7331],[-73.055,40.6661],[-73.2093,40.6309],[-73.3062,40.6206],[-73.3278,40.6334],[-73.4247,40.6103],[-73.5575,40.5819],[-73.7513,40.5896],[-73.8339,40.5776],[-73.9415,40.5432],[-73.9344,40.569],[-74.0133,40.5742],[-74.0026,40.5956],[-74.042,40.6292],[-74.0205,40.6807],[-74.0456,40.6901],[-74.0241,40.709],[-74.0097,40.7649],[-73.9846,40.7992],[-73.9344,40.8817],[-73.9164,40.9178],[-73.8949,40.9968],[-73.9057,40.9977],[-74.2107,41.1334],[-74.2359,41.1429],[-74.3687,41.2039],[-74.6953,41.3576],[-74.7563,41.4246],[-74.8066,41.4427],[-74.8963,41.4401],[-74.8891,41.4556],[-74.943,41.4839],[-74.9824,41.4796],[-74.986,41.5088],[-75.0686,41.6016],[-75.0435,41.6239],[-75.0542,41.7528],[-75.1045,41.7708],[-75.0758,41.7983],[-75.1475,41.8507],[-75.2086,41.8696],[-75.2624,41.8662],[-75.2911,41.9521],[-75.3091,41.9487],[-75.3593,41.9994],[-75.4024,41.9994]],[[-72.0356,41.2554],[-72.0249,41.2709],[-71.9279,41.2898],[-72.0033,41.2528],[-72.0356,41.2554]],[[-72.1433,41.0982],[-72.1254,41.1154],[-72.0859,41.1016],[-72.0859,41.0587],[-72.1074,41.0887],[-72.1433,41.0982]],[[-72.2151,41.1832],[-72.1577,41.197],[-72.2007,41.16],[-72.2151,41.1832]],[[-76.3751,43.8747],[-76.3177,43.9176],[-76.3356,43.879],[-76.3751,43.8747]],[[-76.454,43.891],[-76.411,43.9254],[-76.3787,43.9211],[-76.454,43.891]],[[-74.2036,40.5931],[-74.2036,40.6309],[-74.1605,40.6446],[-74.0708,40.6609],[-74.0528,40.6034],[-74.0851,40.5699],[-74.2215,40.5029],[-74.261,40.502],[-74.2502,40.545],[-74.2179,40.5587],[-74.2036,40.5931]]],"DE":[[[-75.5603,39.6301],[-75.5567,39.606],[-75.5603,39.6301],[-75.5603,39.6301]],[[-75.7218,38.8303],[-75.747,39.143],[-75.7577,39.2461],[-75.7613,39.2967],[-75.7685,39.3775],[-75.79,39.6481],[-75.79,39.722],[-75.7182,39.7924],[-75.6644,39.8216],[-75.5962,39.8371],[-75.4993,39.8337],[-75.4167,39.8019],[-75.4132,39.7941],[-75.4598,39.7658],[-75.4778,39.7134],[-75.5101,39.6859],[-75.5316,39.6919],[-75.6106,39.6223],[-75.6034,39.5888],[-75.5639,39.5622],[-75.5603,39.5201],[-75.589,39.4961],[-75.589,39.4608],[-75.5388,39.4162],[-75.5137,39.3655],[-75.4383,39.3131],[-75.4024,39.2547],[-75.3916,39.2048],[-75.4096,39.1748],[-75.4024,39.0665],[-75.345,39.0253],[-75.3127,38.9463],[-75.3055,38.9127],[-75.1906,38.8071],[-75.1332,38.7822],[-75.0973,38.8028],[-75.0829,38.7719],[-75.065,38.661],[-75.0506,38.4514],[-75.3414,38.4523],[-75.6931,38.46],[-75.7003,38.5605],[-75.7075,38.6353],[-75.7218,38.8303]]],"MD":[[[-76.7879,39.7211],[-76.5689,39.7211],[-76.2387,39.722],[-76.2315,39.722],[-76.1346,39.722],[-75.79,39.722],[-75.79,39.6481],[-75.7685,39.3775],[-75.7613,39.2967],[-75.7577,39.2461],[-75.747,39.143],[-75.7218,38.8303],[-75.7075,38.6353],[-75.7003,38.5605],[-75.6931,38.46],[-75.3414,38.4523],[-75.0506,38.4514],[-75.0542,38.4145],[-75.0865,38.3243],[-75.1045,38.3114],[-75.1763,38.1301],[-75.2409,38.0271],[-75.6249,37.9944],[-75.6465,37.9472],[-75.668,37.9506],[-75.7147,37.9764],[-75.7829,37.9729],[-75.8618,37.918],[-75.8941,37.9171],[-75.8977,37.9747],[-75.8726,38.0348],[-75.8116,38.0588],[-75.8726,38.0606],[-75.8654,38.0992],[-75.8259,38.1336],[-75.9013,38.1413],[-75.9444,38.113],[-75.9587,38.137],[-75.9408,38.1868],[-75.8475,38.21],[-75.8654,38.2384],[-75.9013,38.2324],[-75.9049,38.2977],[-75.8618,38.3518],[-75.9157,38.3389],[-75.9408,38.2985],[-75.9408,38.247],[-75.9695,38.2461],[-76.009,38.3123],[-75.9695,38.32],[-75.9731,38.3655],[-76.0018,38.3741],[-76.0162,38.332],[-76.0485,38.3037],[-76.0269,38.2805],[-76.0592,38.2272],[-76.0736,38.2521],[-76.1346,38.2324],[-76.1669,38.2427],[-76.2243,38.314],[-76.2566,38.3252],[-76.2495,38.3621],[-76.3356,38.4918],[-76.2638,38.5038],[-76.2459,38.5373],[-76.2746,38.5313],[-76.3069,38.5751],[-76.2782,38.6095],[-76.2351,38.6284],[-76.2136,38.6069],[-76.1705,38.6293],[-76.1669,38.5983],[-76.0879,38.5906],[-76.0413,38.5571],[-76.0305,38.5726],[-76.0844,38.625],[-76.1454,38.637],[-76.1741,38.6731],[-76.1992,38.6705],[-76.2566,38.7366],[-76.2746,38.7126],[-76.3177,38.7298],[-76.3212,38.6791],[-76.3464,38.686],[-76.3356,38.7727],[-76.271,38.8518],[-76.2207,38.8131],[-76.192,38.8217],[-76.1992,38.8509],[-76.2028,38.9282],[-76.2315,38.9428],[-76.2925,38.9024],[-76.3356,38.9059],[-76.332,38.8646],[-76.3751,38.85],[-76.3607,38.9394],[-76.3033,39.0261],[-76.2782,38.9823],[-76.2028,38.9729],[-76.1633,38.9995],[-76.1849,39.0459],[-76.1597,39.094],[-76.2028,39.0854],[-76.2136,39.0407],[-76.1992,39.0141],[-76.2423,39.0287],[-76.2315,39.0828],[-76.253,39.1335],[-76.2782,39.1456],[-76.2207,39.2624],[-76.1777,39.2985],[-76.1849,39.3191],[-76.1346,39.3406],[-76.1095,39.3723],[-76.0233,39.362],[-76.0018,39.3766],[-76.0413,39.3878],[-75.9767,39.4479],[-76.0126,39.4531],[-75.9695,39.5579],[-76.0772,39.5433],[-76.1167,39.4961],[-76.0736,39.4754],[-76.0592,39.4479],[-76.1023,39.4359],[-76.2243,39.3526],[-76.2495,39.3792],[-76.2243,39.4256],[-76.253,39.4497],[-76.253,39.4119],[-76.2854,39.3681],[-76.2566,39.3388],[-76.2818,39.2993],[-76.3141,39.3895],[-76.3571,39.3895],[-76.3356,39.3053],[-76.3643,39.3122],[-76.3859,39.2761],[-76.3428,39.2572],[-76.4182,39.2194],[-76.4433,39.1954],[-76.4899,39.2023],[-76.5294,39.2409],[-76.5761,39.2641],[-76.5653,39.2246],[-76.533,39.2065],[-76.5258,39.1782],[-76.4289,39.1318],[-76.4217,39.0743],[-76.4397,39.0528],[-76.393,39.0115],[-76.4756,38.9729],[-76.4505,38.9411],[-76.4612,38.9067],[-76.4935,38.9102],[-76.5187,38.8629],[-76.4971,38.8174],[-76.5581,38.7676],[-76.5294,38.7134],[-76.533,38.6782],[-76.5115,38.6155],[-76.5187,38.5391],[-76.4935,38.4832],[-76.4146,38.4145],[-76.3859,38.3612],[-76.4182,38.3226],[-76.472,38.3243],[-76.454,38.2934],[-76.4038,38.3114],[-76.3751,38.2994],[-76.4002,38.259],[-76.3859,38.2178],[-76.3212,38.1387],[-76.3392,38.1198],[-76.3212,38.0365],[-76.3535,38.0528],[-76.393,38.1027],[-76.4217,38.1061],[-76.4397,38.1611],[-76.4684,38.1533],[-76.4756,38.1044],[-76.5007,38.137],[-76.5294,38.1344],[-76.5474,38.1757],[-76.5904,38.2143],[-76.673,38.2341],[-76.7986,38.2367],[-76.8273,38.3475],[-76.8489,38.3552],[-76.8704,38.332],[-76.8345,38.2736],[-76.8417,38.2547],[-76.9207,38.2916],[-76.9278,38.3209],[-76.9745,38.3475],[-77.0176,38.4454],[-77.0894,38.4076],[-77.2078,38.3595],[-77.2509,38.3827],[-77.276,38.4815],[-77.2365,38.5519],[-77.1827,38.6009],[-77.1109,38.6267],[-77.1288,38.6353],[-77.1324,38.6739],[-77.0858,38.7057],[-77.0427,38.7186],[-77.0391,38.7856],[-77.0391,38.7916],[-76.9099,38.893],[-77.0032,38.9652],[-77.0427,38.9944],[-77.1181,38.9342],[-77.1504,38.966],[-77.2222,38.9712],[-77.2509,38.9858],[-77.2473,39.027],[-77.3298,39.0579],[-77.4626,39.076],[-77.4842,39.1095],[-77.5201,39.1206],[-77.5165,39.1705],[-77.4591,39.2203],[-77.4949,39.2512],[-77.5416,39.265],[-77.5631,39.3036],[-77.617,39.3028],[-77.678,39.3242],[-77.7211,39.3217],[-77.757,39.3337],[-77.7354,39.3878],[-77.7534,39.4247],[-77.7857,39.4351],[-77.7964,39.4814],[-77.8252,39.4943],[-77.8252,39.5296],[-77.8611,39.5141],[-77.8898,39.5579],[-77.8323,39.5708],[-77.8323,39.6026],[-77.8826,39.5991],[-77.9436,39.6189],[-78.0082,39.6017],[-78.0226,39.6198],[-78.0979,39.6782],[-78.1841,39.6954],[-78.2666,39.6189],[-78.3348,39.6361],[-78.3815,39.6292],[-78.3851,39.6086],[-78.4353,39.618],[-78.3959,39.5905],[-78.4425,39.5914],[-78.4174,39.5493],[-78.4676,39.5167],[-78.5681,39.5201],[-78.5933,39.5356],[-78.6579,39.5347],[-78.7261,39.5639],[-78.7333,39.5863],[-78.7799,39.6017],[-78.7333,39.6137],[-78.7799,39.6223],[-78.9163,39.4866],[-78.9558,39.4402],[-79.0671,39.4746],[-79.0958,39.4729],[-79.1424,39.4084],[-79.2537,39.3569],[-79.2716,39.3294],[-79.2896,39.2993],[-79.3327,39.3002],[-79.4511,39.2117],[-79.487,39.2057],[-79.4762,39.7211],[-79.3937,39.7211],[-78.9271,39.7228],[-78.8086,39.7228],[-78.3815,39.7228],[-78.342,39.7228],[-78.0979,39.7228],[-77.4698,39.7203],[-77.4591,39.7203],[-77.2186,39.7203],[-76.9996,39.7203],[-76.7879,39.7211]]],"CT":[[[-72.3407,41.2803],[-72.3874,41.2614],[-72.3981,41.2786],[-72.452,41.2786],[-72.5381,41.2554],[-72.5704,41.2683],[-72.6638,41.2691],[-72.6889,41.2468],[-72.7535,41.2666],[-72.8971,41.2434],[-72.9078,41.2949],[-72.9401,41.2803],[-73.0083,41.2099],[-73.0514,41.2099],[-73.1088,41.1686],[-73.1304,41.1472],[-73.177,41.1669],[-73.2632,41.1171],[-73.2883,41.1283],[-73.3708,41.1042],[-73.3529,41.0853],[-73.3888,41.0578],[-73.4929,41.0484],[-73.5718,41.002],[-73.6042,41.0149],[-73.658,40.9848],[-73.6544,41.0131],[-73.7262,41.1008],[-73.4821,41.2125],[-73.5503,41.2958],[-73.5431,41.3662],[-73.5288,41.5269],[-73.518,41.6669],[-73.4857,42.05],[-73.4319,42.0509],[-73.055,42.0397],[-73.0083,42.0389],[-72.8145,42.0363],[-72.8181,41.9976],[-72.7678,42.0028],[-72.7571,42.0363],[-72.6063,42.0311],[-72.5094,42.0346],[-72.1361,42.0303],[-72.1038,42.0286],[-71.8023,42.0234],[-71.7987,42.0079],[-71.7987,41.916],[-71.788,41.7253],[-71.788,41.6403],[-71.788,41.5965],[-71.7987,41.4169],[-71.8418,41.41],[-71.831,41.3447],[-71.8598,41.3198],[-71.8849,41.3362],[-71.9459,41.3379],[-72.0213,41.3173],[-72.0859,41.3198],[-72.1325,41.2992],[-72.19,41.3233],[-72.2115,41.2915],[-72.3407,41.2803]]],"NJPA":[[-74.6953,41.3576],[-74.7527,41.3465],[-74.8317,41.2872],[-74.8819,41.1807],[-74.9214,41.1386],[-74.9932,41.0922],[-74.9681,41.0948],[-75.0255,41.0398],[-75.1332,40.9891],[-75.1188,40.9685],[-75.0973,40.9238],[-75.0506,40.8705],[-75.1332,40.7735],[-75.1727,40.7778],[-75.205,40.6919],[-75.1763,40.673],[-75.2014,40.6472],[-75.1978,40.6085],[-75.1906,40.5914],[-75.1619,40.5639],[-75.1009,40.5682],[-75.065,40.5364],[-75.0722,40.4548],[-75.0578,40.4161],[-74.9681,40.3998],[-74.943,40.3414],[-74.8676,40.295],[-74.8425,40.2503],[-74.7707,40.2151],[-74.724,40.1507],[-74.7814,40.1206],[-74.8173,40.1275],[-74.8604,40.0836],[-74.9753,40.0493],[-75.0614,39.9917],[-75.1296,39.9591],[-75.1404,39.8886],[-75.2122,39.8654],[-75.2696,39.8491],[-75.3557,39.8397],[-75.4167,39.8019]],"NJDE":[[[-75.5567,39.606],[-75.5603,39.6301]],[[-75.5101,39.6859],[-75.4778,39.7134],[-75.4598,39.7658],[-75.4132,39.7941],[-75.4167,39.8019]]]};
+  const KM_MI = 0.621371;
+
+  // ---------- projection: km, x = east, z = south (−z is north)
+  const LAT0 = 39.55, LON0 = -75.1, KX = Math.cos(LAT0 * Math.PI / 180) * 111.32, KZ = 110.57;
+  const P = (lat, lon) => [(lon - LON0) * KX, -(lat - LAT0) * KZ];
+  const PL = (pts) => pts.map(([lon, lat]) => P(lat, lon));
+  const LL = (pts) => pts.map(([lat, lon]) => P(lat, lon));
+  const LANDS = [GEO.NJ, GEO.PA, ...GEO.NY, ...GEO.DE, ...GEO.MD].map(PL);
+
+  // ---------- noise + helpers
+  function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+  function vnoise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < 5; i++) { s += a * vnoise(x * f, y * f); f *= 2.03; a *= 0.5; } return s / 0.96875; }
+  const smooth = (e0, e1, x) => { const t = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function inPoly(x, z, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1];
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+    }
+    return c;
+  }
+  function sdist(x, z, line) {
+    let best = 1e9, sign = 1;
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1], b = line[i], dx = b[0] - a[0], dz = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+      const d = Math.hypot(x - (a[0] + t * dx), z - (a[1] + t * dz));
+      if (d < best) { best = d; sign = (dx * (z - a[1]) - dz * (x - a[0])) >= 0 ? 1 : -1; }
+    }
+    return best * sign;
+  }
+  function withCum(pts, h0, h1) {
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts, cum, h0, h1, box: pts.reduce((b, p) => [Math.min(b[0], p[0]), Math.max(b[1], p[0]), Math.min(b[2], p[1]), Math.max(b[3], p[1])], [1e9, -1e9, 1e9, -1e9]) };
+  }
+  function nearestOn(x, z, rv) {
+    let best = 1e9, bf = 0;
+    const L = rv.pts, cum = rv.cum, tot = cum[cum.length - 1];
+    for (let i = 1; i < L.length; i++) {
+      const a = L[i - 1], b = L[i], dx = b[0] - a[0], dz = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+      const d = Math.hypot(x - (a[0] + t * dx), z - (a[1] + t * dz));
+      if (d < best) { best = d; bf = (cum[i - 1] + t * (cum[i] - cum[i - 1])) / tot; }
+    }
+    return { d: best, f: bf };
+  }
+
+  // ---------- water features, [lat, lon] traced through towns and landmarks (approximate)
+  const START = [40.1335, -75.4330];                       // Mockingbird Ln area, Audubon (approximate)
+  const MINE_RUN = [[40.1335, -75.4330], [40.1318, -75.4372], [40.1296, -75.4420], [40.1272, -75.4470], [40.1262, -75.4512]];
+  const PERKIOMEN = [[40.2900, -75.4800], [40.2560, -75.4630], [40.2200, -75.4560], [40.1850, -75.4530], [40.1600, -75.4540], [40.1400, -75.4570], [40.1262, -75.4540], [40.1195, -75.4619]];
+  const SCHUYLKILL = [
+    [40.2430, -75.6490], [40.2150, -75.6000], [40.1900, -75.5500], [40.1600, -75.5300], [40.1350, -75.5150], [40.1250, -75.4800],
+    [40.1195, -75.4619], [40.1070, -75.4430], [40.1030, -75.4200], [40.0990, -75.4050], [40.1020, -75.3800], [40.1120, -75.3450],
+    [40.0990, -75.3250], [40.0880, -75.3100], [40.0750, -75.3000], [40.0650, -75.2750], [40.0450, -75.2450], [40.0260, -75.2250],
+    [40.0100, -75.1950], [39.9900, -75.1900], [39.9680, -75.1850], [39.9500, -75.1830], [39.9400, -75.2050], [39.9200, -75.2120],
+    [39.9000, -75.2050], [39.8844, -75.1947]
+  ];
+  const BAY = [[39.606, -75.5567], [39.50, -75.52], [39.39, -75.44], [39.27, -75.33], [39.14, -75.20], [39.00, -75.08], [38.87, -75.03], [38.78, -74.88]];
+  // creeks the drop passes on the way
+  const SIDE = [
+    { name: "Valley Creek", pts: [[40.0450, -75.5300], [40.0650, -75.5050], [40.0850, -75.4700], [40.1005, -75.4440]] },
+    { name: "Stony Creek", pts: [[40.1900, -75.3800], [40.1600, -75.3650], [40.1350, -75.3500], [40.1130, -75.3430]] },
+    { name: "Wissahickon Creek", pts: [[40.1900, -75.2700], [40.1450, -75.2450], [40.1000, -75.2250], [40.0600, -75.2150], [40.0350, -75.2120], [40.0143, -75.2065]] },
+    { name: "Christina River", pts: [[39.6600, -75.7200], [39.6800, -75.6400], [39.7050, -75.5800], [39.7250, -75.5400], [39.7270, -75.5100]] }
+  ];
+
+  const MINE = LL(MINE_RUN), PERK = LL(PERKIOMEN), SCHUY = LL(SCHUYLKILL);
+  const DEL_LINE = PL(GEO.NJPA).filter((p, i, a) => p[1] > P(40.31, -75)[1] || i === a.length - 1);
+  const NJDE = [...PL(GEO.NJDE[1]).reverse(), ...PL(GEO.NJDE[0]).reverse()];
+  const SCH_MOUTH = SCHUY[SCHUY.length - 1];
+  let di = 0, dd = 1e9;
+  DEL_LINE.forEach((p, i) => { const d = Math.hypot(p[0] - SCH_MOUTH[0], p[1] - SCH_MOUTH[1]); if (d < dd) { dd = d; di = i; } });
+  const LOWER_DEL = [SCH_MOUTH, ...DEL_LINE.slice(di + 1), ...NJDE.slice(1), ...LL(BAY).slice(1)];
+
+  // river surface elevations (km): Schuylkill ≈ 80 ft at the Perkiomen, ≈ 10 ft above Fairmount Dam, tidal below
+  const CARVE = [
+    withCum(MINE, 0.050, 0.026),
+    withCum(PERK, 0.075, 0.025),
+    withCum(SCHUY.slice(0, 7), 0.045, 0.025),
+    withCum(SCHUY.slice(6, 21), 0.025, 0.003),
+    withCum(SCHUY.slice(20), 0.002, 0.001),
+    ...SIDE.map((s) => withCum(LL(s.pts), 0.07, 0.02)),
+    withCum(DEL_LINE, 0.012, 0.001)
+  ];
+
+  // fall line: Trenton → Philadelphia → Wilmington (Piedmont to the NW, Coastal Plain to the SE)
+  const FALL = LL([[40.40, -74.55], [40.22, -74.76], [40.08, -74.98], [39.985, -75.17], [39.88, -75.37], [39.76, -75.55], [39.68, -75.80]]);
+  const HILLS = [
+    { c: P(40.0950, -75.4420), r: 1.6, h: 0.13 },   // Mount Joy (Valley Forge)
+    { c: P(40.0930, -75.4650), r: 1.5, h: 0.11 },   // Mount Misery
+    { c: P(40.2450, -75.6300), r: 4.0, h: 0.06 }    // hills around Pottstown
+  ];
+
+  function elevKm(x, z) {
+    const dF = sdist(x, z, FALL);                     // + on the Piedmont side
+    const n = fbm(x / 8, z / 8), n2 = fbm(x / 2.5 + 9, z / 2.5);
+    const pied = 0.06 + 0.06 * smooth(0, 45, dF) + 0.045 * n + 0.015 * n2;
+    const coast = 0.004 + 0.035 * Math.exp(-Math.max(-dF, 0) / 30) * (0.5 + 0.7 * n) + 0.008 * n2;
+    let h = lerp(coast, pied, smooth(-6, 6, dF));
+    for (const k of HILLS) h += k.h * Math.exp(-((Math.hypot(x - k.c[0], z - k.c[1]) / k.r) ** 2));
+    for (const rv of CARVE) {
+      if (x < rv.box[0] - 4 || x > rv.box[1] + 4 || z < rv.box[2] - 4 || z > rv.box[3] + 4) continue;
+      const q = nearestOn(x, z, rv);
+      if (q.d < 3.5) h = lerp(lerp(rv.h0, rv.h1, q.f), h, smooth(0.15, 3.2, q.d));
+    }
+    return Math.max(h, 0.001);
+  }
+
+  // ---------- the drop's route
+  function resample(pts, step) {
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], 0, p[1])), false, "centripetal");
+    const n = Math.max(2, Math.ceil(curve.getLength() / step));
+    return curve.getSpacedPoints(n).map((v) => [v.x, v.z]);
+  }
+  const ROUTE_RAW = [...MINE, ...PERK.slice(-2), ...SCHUY.slice(7), ...LOWER_DEL.slice(1)];
+  const ROUTE = resample(ROUTE_RAW, 0.08);
+  const routeCum = [0];
+  for (let i = 1; i < ROUTE.length; i++) routeCum.push(routeCum[i - 1] + Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]));
+  const ROUTE_KM = routeCum[routeCum.length - 1];
+  function nearestRouteKm(lat, lon) {
+    const [x, z] = P(lat, lon); let bi = 0, bd = 1e9;
+    ROUTE.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; bi = i; } });
+    return routeCum[bi];
+  }
+  const STAGES = [
+    { at: START, name: "Mockingbird Ln", kind: "start", text: "Rain lands on a roof or lawn in Audubon and runs off with the rest of the storm water, along the gutter and into a storm drain or swale." },
+    { at: [40.1318, -75.4372], name: "Mine Run", text: "The storm water spills into Mine Run, a small stream that winds west through the woods toward Mill Grove, John James Audubon’s first home in America." },
+    { at: [40.1262, -75.4512], name: "Perkiomen Creek", text: "At Mill Grove, Mine Run empties into Perkiomen Creek, which flows the last mile or so past the Audubon sanctuary to its mouth." },
+    { at: [40.1195, -75.4619], name: "Schuylkill River", text: "The Perkiomen pours into the Schuylkill River just below Audubon, and the drop turns downstream toward Philadelphia." },
+    { at: [40.1070, -75.4430], name: "Valley Forge", text: "It slides along the north edge of Valley Forge National Historical Park, where Valley Creek joins from the south." },
+    { at: [40.1120, -75.3450], name: "Norristown", text: "Past Norristown, Stony Creek comes in from the north, and the river bends toward Conshohocken." },
+    { at: [40.0260, -75.2250], name: "Manayunk & the Wissahickon", text: "Through Manayunk, with Wissahickon Creek joining at East Falls, then along Kelly Drive and Boathouse Row." },
+    { at: [39.9680, -75.1850], name: "Fairmount Dam", text: "Over Fairmount Dam below the Art Museum. From here down, the river rises and falls with the ocean tide." },
+    { at: [39.8844, -75.1947], name: "Delaware River", text: "Past Center City and Bartram’s Garden, the Schuylkill meets the Delaware River by the Navy Yard." },
+    { at: [39.7270, -75.5100], name: "Wilmington", text: "Downriver past Chester and Wilmington, where the Christina River joins, and under the Delaware Memorial Bridge." },
+    { at: [39.3900, -75.4400], name: "Delaware Bay", text: "The river opens into Delaware Bay and gets saltier with every tide." },
+    { at: [38.8000, -74.9200], name: "Atlantic Ocean", text: "Between Cape May and Cape Henlopen the drop reaches the Atlantic. Journey complete." }
+  ].map((s) => ({ ...s, km: nearestRouteKm(s.at[0], s.at[1]) }));
+  STAGES[0].km = 0; STAGES[STAGES.length - 1].km = ROUTE_KM;
+
+  // ---------- three.js
+  const stage = document.getElementById("stage");
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 3000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI * 0.46; controls.minDistance = 1.2; controls.maxDistance = 700;
+  const HOME = { pos: new THREE.Vector3(70, 150, 120), target: new THREE.Vector3(-10, 0, -10) };
+  function resetView() { camera.position.copy(HOME.pos); controls.target.copy(HOME.target); controls.update(); }
+  resetView();
+  scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x50603e, 0.7));
+  const sun = new THREE.DirectionalLight(0xfff2da, 0.95);
+  sun.position.set(-200, 220, -60);
+  scene.add(sun);
+
+  // terrain grid (finer near Audubon would be ideal; one grid keeps it simple)
+  const X0 = P(40, -75.78)[0], X1 = P(40, -73.95)[0], Z0 = P(40.33, -75)[1], Z1 = P(38.72, -75)[1];
+  const STEP = 0.4;
+  const NX = Math.round((X1 - X0) / STEP), NZ = Math.round((Z1 - Z0) / STEP);
+  const geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, NX, NZ);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
+  const pos = geo.attributes.position;
+  const trueH = new Float32Array(pos.count);
+  const isLand = new Uint8Array(pos.count);
+  const cols = new Float32Array(pos.count * 3);
+  const C = (h) => new THREE.Color(h);
+  const pal = { water: C(0x9cc8de), sand: C(0xd6c99c), coast: C(0xcbbf92), pine: C(0x7f9a62), pied: C(0x8fb36e), forest: C(0x5d8a4f), hill: C(0x4e7f45), city: C(0xb9b4a8) };
+  const CITIES = [{ c: P(39.955, -75.165), r: 7 }, { c: P(39.745, -75.548), r: 3.5 }, { c: P(40.118, -75.343), r: 2.2 }, { c: P(39.925, -75.12), r: 3.5 }];
+  const tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const land = LANDS.some((poly) => inPoly(x, z, poly));
+    if (land) {
+      const h = elevKm(x, z), dF = sdist(x, z, FALL);
+      trueH[i] = h; isLand[i] = 1;
+      if (dF < 0) tmp.copy(pal.coast).lerp(pal.pine, smooth(8, 45, -dF) * (0.25 + 0.75 * fbm(x / 15, z / 15)));
+      else tmp.copy(pal.pied).lerp(pal.forest, smooth(0.08, 0.14, h)).lerp(pal.hill, smooth(0.15, 0.22, h));
+      for (const ct of CITIES) { const d = Math.hypot(x - ct.c[0], z - ct.c[1]); if (d < ct.r) tmp.lerp(pal.city, 0.55 * (1 - smooth(ct.r * 0.4, ct.r, d))); }
+      tmp.offsetHSL(0, 0, (vnoise(x / 1.6, z / 1.6) - 0.5) * 0.08);
+    } else { trueH[i] = -0.01; tmp.copy(pal.water); }
+    cols[i * 3] = tmp.r; cols[i * 3 + 1] = tmp.g; cols[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+  const terrain = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  scene.add(terrain);
+  function hAt(x, z) {
+    const fx = (x - X0) / STEP, fz = (z - Z0) / STEP;
+    const ix = Math.max(0, Math.min(NX - 1, Math.floor(fx))), iz = Math.max(0, Math.min(NZ - 1, Math.floor(fz)));
+    const tx = Math.min(Math.max(fx - ix, 0), 1), tz = Math.min(Math.max(fz - iz, 0), 1);
+    const idx = (a, b) => b * (NX + 1) + a;
+    return lerp(lerp(trueH[idx(ix, iz)], trueH[idx(ix + 1, iz)], tx), lerp(trueH[idx(ix, iz + 1)], trueH[idx(ix + 1, iz + 1)], tx), tz);
+  }
+
+  // ---------- rivers, drop, trail
+  let EX = 30;
+  const routeMatOn = new THREE.MeshLambertMaterial({ color: 0x0b6f94, emissive: 0x06394d });
+  const riverMat = new THREE.MeshLambertMaterial({ color: 0x2f86c4 });
+  const sideMat = new THREE.MeshLambertMaterial({ color: 0x7fb7dc });
+  const trailMat = new THREE.MeshBasicMaterial({ color: 0x19b4e6 });
+  const dyn = [];
+  function tube(pts2, radius, mat, lift, step, yFn) {
+    const pts = resample(pts2, step).map((p, i, a) => new THREE.Vector3(p[0], (yFn ? yFn(i / (a.length - 1)) : Math.max(hAt(p[0], p[1]), 0)) * EX + lift, p[1]));
+    const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, pts.length * 2, radius, 6, false), mat);
+    scene.add(m); dyn.push(m);
+  }
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0x7fe3ff }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 16), new THREE.MeshBasicMaterial({ color: 0x19b4e6, transparent: true, opacity: 0.28, depthWrite: false }));
+  drop.add(halo); drop.visible = false; scene.add(drop);
+
+  let routeY = [], trail = null, trailIdxPerKm = 0, progressKm = 0;
+  function computeRouteY() { let m = 1; routeY = ROUTE.map((p) => (m = Math.min(m, Math.max(hAt(p[0], p[1]), 0.0005)))); }
+  function buildTrail() {
+    if (trail) { scene.remove(trail); trail.geometry.dispose(); }
+    const pts = ROUTE.map((p, i) => new THREE.Vector3(p[0], routeY[i] * EX + 0.06, p[1]));
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), ROUTE.length, 0.03, 6, false);
+    trail = new THREE.Mesh(g, trailMat);
+    trailIdxPerKm = g.index.count / ROUTE_KM;
+    scene.add(trail);
+    setTrail(progressKm);
+  }
+  function setTrail(km) { if (trail) trail.geometry.setDrawRange(0, Math.floor(km * trailIdxPerKm / 6) * 6); }
+  function routePoint(km) {
+    let lo = 0, hi = routeCum.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (routeCum[m] < km) lo = m; else hi = m; }
+    const t = (km - routeCum[lo]) / Math.max(1e-6, routeCum[hi] - routeCum[lo]);
+    const x = lerp(ROUTE[lo][0], ROUTE[hi][0], t), z = lerp(ROUTE[lo][1], ROUTE[hi][1], t);
+    return new THREE.Vector3(x, lerp(routeY[lo], routeY[hi], t) * EX + 0.12, z);
+  }
+
+  const startXZ = P(START[0], START[1]);
+  const homePin = new THREE.Group();
+  const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshLambertMaterial({ color: 0xd8445c }));
+  const pinStem = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 6), new THREE.MeshLambertMaterial({ color: 0x5a2a32 }));
+  pinHead.position.y = 0.15; pinStem.position.y = 0.07;
+  homePin.add(pinHead, pinStem); scene.add(homePin);
+
+  function rebuild() {
+    for (let i = 0; i < pos.count; i++) pos.setY(i, isLand[i] ? trueH[i] * EX : -0.2);
+    pos.needsUpdate = true; geo.computeVertexNormals();
+    while (dyn.length) { const m = dyn.pop(); scene.remove(m); m.geometry.dispose(); }
+    tube(DEL_LINE, 0.3, riverMat, 0.15, 0.4, (f) => lerp(0.012, 0.001, f));
+    tube(SCHUY, 0.08, riverMat, 0.05, 0.15, null);
+    tube(PERK, 0.045, routeMatOn, 0.04, 0.1, null);
+    tube(MINE, 0.018, routeMatOn, 0.03, 0.03, null);
+    SIDE.forEach((s) => tube(LL(s.pts), 0.04, sideMat, 0.04, 0.15, null));
+    computeRouteY(); buildTrail();
+    homePin.position.set(startXZ[0], Math.max(hAt(startXZ[0], startXZ[1]), 0) * EX, startXZ[1]);
+    if (drop.visible) drop.position.copy(routePoint(progressKm));
+    labels.forEach((l) => { l.world.y = Math.max(hAt(l.world.x, l.world.z), 0) * EX + l.lift; });
+  }
+
+  // ---------- labels: the water along the way, plus a few towns
+  const layer = document.getElementById("labelLayer");
+  const labels = [];
+  function addLabel(text, latlon, cls, lift, anchor, minZoom) {
+    const el = document.createElement("div");
+    el.className = "lbl" + (cls ? " " + cls : "");
+    el.textContent = text; layer.appendChild(el);
+    const p = P(latlon[0], latlon[1]);
+    labels.push({ el, lift, anchor, maxDist: minZoom || 1e9, world: new THREE.Vector3(p[0], 0, p[1]) });
+  }
+  addLabel("Mockingbird Ln", START, "home", 0.2, "up", 25);
+  addLabel("Mine Run", [40.1300, -75.4415], "pk", 0.1, "down", 18);
+  addLabel("Perkiomen Creek", [40.1700, -75.4535], "pk", 0.1, "up", 60);
+  addLabel("Schuylkill River", [40.0700, -75.2900], "rv", 0.15, "up");
+  addLabel("Valley Creek", [40.0700, -75.4980], "side", 0.1, "down", 70);
+  addLabel("Stony Creek", [40.1600, -75.3650], "side", 0.1, "up", 70);
+  addLabel("Wissahickon Creek", [40.1000, -75.2250], "side", 0.1, "up", 80);
+  addLabel("Delaware River", [39.8500, -75.3200], "rv", 0.2, "down");
+  addLabel("Christina River", [39.6900, -75.6200], "side", 0.1, "up", 140);
+  addLabel("Delaware Bay", [39.2000, -75.2700], "rv", 0.1, "up");
+  addLabel("Atlantic Ocean", [39.0500, -74.5500], "rv", 0.1, "up");
+  addLabel("Valley Forge", [40.0930, -75.4500], "place", 0.3, "down", 40);
+  addLabel("Philadelphia", [39.9530, -75.1500], "place", 0.3, "up");
+  addLabel("Wilmington", [39.7450, -75.5500], "place", 0.3, "up");
+
+  // ---------- journey UI + real-time estimate
+  const $ = (id) => document.getElementById(id);
+  const stepsEl = $("steps");
+  // rough average speeds (mph); the first leg, roof → storm drain → Mine Run, is about 30 minutes
+  function mphAt(km) {
+    if (km < STAGES[1].km) return (STAGES[1].km * KM_MI) / 0.5;
+    if (km < STAGES[2].km) return 0.6;
+    if (km < STAGES[3].km) return 1.0;
+    if (km < STAGES[7].km) return 1.5;
+    return 0.09;   // tidal: the water sloshes back and forth, drifting seaward slowly
+  }
+  const hoursCum = [0];
+  for (let i = 1; i < routeCum.length; i++) hoursCum.push(hoursCum[i - 1] + ((routeCum[i] - routeCum[i - 1]) * KM_MI) / mphAt((routeCum[i] + routeCum[i - 1]) / 2));
+  function hoursAt(km) {
+    let lo = 0, hi = routeCum.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (routeCum[m] < km) lo = m; else hi = m; }
+    return lerp(hoursCum[lo], hoursCum[hi], (km - routeCum[lo]) / Math.max(1e-6, routeCum[hi] - routeCum[lo]));
+  }
+  function fmtTravel(h) {
+    if (h < 1) return Math.max(1, Math.round(h * 60)) + " min";
+    if (h < 48) return Math.round(h) + " hr";
+    const d = h / 24;
+    if (d < 45) return Math.round(d) + " days";
+    return (d / 7).toFixed(0) + " weeks";
+  }
+  function fmtClock(h) {
+    if (h < 1) return Math.round(h * 60) + " min";
+    if (h < 48) return Math.floor(h) + " hr " + Math.round((h % 1) * 60) + " min";
+    const days = h / 24;
+    if (days < 45) return "Day " + Math.floor(days) + ", " + Math.floor(h % 24) + " hr";
+    const wk = Math.floor(days / 7), d = Math.round(days - wk * 7);
+    return wk + " wk" + (d ? " " + d + " d" : "");
+  }
+  STAGES.forEach((s, i) => {
+    const li = document.createElement("li"); li.append(s.name);
+    const t = document.createElement("span"); t.className = "t";
+    t.textContent = i === 0 ? "start" : fmtTravel(hoursAt(s.km));
+    li.appendChild(t); stepsEl.appendChild(li);
+  });
+  $("total").textContent = "of ≈ " + Math.round(ROUTE_KM * KM_MI) + " mi";
+
+  let playing = false, lastStage = -1, falling = 0;
+  const DURATION = 85;
+  function stageIndex(km) { let s = 0; STAGES.forEach((st, i) => { if (km >= st.km - 0.005) s = i; }); return s; }
+  function updateUI() {
+    const si = stageIndex(progressKm);
+    if (si !== lastStage) {
+      lastStage = si;
+      $("stageName").textContent = STAGES[si].name;
+      $("stageText").textContent = STAGES[si].text;
+      [...stepsEl.children].forEach((li, i) => { li.className = i < si ? "done" : i === si ? "now" : ""; });
+    }
+    $("bar").style.width = (100 * progressKm / ROUTE_KM).toFixed(2) + "%";
+    $("miles").textContent = (progressKm * KM_MI < 10 ? (progressKm * KM_MI).toFixed(1) : Math.round(progressKm * KM_MI)) + " mi traveled";
+    const h = hoursAt(progressKm);
+    $("clock").textContent = fmtClock(h);
+    $("clockSub").textContent = progressKm >= ROUTE_KM - 0.01
+      ? "About " + fmtTravel(h) + " from Mockingbird Ln to the Atlantic. A big storm speeds the river part up; a dry spell slows it down."
+      : progressKm > 0 ? "Storm runoff ≈ 30 min, Mine Run ≈ ½ mph, Schuylkill ≈ 1½ mph, then a slow tidal drift below Fairmount Dam."
+      : "The clock starts when the raindrop hits the ground.";
+  }
+  function speedKmPerSec(km) {
+    const base = ROUTE_KM / DURATION;
+    if (km < STAGES[3].km) return base * 0.12;     // linger on the tiny local leg
+    if (km < STAGES[7].km) return base * 0.8;
+    return base * 2.0;
+  }
+  $("play").addEventListener("click", () => {
+    progressKm = 0; lastStage = -1; falling = 1.6;
+    drop.visible = true; playing = true;
+    $("play").textContent = "Rain again";
+    $("pause").disabled = false; $("pause").textContent = "Pause";
+    if ($("follow").checked) {
+      controls.target.set(startXZ[0] - 0.5, hAt(startXZ[0], startXZ[1]) * EX, startXZ[1] + 0.1);
+      camera.position.copy(controls.target).add(new THREE.Vector3(0.6, 1.6, 2.0));
+    }
+    updateUI();
+  });
+  $("pause").addEventListener("click", () => {
+    if (progressKm >= ROUTE_KM) return;
+    playing = !playing; $("pause").textContent = playing ? "Pause" : "Resume";
+  });
+  $("reset").addEventListener("click", resetView);
+  $("ex").addEventListener("input", (e) => { EX = +e.target.value; $("exV").textContent = EX + "×"; rebuild(); });
+
+  function applyTheme() {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--scene-bg").trim() || "#dde5e8";
+    renderer.setClearColor(bg); scene.fog = new THREE.Fog(bg, 500, 1200);
+  }
+  applyTheme();
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (e) {}
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  window.addEventListener("resize", resize);
+  resize(); rebuild(); updateUI();
+
+  const clock = new THREE.Clock(), v3 = new THREE.Vector3(), offset = new THREE.Vector3();
+  function frame() {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (playing) {
+      const p = routePoint(progressKm);
+      if (falling > 0) {
+        // the raindrop falls out of the sky onto Mockingbird Ln
+        falling = Math.max(0, falling - dt);
+        drop.position.set(p.x, p.y + falling * 1.4, p.z);
+      } else {
+        progressKm = Math.min(ROUTE_KM, progressKm + speedKmPerSec(progressKm) * dt);
+        if (progressKm >= ROUTE_KM) { playing = false; $("pause").disabled = true; $("play").textContent = "Rain again"; }
+        drop.position.copy(routePoint(progressKm));
+        setTrail(progressKm); updateUI();
+      }
+      halo.scale.setScalar(1 + 0.15 * Math.sin(performance.now() / 180));
+      drop.scale.setScalar(Math.min(4, Math.max(0.05, camera.position.distanceTo(drop.position) / 45)));
+      if ($("follow").checked) {
+        const want = lerp(lerp(lerp(2.6, 9, smooth(STAGES[2].km, STAGES[4].km, progressKm)), 30, smooth(STAGES[4].km, STAGES[7].km, progressKm)), 130, smooth(STAGES[7].km, STAGES[10].km, progressKm));
+        offset.copy(camera.position).sub(controls.target);
+        offset.setLength(lerp(offset.length(), want, 0.03));
+        controls.target.lerp(drop.position, 0.08);
+        camera.position.copy(controls.target).add(offset);
+      }
+    }
+    controls.update();
+    renderer.render(scene, camera);
+    if (!layer.hidden) {
+      const w = stage.clientWidth, h = stage.clientHeight, dist = camera.position.distanceTo(controls.target);
+      for (const l of labels) {
+        v3.copy(l.world).project(camera);
+        const on = dist < l.maxDist && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+        l.el.style.display = on ? "" : "none";
+        if (on) l.el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * w}px, ${(-v3.y * 0.5 + 0.5) * h}px) translate(-50%, ${l.anchor === "up" ? "-140%" : "40%"})`;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
