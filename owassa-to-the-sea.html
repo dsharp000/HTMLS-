@@ -42,6 +42,7 @@ h1 { margin: 4px 0 2px; font-size: 24px; font-weight: 800; letter-spacing: -0.01
 #journey {
   top: calc(16px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
   width: min(340px, calc(100% - 32px)); display: grid; gap: 10px;
+  max-height: calc(100% - 230px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto;
 }
 #stageName { font-size: 17px; font-weight: 800; color: var(--accent); }
 #stageText { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--fg); min-height: 3em; }
@@ -50,6 +51,11 @@ h1 { margin: 4px 0 2px; font-size: 24px; font-weight: 800; letter-spacing: -0.01
 .stats { display: flex; justify-content: space-between; font-family: var(--font-data); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12px; }
 ol.steps li { display: flex; gap: 8px; align-items: center; color: var(--muted); }
+ol.steps li .t { margin-left: auto; font-family: var(--font-data); font-size: 11px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.clock { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.clock .eyebrow { grid-column: 1 / -1; }
+#clock { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+#clockSub { font-size: 11.5px; color: var(--muted); line-height: 1.4; grid-column: 1 / -1; }
 ol.steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
 ol.steps li.done { color: var(--fg); }
 ol.steps li.done::before { background: var(--drop); border-color: var(--drop); }
@@ -115,6 +121,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   </div>
   <div class="bar"><i id="bar"></i></div>
   <div class="stats"><span id="miles">0 mi traveled</span><span id="total">of ≈ — mi</span></div>
+  <div class="clock" aria-live="off">
+    <div class="eyebrow">Real time (estimated)</div>
+    <div id="clock">≈ 9 months</div>
+    <div id="clockSub">The clock starts after the drop’s typical wait of 6–12 months in Lake Owassa.</div>
+  </div>
   <ol class="steps" id="steps"></ol>
   <details>
     <summary>About this map</summary>
@@ -534,7 +545,48 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   // ---------- journey UI
   const $ = (id) => document.getElementById(id);
   const stepsEl = $("steps");
-  STAGES.forEach((s) => { const li = document.createElement("li"); li.textContent = s.name; stepsEl.appendChild(li); });
+  // ---------- real-time estimate
+  // Typical wait in Owassa (≈ 9 months, range 6–12), then rough average speeds:
+  // brooks ≈ 0.5 mph, Paulins Kill ≈ 1 mph, Delaware to Trenton ≈ 1.5 mph, and below Trenton the tide pushes the
+  // water back and forth so its net seaward drift is only ≈ 0.09 mph (about two months to reach the ocean).
+  const LAKE_DAYS = 9 * 30.4;
+  function mphAt(km) {
+    if (km < STAGES[3].km) return 0.5;
+    if (km < STAGES[6].km) return 1.0;
+    if (km < STAGES[7].km) return 1.5;
+    return 0.09;
+  }
+  const hoursCum = [0];
+  for (let i = 1; i < routeCum.length; i++) {
+    const seg = routeCum[i] - routeCum[i - 1];
+    hoursCum.push(hoursCum[i - 1] + (seg * KM_MI) / mphAt((routeCum[i] + routeCum[i - 1]) / 2));
+  }
+  function hoursAt(km) {
+    let lo = 0, hi = routeCum.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (routeCum[m] < km) lo = m; else hi = m; }
+    const t = (km - routeCum[lo]) / Math.max(1e-6, routeCum[hi] - routeCum[lo]);
+    return lerp(hoursCum[lo], hoursCum[hi], t);
+  }
+  function fmtTravel(h) {
+    if (h < 1) return Math.max(1, Math.round(h * 60)) + " min";
+    if (h < 48) return Math.round(h) + " hr";
+    const d = h / 24;
+    if (d < 45) return Math.round(d) + " days";
+    return (d / 30.4).toFixed(1) + " months";
+  }
+  function fmtTotal(h) {
+    const days = LAKE_DAYS + h / 24;
+    const mo = Math.floor(days / 30.4), d = Math.round(days - mo * 30.4);
+    return "≈ " + mo + " mo" + (d ? " " + d + " d" : "");
+  }
+  STAGES.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.append(s.name);
+    const t = document.createElement("span"); t.className = "t";
+    t.textContent = i === 0 ? "6–12 mo wait" : "+" + fmtTravel(hoursAt(s.km));
+    li.appendChild(t);
+    stepsEl.appendChild(li);
+  });
   $("total").textContent = "of ≈ " + Math.round(ROUTE_KM * KM_MI) + " mi";
   let progressKm = 0, playing = false, lastStage = -1;
   const DURATION = 75;                       // seconds for the whole trip
@@ -549,6 +601,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     }
     $("bar").style.width = (100 * progressKm / ROUTE_KM).toFixed(2) + "%";
     $("miles").textContent = Math.round(progressKm * KM_MI) + " mi traveled";
+    const h = hoursAt(progressKm);
+    $("clock").textContent = fmtTotal(h);
+    if (progressKm >= ROUTE_KM - 0.01) {
+      $("clockSub").textContent = "About " + Math.round(LAKE_DAYS / 30.4) + " months in Owassa plus " + fmtTravel(h) + " downstream. Real drops vary from about 7 to 15 months.";
+    } else if (progressKm > 0) {
+      $("clockSub").textContent = "≈ 9 months in Owassa + " + fmtTravel(h) + " since leaving the dam.";
+    }
   }
   function speedKmPerSec(km) {
     // linger in the headwaters so the short Owassa → Paulins Kill leg is visible
