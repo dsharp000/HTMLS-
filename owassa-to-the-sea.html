@@ -118,7 +118,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   <ol class="steps" id="steps"></ol>
   <details>
     <summary>About this map</summary>
-    <p class="note">The state outline and the Delaware River (the NJ–Pennsylvania line) come from U.S. Census boundaries. The terrain is a stylized model of New Jersey’s real landform regions: Kittatinny Ridge (High Point, 1,803 ft), the Kittatinny Valley, the Highlands, the Piedmont and the Coastal Plain. It is not survey elevation data. The Paulins Kill is drawn through its source in Fredon, Augusta, Stillwater, Blairstown and its mouth at Columbia, so its exact bends are approximate. Local sources describe Owassa’s water reaching the river by way of Culver Brook.</p>
+    <p class="note">The state outline and the Delaware River (the NJ–Pennsylvania line) come from U.S. Census boundaries. The terrain is a stylized model of New Jersey’s real landform regions: Kittatinny Ridge (High Point, 1,803 ft), the Kittatinny Valley, the Highlands, the Piedmont and the Coastal Plain. It is not survey elevation data. The Paulins Kill is drawn through its source in Fredon, Augusta, Stillwater, Blairstown and its mouth at Columbia, so its exact bends are approximate. Lake Owassa’s outline is traced from the map and placed at its USGS location. Its water reaches the Paulins Kill through Culver Brook, the river’s West Branch; the small brook from Owassa’s dam to Branchville and the bends of Culver Brook are drawn approximately.</p>
   </details>
 </section>
 
@@ -139,7 +139,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 
 <section id="legend" class="panel" aria-label="Legend">
   <div class="eyebrow">Legend</div>
-  <div class="sw"><i class="ln" style="background:#0b6f94"></i>Paulins Kill</div>
+  <div class="sw"><i class="ln" style="background:#0b6f94"></i>Paulins Kill &amp; Culver Brook</div>
   <div class="sw"><i class="ln" style="background:#4aa3d8"></i>Other rivers</div>
   <div class="sw"><i class="ln" style="background:#19b4e6;height:6px;border-radius:3px"></i>Drop’s path</div>
   <div class="sw"><i style="background:#cbbf92"></i>Coastal Plain</div>
@@ -252,6 +252,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
       const q = nearestOn(x, z, rv);
       if (q.d < 3.5) h = lerp(lerp(rv.h0, rv.h1, q.f), h, smooth(0.25, 3.5, q.d));
     }
+    // set Lake Owassa and Culver's Lake into the valley floor
+    if (Math.abs(x - OW_C[0]) < 4 && Math.abs(z - OW_C[1]) < 4) {
+      const dl = inPoly(x, z, OW_POLY_C) ? 0 : udist(x, z, OW_POLY_C, true);
+      h = lerp(0.256, h, smooth(0.6, 1.8, dl));
+    }
+    const dc = Math.hypot((x - CL_C[0]) / 1.0, (z - CL_C[1]) / 0.75);
+    if (dc < 3) h = lerp(0.266, h, smooth(1.0, 2.2, dc));
     return Math.max(h, 0.002);
   }
   // Delaware River surface: ≈ 420 ft at the Tri-States, ≈ 290 ft at Columbia, tidal below Trenton
@@ -281,18 +288,30 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   // ---------- rivers and the drop's route
   const PAULINS_LL = [
     [41.0669, -74.7731], [41.080, -74.764], [41.097, -74.752], [41.114, -74.742], [41.130, -74.735],
-    [41.127, -74.752], [41.114, -74.770], [41.096, -74.790], [41.075, -74.815], [41.056, -74.845],
+    [41.124, -74.752], [41.112, -74.771], [41.096, -74.790], [41.075, -74.815], [41.056, -74.845],
     [41.040, -74.872], [41.020, -74.896], [40.999, -74.921], [40.984, -74.958], [40.975, -74.995],
     [40.962, -75.035], [40.954, -75.058], [40.935, -75.077], [40.9194, -75.0878]
   ];
-  const OWASSA = [41.166, -74.809];
-  const OWASSA_TO_PK = [[41.153, -74.822], [41.148, -74.805], [41.146, -74.785], [41.144, -74.766], [41.139, -74.756], [41.127, -74.752]];
+  // Lake Owassa: GNIS point (41.1513 N, 74.8117 W); outline in metres traced from the map (north up, +z south)
+  const OWASSA = [41.1513, -74.8117];
+  const OWASSA_SHAPE_M = [[440.9,-927.7],[654.6,-808.8],[703.0,-742.7],[727.3,-692.1],[736.1,-685.4],[780.1,-683.2],[804.3,-707.5],[811.0,-725.1],[839.6,-733.9],[855.0,-727.3],[850.6,-687.6],[868.2,-659.0],[817.6,-553.3],[802.1,-535.7],[738.3,-489.4],[742.7,-456.4],[755.9,-443.2],[771.3,-441.0],[777.9,-430.0],[753.7,-372.7],[777.9,-273.6],[819.8,-214.1],[822.0,-194.3],[802.1,-170.1],[764.7,-165.7],[742.7,-154.7],[727.3,-139.2],[709.6,-104.0],[707.4,-66.6],[692.0,-48.9],[564.3,23.7],[553.3,17.1],[551.1,8.3],[579.7,-137.0],[559.9,-152.4],[557.7,-196.5],[540.1,-231.7],[520.2,-249.4],[482.8,-253.8],[443.1,-238.3],[414.5,-218.5],[291.2,-66.6],[240.5,-37.9],[185.5,61.2],[121.6,133.9],[117.2,162.5],[79.7,188.9],[-116.3,429.0],[-292.5,574.4],[-343.1,658.1],[-396.0,726.3],[-525.9,913.5],[-583.2,1030.3],[-618.4,1122.8],[-642.7,1142.6],[-757.2,1131.6],[-770.4,1122.8],[-783.6,1091.9],[-779.2,1032.5],[-785.8,981.8],[-814.5,900.3],[-814.5,884.9],[-807.9,862.9],[-794.6,851.9],[-777.0,781.4],[-777.0,774.8],[-790.2,766.0],[-792.4,757.2],[-783.6,741.8],[-766.0,737.3],[-748.4,669.1],[-750.6,658.1],[-728.6,594.2],[-706.5,431.2],[-693.3,400.4],[-655.9,332.1],[-592.0,274.8],[-556.8,166.9],[-530.3,140.5],[-492.9,118.5],[-426.8,63.4],[-358.6,-48.9],[-292.5,-115.0],[-277.1,-156.9],[-263.8,-172.3],[-189.0,-225.1],[-136.1,-251.6],[-43.6,-363.9],[57.7,-427.8],[70.9,-478.4],[99.6,-498.2],[115.0,-542.3],[176.6,-608.4],[185.5,-674.4]];
+  const OW_DAM = [41.1410, -74.8195];             // dam at the south tip
+  const CULVERS_LAKE = [41.170, -74.776];
+  const BRANCHVILLE_JOIN = [41.1475, -74.7535];
+  const AUGUSTA_JOIN = [41.130, -74.735];
+  // Owassa's outlet brook → Culver Brook near Branchville
+  const OWASSA_OUTLET = [OW_DAM, [41.1375, -74.808], [41.1385, -74.792], [41.1415, -74.776], [41.1450, -74.763], BRANCHVILLE_JOIN];
+  // Culver Brook (West Branch of the Paulins Kill): Culver's Lake → Branchville → Augusta
+  const CULVER_BROOK = [[41.1655, -74.7745], [41.1600, -74.7680], [41.1540, -74.7600], BRANCHVILLE_JOIN, [41.1420, -74.7470], [41.1360, -74.7410], AUGUSTA_JOIN];
+  const OWASSA_TO_PK = [...OWASSA_OUTLET, ...CULVER_BROOK.slice(4)];
   const BAY = [[39.606, -75.5567], [39.50, -75.52], [39.39, -75.44], [39.27, -75.33], [39.14, -75.20], [39.00, -75.08], [38.87, -75.03], [38.78, -74.88]];
 
   const PAULINS = LL(PAULINS_LL);
   const DELAWARE_ALL = PL(GEO.NJPA);
   // Paulins Kill: source ≈ 750 ft, mouth ≈ 290 ft. Owassa ≈ 866 ft down to where its water meets the river.
-  const CARVE = [withCum(PAULINS, 0.229, 0.088), withCum(LL([[41.166, -74.809], ...OWASSA_TO_PK]), 0.264, 0.205)];                     // Tri-States (north) → near Wilmington (south)
+  const OW_C = P(41.1513, -74.8117), CL_C = P(41.170, -74.776);
+  const OW_POLY_C = (function () { return OWASSA_SHAPE_M.map(([mx, mz]) => [OW_C[0] + mx / 1000, OW_C[1] + mz / 1000]); })();
+  const CARVE = [withCum(PAULINS, 0.229, 0.088), withCum(LL(OWASSA_OUTLET), 0.262, 0.200), withCum(LL(CULVER_BROOK), 0.268, 0.190)];                     // Tri-States (north) → near Wilmington (south)
   // join the Delaware where the Paulins Kill meets it, then go downstream
   const mouth = PAULINS[PAULINS.length - 1];
   let mi = 0, md = 1e9;
@@ -300,8 +319,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   const NJDE = [...PL(GEO.NJDE[1]).reverse(), ...PL(GEO.NJDE[0]).reverse()];
   const lowerDE = [...DELAWARE_ALL.slice(mi + 1), ...NJDE.slice(1), ...LL(BAY).slice(1)];
 
-  const pkJoin = PAULINS.findIndex((p) => Math.abs(p[0] - P(41.127, -74.752)[0]) < 0.01 && Math.abs(p[1] - P(41.127, -74.752)[1]) < 0.01);
+  const pkJoin = PAULINS.findIndex((p) => Math.abs(p[0] - P(AUGUSTA_JOIN[0], AUGUSTA_JOIN[1])[0]) < 0.01 && Math.abs(p[1] - P(AUGUSTA_JOIN[0], AUGUSTA_JOIN[1])[1]) < 0.01);
   const ROUTE_RAW = [...LL(OWASSA_TO_PK).slice(0, -1), ...PAULINS.slice(pkJoin), ...lowerDE];
+  const OW_XZ = P(OWASSA[0], OWASSA[1]);
+  const OW_POLY = OWASSA_SHAPE_M.map(([mx, mz]) => [OW_XZ[0] + mx / 1000, OW_XZ[1] + mz / 1000]);
 
   // smooth with Catmull-Rom and resample evenly (≈0.25 km)
   function resample(pts, step) {
@@ -320,9 +341,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     return routeCum[bi];
   }
   const STAGES = [
-    { at: [41.153, -74.822], name: "Lake Owassa", text: "The drop starts at about 866 ft above sea level and slips over the dam at the lake’s south end." },
-    { at: [41.146, -74.785], name: "Culver Brook", text: "It follows the outlet brook east and joins Culver Brook, which drains Culver’s Lake past Branchville." },
-    { at: [41.127, -74.752], name: "Paulins Kill", text: "Near Augusta it enters the Paulins Kill, just where the river bends around to run southwest down the Kittatinny Valley." },
+    { at: OW_DAM, name: "Lake Owassa", text: "The drop starts at about 866 ft above sea level and slips over the dam at the lake’s south end." },
+    { at: [41.1385, -74.792], name: "Owassa’s outlet brook", text: "A small brook carries it east along the foot of Culver Ridge toward Branchville." },
+    { at: BRANCHVILLE_JOIN, name: "Culver Brook", text: "At Branchville it joins Culver Brook, the West Branch of the Paulins Kill, which flows out of Culver’s Lake." },
+    { at: AUGUSTA_JOIN, name: "Paulins Kill", text: "Near Augusta, Culver Brook meets the Paulins Kill coming north from Newton, and the combined river turns southwest down the Kittatinny Valley." },
     { at: [41.040, -74.872], name: "Stillwater", text: "The river flows along the foot of Kittatinny Ridge, past Paulinskill Lake and Stillwater." },
     { at: [40.984, -74.958], name: "Blairstown", text: "Past Marksboro and Blairstown, the valley narrows toward the Delaware." },
     { at: [40.9194, -75.0878], name: "Delaware River", text: "At Columbia in Knowlton Township the Paulins Kill empties into the Delaware River, the border with Pennsylvania." },
@@ -414,7 +436,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   const routeMat = new THREE.MeshBasicMaterial({ color: 0x19b4e6 });
   const dyn = [];
   function tube(pts2, radius, mat, lift, segPerKm, yFn) {
-    const pts = pts2.map((p, i) => new THREE.Vector3(p[0], (yFn ? yFn(p, i) : Math.max(hAt(p[0], p[1]), 0)) * EX + lift, p[1]));
+    const pts = pts2.map((p, i) => new THREE.Vector3(p[0], (yFn ? yFn(p, i, pts2.length) : Math.max(hAt(p[0], p[1]), 0)) * EX + lift, p[1]));
     const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
     const segs = Math.max(8, Math.ceil(curve.getLength() * (segPerKm || 2)));
     const m = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius, 6, false), mat);
@@ -426,10 +448,16 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   const BAY_SMOOTH = resample(LL(BAY), 0.5);
   const OWASSA_XZ = P(OWASSA[0], OWASSA[1]);
 
-  const lake = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.3, 28), lakeMat);
-  lake.scale.set(0.9, 1, 1.6);
-  lake.rotation.y = 0.65;
+  const lakeShape = new THREE.Shape(OW_POLY.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const lakeGeo = new THREE.ShapeGeometry(lakeShape);
+  lakeGeo.rotateX(-Math.PI / 2);
+  const lake = new THREE.Mesh(lakeGeo, lakeMat);
   scene.add(lake);
+  const CL_XZ = P(CULVERS_LAKE[0], CULVERS_LAKE[1]);
+  const culvers = new THREE.Mesh(new THREE.CircleGeometry(1, 40), lakeMat);
+  culvers.rotation.x = -Math.PI / 2;
+  culvers.scale.set(0.8, 0.6, 1);
+  scene.add(culvers);
 
   const drop = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), new THREE.MeshBasicMaterial({ color: 0x7fe3ff }));
   const halo = new THREE.Mesh(new THREE.SphereGeometry(1.3, 24, 16), new THREE.MeshBasicMaterial({ color: 0x19b4e6, transparent: true, opacity: 0.28, depthWrite: false }));
@@ -441,10 +469,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   let trail = null, trailIndexPerKm = 0;
   function buildTrail() {
     if (trail) { scene.remove(trail); trail.geometry.dispose(); }
-    const pts = ROUTE.map((p, i) => new THREE.Vector3(p[0], routeY[i] * EX + 0.45, p[1]));
+    const pts = ROUTE.map((p, i) => new THREE.Vector3(p[0], routeY[i] * EX + 0.3, p[1]));
     const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
     const segs = ROUTE.length;
-    const g = new THREE.TubeGeometry(curve, segs, 0.26, 6, false);
+    const g = new THREE.TubeGeometry(curve, segs, 0.1, 6, false);
     trail = new THREE.Mesh(g, routeMat);
     trailIndexPerKm = (g.index.count / ROUTE_KM);
     scene.add(trail);
@@ -474,10 +502,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     pos.needsUpdate = true;
     geo.computeVertexNormals();
     while (dyn.length) { const m = dyn.pop(); scene.remove(m); m.geometry.dispose(); }
-    tube(DEL_SMOOTH, 0.42, riverMat, 0.25, 1, (p) => riverH(p[1]));
+    tube(DEL_SMOOTH, 0.4, riverMat, 0.25, 1, (p) => riverH(p[1]));
     tube(BAY_SMOOTH, 0.01, riverMat, 0, 0.2).visible = false;
-    tube(PAULINS_SMOOTH, 0.32, pkMat, 0.25, 3, (p, i) => lerp(0.229, 0.088, i / (PAULINS_SMOOTH.length - 1)));
-    lake.position.set(OWASSA_XZ[0], 0.264 * EX + 0.15, OWASSA_XZ[1]);
+    tube(PAULINS_SMOOTH, 0.19, pkMat, 0.2, 3, (p, i) => lerp(0.229, 0.088, i / (PAULINS_SMOOTH.length - 1)));
+    lake.position.set(0, 0.264 * EX + 0.12, 0);
+    culvers.position.set(CL_XZ[0], 0.27 * EX + 0.06, CL_XZ[1]);
+    tube(resample(LL(CULVER_BROOK), 0.1), 0.12, pkMat, 0.12, 6, (p, i, n) => lerp(0.268, 0.19, i / (n - 1)));
+    tube(resample(LL(OWASSA_OUTLET), 0.1), 0.08, riverMat, 0.12, 6, (p, i, n) => lerp(0.262, 0.2, i / (n - 1)));
     computeRouteY();
     buildTrail();
     if (drop.visible) drop.position.copy(routePoint(progressKm));
@@ -494,7 +525,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     layer.appendChild(el);
     labels.push({ el, lift, anchor, world: new THREE.Vector3(x, 0, z) });
   }
-  addLabel("Lake Owassa", OWASSA_XZ[0], OWASSA_XZ[1], "", 1.5, "up");
+  addLabel("Lake Owassa", OWASSA_XZ[0], OWASSA_XZ[1], "", 0.8, "up");
+  const cbL = P(41.157, -74.763);
+  addLabel("Culver Brook", cbL[0], cbL[1], "pk", 0.8, "up");
   const pkLbl = P(41.02, -74.905);
   addLabel("Paulins Kill", pkLbl[0], pkLbl[1], "pk", 1, "down");
 
@@ -520,7 +553,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   function speedKmPerSec(km) {
     // linger in the headwaters so the short Owassa → Paulins Kill leg is visible
     const base = ROUTE_KM / DURATION;
-    if (km < STAGES[5].km) return base * 0.42;
+    if (km < STAGES[3].km) return base * 0.14;
+    if (km < STAGES[6].km) return base * 0.42;
     return base * 1.35;
   }
   $("play").addEventListener("click", () => {
@@ -528,7 +562,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     drop.visible = true; playing = true;
     $("play").textContent = "Restart";
     $("pause").disabled = false; $("pause").textContent = "Pause";
-    if ($("follow").checked) { controls.target.copy(routePoint(0)); camera.position.copy(controls.target).add(new THREE.Vector3(22, 34, 40)); }
+    if ($("follow").checked) { controls.target.set(OWASSA_XZ[0] + 1, 0.264 * EX, OWASSA_XZ[1]); camera.position.copy(controls.target).add(new THREE.Vector3(1.5, 7.5, 7)); }
   });
   $("pause").addEventListener("click", () => {
     if (progressKm >= ROUTE_KM) return;
@@ -567,11 +601,12 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
       const p = routePoint(progressKm);
       drop.position.copy(p);
       halo.scale.setScalar(1 + 0.15 * Math.sin(performance.now() / 180));
+      drop.scale.setScalar(Math.min(3, Math.max(0.12, camera.position.distanceTo(p) / 45)));
       setTrail(progressKm);
       updateUI();
       if ($("follow").checked) {
         // pull the camera back as the drop reaches the bigger rivers
-        const want = lerp(55, 150, smooth(STAGES[4].km, STAGES[6].km, progressKm));
+        const want = lerp(lerp(12, 60, smooth(STAGES[2].km, STAGES[5].km, progressKm)), 150, smooth(STAGES[5].km, STAGES[7].km, progressKm));
         offset.copy(camera.position).sub(controls.target);
         const len = offset.length();
         offset.setLength(lerp(len, want, 0.03));
