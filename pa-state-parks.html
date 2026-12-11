@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pennsylvania State Parks Map &amp; Checklist</title>
+<meta name="description" content="Every Pennsylvania state park on a detailed map, with a checklist to track the ones you've visited.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%F0%9F%8C%B2%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1f3d2b">
+<meta property="og:title" content="Pennsylvania State Parks Map & Checklist">
+<meta property="og:description" content="Every Pennsylvania state park on a detailed map, with a checklist to track the ones you've visited.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --ink: #1c2a22;
+    --muted: #64746a;
+    --paper: #f6f3ea;
+    --card: #fffdf7;
+    --line: #e4dfd0;
+    --forest: #1f3d2b;
+    --forest-2: #2e5a3f;
+    --gold: #e0a526;
+    --visited: #2f7d4f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* ---------- Header ---------- */
+  header {
+    background:
+      radial-gradient(1200px 300px at 85% -40%, rgba(224,165,38,.28), transparent 60%),
+      linear-gradient(160deg, #173022 0%, #1f3d2b 45%, #2b5139 100%);
+    color: #f3efe2;
+    padding: 18px 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {            /* mountain silhouette */
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 46px;
+    background: var(--paper);
+    clip-path: polygon(0 100%,0 70%,6% 45%,11% 62%,18% 30%,25% 58%,31% 40%,38% 66%,46% 28%,53% 55%,60% 38%,67% 62%,74% 34%,81% 56%,88% 40%,94% 60%,100% 46%,100% 100%);
+    opacity: 1;
+  }
+  .head-inner { max-width: 1400px; margin: 0 auto; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; padding-bottom: 34px; position: relative; z-index: 1; }
+  .back-link { color: #b9c8bb; text-decoration: none; font-size: .78rem; letter-spacing: .06em; }
+  .back-link:hover { color: #fff; }
+  .titles { flex: 1 1 420px; }
+  .eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin: 10px 0 4px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.1; font-weight: 700; }
+  .tagline { color: #c9d4c9; margin-top: 6px; max-width: 640px; }
+
+  .progress { display: flex; align-items: center; gap: 16px; }
+  .ring { width: 104px; height: 104px; position: relative; flex: none; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring .num b { font-size: 1.7rem; line-height: 1; font-family: Georgia, serif; }
+  .ring .num span { font-size: .72rem; color: #c9d4c9; }
+  .pstats { font-size: .86rem; color: #d7e0d6; }
+  .pstats b { color: #fff; font-size: 1.05rem; }
+  .pstats div + div { margin-top: 3px; }
+
+  /* ---------- Region chips ---------- */
+  .regions { max-width: 1400px; margin: -18px auto 0; padding: 0 16px; display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 2; }
+  .rchip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 12px 6px 8px; font-size: .82rem; box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  }
+  .rchip .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .rchip .cnt { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rchip .bar { width: 46px; height: 5px; background: #ece7d8; border-radius: 3px; overflow: hidden; }
+  .rchip .bar i { display: block; height: 100%; }
+  .rchip[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+  .rchip:hover { border-color: #b8b09a; }
+  @media (max-width: 600px) {
+    .regions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .regions::-webkit-scrollbar { display: none; }
+    .rchip { flex: none; }
+    .progress { width: 100%; }
+  }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1400px; margin: 16px auto 40px; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 16px; align-items: start; }
+  .map-wrap { position: sticky; top: 12px; height: calc(100vh - 24px); min-height: 520px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(31,61,43,.12); background: #dfe8e0; }
+  #map { width: 100%; height: 100%; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; }
+    .map-wrap { position: relative; top: 0; height: 62vh; min-height: 380px; }
+  }
+
+  /* ---------- Controls ---------- */
+  .controls { padding: 14px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; position: sticky; top: 0; background: var(--card); z-index: 5; border-radius: 14px 14px 0 0; }
+  .search { position: relative; }
+  .search input { width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .search input:focus { outline: 2px solid var(--forest-2); outline-offset: -1px; }
+  .search::before { content: "🔍"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: .85rem; opacity: .6; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .seg button { border: 0; background: none; padding: 6px 10px; font-size: .82rem; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
+  select { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; background: #fff; font-size: .82rem; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .act { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 9px; font-size: .78rem; white-space: nowrap; }
+  .act[aria-pressed="true"] { background: #fdf3da; border-color: var(--gold); }
+  .showing { font-size: .78rem; color: var(--muted); }
+  .linkbtn { border: 0; background: none; color: var(--forest-2); text-decoration: underline; font-size: .78rem; padding: 0; }
+
+  /* ---------- Checklist ---------- */
+  .list { list-style: none; }
+  .group-h {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px;
+    font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    background: linear-gradient(#f7f3e8, #f7f3e8); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .group-h .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .group-h .gc { margin-left: auto; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .park { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; padding: 9px 12px 9px 14px; border-bottom: 1px solid #efeadc; align-items: start; }
+  .park:last-child { border-bottom: 0; }
+  .park.active { background: #fbf5e2; }
+  .park input[type=checkbox] {
+    appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin-top: 1px;
+    border: 2px solid #b9b29c; border-radius: 6px; background: #fff; display: grid; place-content: center; cursor: pointer;
+  }
+  .park input[type=checkbox]::after { content: "✓"; font-weight: 800; color: #fff; font-size: 14px; transform: scale(0); transition: transform .12s; }
+  .park input[type=checkbox]:checked { background: var(--visited); border-color: var(--visited); }
+  .park input[type=checkbox]:checked::after { transform: scale(1); }
+  .park input[type=checkbox]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .pname { border: 0; background: none; text-align: left; font-weight: 600; padding: 0; line-height: 1.3; }
+  .pname:hover { color: var(--forest-2); text-decoration: underline; }
+  .park.done .pname { color: var(--visited); }
+  .pmeta { font-size: .76rem; color: var(--muted); margin-top: 1px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pmeta .icons { letter-spacing: 1px; }
+  .pmeta .when { color: var(--visited); font-weight: 600; }
+  .pmeta .dist { color: #8a6a14; }
+  .rdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .more { margin-top: 6px; font-size: .84rem; color: #3b4a40; }
+  .more p { margin-bottom: 8px; }
+  .more .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .more .tag { background: #f1ede0; border-radius: 6px; padding: 1px 7px; font-size: .74rem; }
+  .more .vrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .8rem; }
+  .more input[type=date] { border: 1px solid var(--line); border-radius: 8px; padding: 3px 6px; background: #fff; font-size: .8rem; }
+  .more a { color: var(--forest-2); font-size: .8rem; }
+  .pin { border: 0; background: none; font-size: 1rem; padding: 2px 4px; opacity: .55; }
+  .pin:hover { opacity: 1; }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+  .foot { padding: 12px 14px; border-top: 1px solid var(--line); display: flex; gap: 14px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); }
+
+  /* ---------- Map bits ---------- */
+  .pk { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--c); background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); transition: transform .15s; }
+  .pk.v { background: var(--c); border-color: #fff; display: grid; place-content: center; width: 22px; height: 22px; box-shadow: 0 0 0 2px var(--gold), 0 2px 6px rgba(0,0,0,.45); }
+  .pk.v::after { content: "✓"; color: #fff; font-weight: 900; font-size: 12px; line-height: 1; }
+  .pk.hl { transform: scale(1.5); }
+  .leaflet-tooltip.ptip { font-weight: 600; font-size: 12px; padding: 3px 7px; }
+  .leaflet-popup-content-wrapper { border-radius: 12px; }
+  .leaflet-popup-content { margin: 12px 14px; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; min-width: 220px; }
+  .pop h3 { font-family: Georgia, serif; font-size: 1.05rem; margin-bottom: 2px; }
+  .pop .sub { color: var(--muted); font-size: .76rem; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+  .pop p { margin: 0 0 8px; }
+  .pop .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pop .tag { background: #f1ede0; border-radius: 6px; padding: 1px 6px; font-size: .72rem; }
+  .pop .acts2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pop .vbtn { border: 0; border-radius: 8px; padding: 6px 11px; font-weight: 600; background: var(--forest); color: #fff; }
+  .pop .vbtn.on { background: var(--visited); }
+  .pop a { color: var(--forest-2); }
+  .legend { background: rgba(255,253,247,.95); padding: 8px 10px; border-radius: 10px; box-shadow: 0 1px 5px rgba(0,0,0,.25); font-size: 11.5px; line-height: 1.6; }
+  .legend b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .legend .lv { display: flex; gap: 10px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+  .legend .lv span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend .mini { width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid #555; background: #fff; display: inline-block; }
+  .legend .mini.v { background: #555; border-color: #fff; box-shadow: 0 0 0 1.5px var(--gold); }
+  .legend-toggle { display: none; }
+  @media (max-width: 600px) { .legend { display: none; } .legend.open { display: block; } .legend-toggle { display: block; } }
+  .mapbtn { background: #fff; border: 0; width: 34px; height: 34px; font-size: 16px; display: grid; place-content: center; }
+  .mapbtn:hover { background: #f4f4f4; }
+
+  /* ---------- Print: a clean paper checklist ---------- */
+  @media print {
+    header::after, .regions, .map-wrap, .controls, .pin, .foot, .more { display: none !important; }
+    header { background: none; color: #000; padding: 0 0 8px; }
+    .tagline, .pstats, .ring .num span { color: #333; }
+    .ring { display: none; }
+    main { display: block; margin: 0; padding: 0; }
+    .panel { border: 0; box-shadow: none; }
+    .list { columns: 2; column-gap: 24px; }
+    .group-h { break-after: avoid; background: none; border: 0; padding: 8px 0 2px; color: #000; }
+    .park { break-inside: avoid; padding: 3px 0; border: 0; grid-template-columns: 20px 1fr; }
+    .park input[type=checkbox] { width: 14px; height: 14px; border: 1.5px solid #000; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .park input[type=checkbox]:checked { background: #000; border-color: #000; }
+    .pmeta .icons, .pmeta .dist { display: none; }
+    body { background: #fff; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="titles">
+      <a class="back-link" href="index.html">← All apps</a>
+      <p class="eyebrow">Keystone State · Map &amp; Checklist</p>
+      <h1>Pennsylvania State Parks</h1>
+      <p class="tagline">Every state park in Pennsylvania on one detailed map. Tap a pin for highlights and directions, and check parks off as you visit them.</p>
+    </div>
+    <div class="progress">
+      <div class="ring" aria-hidden="true">
+        <svg width="104" height="104" viewBox="0 0 104 104">
+          <circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/>
+          <circle id="ringArc" cx="52" cy="52" r="44" fill="none" stroke="#e0a526" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" style="transition: stroke-dashoffset .5s"/>
+        </svg>
+        <div class="num"><b id="pct">0%</b><span>explored</span></div>
+      </div>
+      <div class="pstats">
+        <div><b id="nVisited">0</b> of <b id="nTotal">0</b> parks visited</div>
+        <div><b id="nLeft">0</b> still to explore</div>
+        <div id="lastVisit"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="regions" id="regions" aria-label="Filter by region"></nav>
+
+<main>
+  <div class="map-wrap"><div id="map" role="region" aria-label="Map of Pennsylvania state parks"></div></div>
+
+  <section class="panel" aria-label="Checklist">
+    <div class="controls">
+      <label class="search"><span class="visually-hidden" style="position:absolute;left:-9999px">Search parks</span>
+        <input id="q" type="search" placeholder="Search parks or counties…" autocomplete="off">
+      </label>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Status">
+          <button data-status="all" aria-pressed="true">All</button>
+          <button data-status="todo" aria-pressed="false">To visit</button>
+          <button data-status="done" aria-pressed="false">Visited</button>
+        </div>
+        <select id="sort" aria-label="Sort">
+          <option value="region">Group by region</option>
+          <option value="az">A → Z</option>
+          <option value="near">Nearest to me</option>
+          <option value="recent">Recently visited</option>
+        </select>
+      </div>
+      <div class="acts" id="acts" aria-label="Filter by activity"></div>
+      <div class="row" style="justify-content:space-between">
+        <span class="showing" id="showing"></span>
+        <button class="linkbtn" id="clearFilters" hidden>Clear filters</button>
+      </div>
+    </div>
+    <ul class="list" id="list"></ul>
+    <div class="foot">
+      <button class="linkbtn" id="printBtn">🖨️ Print checklist</button>
+      <button class="linkbtn" id="exportBtn">⬇️ Export</button>
+      <button class="linkbtn" id="importBtn">⬆️ Import</button>
+      <button class="linkbtn" id="resetBtn" style="color:#a33">Reset</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <span style="flex-basis:100%">Your checklist is saved in this browser. Park locations from Parks on the Air / OpenStreetMap data; always check DCNR for current hours, closures and fees.</span>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const PARKS = [{"id":1,"n":"Allegheny Islands","c":"Allegheny","r":"sw","t":"BF","d":"Undeveloped islands in the Allegheny River, reachable only by boat — a paddler's wild escape just upriver from Pittsburgh.","lat":40.5373,"lng":-79.8216},
+{"id":2,"n":"Archbald Pothole","c":"Lackawanna","r":"ne","t":"HX","d":"Home to a 38-foot-deep glacial pothole carved by meltwater about 15,000 years ago and later uncovered by coal miners.","lat":41.513,"lng":-75.5757},
+{"id":3,"n":"Bald Eagle","c":"Centre","r":"wilds","t":"CSBFH","d":"Big 1,730-acre Foster Joseph Sayers Lake with a beach, marinas, and a modern inn among the ridges.","lat":41.0341,"lng":-77.6512},
+{"id":4,"n":"Beltzville","c":"Carbon","r":"ne","t":"SBFH","d":"Beltzville Lake's sandy beach and boating, plus the trail to Wild Creek Falls.","lat":40.8634,"lng":-75.6179},
+{"id":5,"n":"Bendigo","c":"Elk","r":"wilds","t":"SF","d":"Quiet picnic park on the East Branch of the Clarion River with a swimming pool.","lat":41.5282,"lng":-78.6289},
+{"id":6,"n":"Benjamin Rush","c":"Philadelphia","r":"se","t":"H","d":"Philadelphia's state park, with one of the largest community gardens in the country and a model airplane field.","lat":40.1167,"lng":-74.9779},
+{"id":7,"n":"Big Elk Creek","c":"Chester","r":"se","t":"HF","d":"One of the newest state parks: rolling farm fields and woods along Big Elk Creek on the Maryland line.","lat":39.731,"lng":-75.8357},
+{"id":8,"n":"Big Pocono","c":"Monroe","r":"ne","t":"HV","d":"Atop Camelback Mountain with sweeping three-state views from the summit drive.","lat":41.0426,"lng":-75.3497},
+{"id":9,"n":"Big Spring","c":"Perry","r":"central","t":"HV","d":"Tiny roadside park by a cold spring, on the Tuscarora Trail in Tuscarora State Forest.","lat":40.2626,"lng":-77.661},
+{"id":10,"n":"Black Moshannon","c":"Centre","r":"wilds","t":"CSBFHN","d":"Tea-colored bog lake ringed by rare orchids and carnivorous plants on the Allegheny Plateau.","lat":40.9147,"lng":-78.0588},
+{"id":11,"n":"Blue Knob","c":"Bedford","r":"central","t":"CSHVN","d":"Second-highest mountain in Pennsylvania (3,146 ft), with long views and backcountry trails.","lat":40.2881,"lng":-78.5624},
+{"id":12,"n":"Buchanan's Birthplace","c":"Franklin","r":"south","t":"HX","d":"A stone pyramid marks the log-cabin birthplace of President James Buchanan in a mountain gap.","lat":39.8708,"lng":-77.9535},
+{"id":13,"n":"Bucktail","c":"Cameron / Clinton","r":"wilds","t":"FV","d":"A 75-mile scenic drive (PA 120) through the Sinnemahoning and West Branch valleys — prime elk country.","lat":41.3811,"lng":-78.1507},
+{"id":14,"n":"Caledonia","c":"Franklin / Adams","r":"south","t":"CSHXF","d":"Historic Thaddeus Stevens iron furnace, the Appalachian Trail, a pool, and Totem Pole Playhouse.","lat":39.9087,"lng":-77.4783},
+{"id":15,"n":"Canoe Creek","c":"Blair","r":"central","t":"SBFHX","d":"Lake, limestone kilns, and one of the largest little-brown-bat nurseries in the state in an old church.","lat":40.4841,"lng":-78.2838},
+{"id":16,"n":"Chapman","c":"Warren","r":"wilds","t":"CSBFHN","d":"Small lake and campground bordering the Allegheny National Forest; great for cross-country skiing.","lat":41.7536,"lng":-79.1705},
+{"id":17,"n":"Cherry Springs","c":"Potter","r":"wilds","t":"CD","d":"Gold-level International Dark Sky Park — among the darkest skies on the East Coast for stargazing.","lat":41.6634,"lng":-77.8228},
+{"id":18,"n":"Clear Creek","c":"Jefferson","r":"wilds","t":"CSFHB","d":"Cabins and a river beach along Clear Creek and the Clarion River, a Wild & Scenic waterway.","lat":41.3229,"lng":-79.0769},
+{"id":19,"n":"Codorus","c":"York","r":"south","t":"CSBFH","d":"Lake Marburg's 1,275 acres of boating and fishing, plus a pool and disc golf.","lat":39.7926,"lng":-76.9027},
+{"id":20,"n":"Colonel Denning","c":"Cumberland","r":"central","t":"CSHV","d":"Doubling Gap valley with a small swimming lake and the climb to Flat Rock overlook.","lat":40.2819,"lng":-77.4156},
+{"id":21,"n":"Colton Point","c":"Tioga","r":"wilds","t":"CHV","d":"West rim of the Pennsylvania Grand Canyon (Pine Creek Gorge) with CCC-built overlooks.","lat":41.7083,"lng":-77.4653},
+{"id":22,"n":"Cook Forest","c":"Clarion / Forest / Jefferson","r":"wilds","t":"CSFHVX","d":"Old-growth \"Forest Cathedral\" of towering white pine and hemlock, a fire tower, and the Clarion River.","lat":41.3527,"lng":-79.2211},
+{"id":23,"n":"Cowans Gap","c":"Fulton","r":"south","t":"CSBFH","d":"42-acre mountain lake with a beach, CCC-era cabins, and Tuscarora Trail access.","lat":39.9993,"lng":-77.9216},
+{"id":24,"n":"Delaware Canal","c":"Bucks / Northampton","r":"se","t":"HFBX","d":"60-mile towpath along the only fully intact 19th-century towpath canal, Easton to Bristol.","lat":40.4176,"lng":-75.0606},
+{"id":25,"n":"Denton Hill","c":"Potter","r":"wilds","t":"HNX","d":"Former ski area on US 6 and home of the Pennsylvania Lumber Museum.","lat":41.7773,"lng":-77.8284},
+{"id":26,"n":"Elk","c":"Elk / McKean","r":"wilds","t":"BF","d":"Wild East Branch Clarion River Lake — a quiet, undeveloped reservoir for paddling and fishing.","lat":41.6061,"lng":-78.5598},
+{"id":27,"n":"Erie Bluffs","c":"Erie","r":"nw","t":"HFV","d":"Wild Lake Erie bluffs, 90 feet high, and the mouth of Elk Creek — renowned steelhead fishing.","lat":42.0153,"lng":-80.376},
+{"id":28,"n":"Evansburg","c":"Montgomery","r":"se","t":"HFX","d":"Skippack Creek valley with miles of trails and the 1792 Skippack Bridge, the oldest in continuous use in PA.","lat":40.2007,"lng":-75.404},
+{"id":29,"n":"Fort Washington","c":"Montgomery","r":"se","t":"HVX","d":"Revolutionary War encampment site with a famous fall hawk-watching observation deck.","lat":40.1209,"lng":-75.2237},
+{"id":30,"n":"Fowlers Hollow","c":"Perry","r":"central","t":"CHF","d":"Rustic camping on a trout stream in the Tuscarora State Forest.","lat":40.2705,"lng":-77.5833},
+{"id":31,"n":"Frances Slocum","c":"Luzerne","r":"ne","t":"CSBFH","d":"Horseshoe-shaped lake, pool, and the cave where Frances Slocum was held as a captive in 1778.","lat":41.34,"lng":-75.8914},
+{"id":32,"n":"French Creek","c":"Berks / Chester","r":"se","t":"CSBFHX","d":"Largest block of contiguous forest between DC and NYC, next to Hopewell Furnace NHS.","lat":40.1999,"lng":-75.7898},
+{"id":33,"n":"Gifford Pinchot","c":"York","r":"south","t":"CSBFH","d":"Pinchot Lake's beach, cabins, and disc golf among rolling York County farmland.","lat":40.087,"lng":-76.8881},
+{"id":34,"n":"Gouldsboro","c":"Monroe / Wayne","r":"ne","t":"SBFH","d":"Gouldsboro Lake beach next to Tobyhanna, with Pocono woods and wetlands.","lat":41.2258,"lng":-75.4579},
+{"id":35,"n":"Greenwood Furnace","c":"Huntingdon","r":"central","t":"CSFHX","d":"Restored 19th-century iron-making village with a stack, blacksmith shop, and small lake.","lat":40.6507,"lng":-77.7542},
+{"id":36,"n":"Hickory Run","c":"Carbon","r":"ne","t":"CSFHWN","d":"Boulder Field — a National Natural Landmark — plus Hawk Falls and miles of trails.","lat":41.029,"lng":-75.6885},
+{"id":37,"n":"Hillman","c":"Washington","r":"sw","t":"H","d":"Reclaimed strip-mine land with rolling meadows, game lands, and trails west of Pittsburgh.","lat":40.4548,"lng":-80.4177},
+{"id":38,"n":"Hills Creek","c":"Tioga","r":"wilds","t":"CSBFH","d":"137-acre lake with a beach, cabins, and good wildlife watching in the Tioga hills.","lat":41.8077,"lng":-77.1968},
+{"id":39,"n":"Hyner Run","c":"Clinton","r":"wilds","t":"CSFH","d":"Pool and campground at the base of the Hyner Run valley in the Sproul State Forest.","lat":41.3602,"lng":-77.6256},
+{"id":40,"n":"Hyner View","c":"Clinton","r":"wilds","t":"HV","d":"Hang-gliding launch with a stunning 1,300-foot view down the West Branch Susquehanna.","lat":41.3266,"lng":-77.6236},
+{"id":41,"n":"Jacobsburg Environmental","c":"Northampton","r":"se","t":"HFX","d":"Bushkill Creek gorge, the Boulton Historic Site, and the Henry family's Pennsylvania rifle works.","lat":40.783,"lng":-75.293},
+{"id":42,"n":"Jennings Environmental","c":"Butler","r":"nw","t":"H","d":"Rare relict prairie with blazing-star wildflowers in July and the eastern massasauga rattlesnake.","lat":41.0091,"lng":-80.004},
+{"id":43,"n":"Kettle Creek","c":"Clinton","r":"wilds","t":"CSBFHN","d":"Two lakes in a deep, remote valley in the heart of the Pennsylvania Wilds.","lat":41.3754,"lng":-77.9323},
+{"id":44,"n":"Keystone","c":"Westmoreland","r":"sw","t":"CSBFH","d":"78-acre lake with a beach, cabins, and modern camping in the Laurel Highlands foothills.","lat":40.3753,"lng":-79.3803},
+{"id":45,"n":"Kings Gap Environmental","c":"Cumberland","r":"south","t":"HVX","d":"Stone mansion atop South Mountain with views over the Cumberland Valley.","lat":40.0926,"lng":-77.2659},
+{"id":46,"n":"Kinzua Bridge","c":"McKean","r":"wilds","t":"HVX","d":"Skywalk on the remains of a 301-foot railroad viaduct toppled by a 2003 tornado.","lat":41.7589,"lng":-78.587},
+{"id":47,"n":"Kooser","c":"Somerset","r":"sw","t":"CSFHN","d":"Small swimming lake and rustic cabins on the Laurel Highlands Hiking Trail.","lat":40.0591,"lng":-79.226},
+{"id":48,"n":"Lackawanna","c":"Lackawanna","r":"ne","t":"CSBFH","d":"198-acre lake, pool, and campground just north of Scranton.","lat":41.5644,"lng":-75.7084},
+{"id":49,"n":"Laurel Hill","c":"Somerset","r":"sw","t":"CSBFHX","d":"Laurel Hill Lake, an old-growth hemlock grove, and CCC-built buildings.","lat":39.9984,"lng":-79.2395},
+{"id":50,"n":"Laurel Mountain","c":"Westmoreland / Somerset","r":"sw","t":"HNV","d":"Ski slopes on the Laurel Ridge with long views over the Ligonier Valley.","lat":40.1635,"lng":-79.1651},
+{"id":51,"n":"Laurel Ridge","c":"Fayette / Somerset / Westmoreland / Cambria","r":"sw","t":"CHVN","d":"The 70-mile Laurel Highlands Hiking Trail from Ohiopyle to Johnstown, with shelter areas.","lat":39.9573,"lng":-79.3634},
+{"id":52,"n":"Laurel Summit","c":"Westmoreland","r":"sw","t":"HVN","d":"Picnic area atop Laurel Ridge and gateway to the Spruce Flats Bog.","lat":40.1184,"lng":-79.1762},
+{"id":53,"n":"Lehigh Gorge","c":"Carbon / Luzerne","r":"ne","t":"HBFW","d":"26-mile rail-trail through a deep gorge; famous for whitewater rafting and waterfalls.","lat":40.875,"lng":-75.7448},
+{"id":54,"n":"Leonard Harrison","c":"Tioga","r":"wilds","t":"CHVW","d":"East rim overlook of the Pennsylvania Grand Canyon and the Turkey Path down to Pine Creek.","lat":41.6963,"lng":-77.4547},
+{"id":55,"n":"Linn Run","c":"Westmoreland","r":"sw","t":"CFHW","d":"Rustic cabins, trout streams, and Adams Falls in Forbes State Forest.","lat":40.1545,"lng":-79.2132},
+{"id":56,"n":"Little Buffalo","c":"Perry","r":"central","t":"CSBFHX","d":"Lake, pool, a working 1800s grist mill, and the Blue Ball Tavern.","lat":40.4523,"lng":-77.1926},
+{"id":57,"n":"Little Pine","c":"Lycoming","r":"wilds","t":"CSBFH","d":"Lake in the Little Pine Creek valley along the Pine Creek Rail Trail corridor.","lat":41.3641,"lng":-77.3565},
+{"id":58,"n":"Locust Lake","c":"Schuylkill","r":"ne","t":"CSBFH","d":"Mountain-ringed lake with a beach and a wooded campground.","lat":40.7857,"lng":-76.1191},
+{"id":59,"n":"Lyman Run","c":"Potter","r":"wilds","t":"CSBFH","d":"Lyman Lake's beach and trout fishing, a hub for ATV trails in Susquehannock State Forest.","lat":41.7248,"lng":-77.7606},
+{"id":60,"n":"Marsh Creek","c":"Chester","r":"se","t":"SBFH","d":"535-acre Marsh Creek Lake for sailing, a big pool, and horseback trails.","lat":40.0671,"lng":-75.7204},
+{"id":61,"n":"Maurice K. Goddard","c":"Mercer","r":"nw","t":"BFH","d":"Lake Wilhelm — one of the state's largest — with a 12-mile paved loop trail.","lat":41.4269,"lng":-80.1469},
+{"id":62,"n":"McCalls Dam","c":"Centre / Union","r":"central","t":"CFH","d":"Tiny rustic campground on White Deer Creek in the Bald Eagle State Forest.","lat":41.0176,"lng":-77.1797},
+{"id":63,"n":"McConnells Mill","c":"Lawrence","r":"nw","t":"HWX","d":"Slippery Rock Creek Gorge, a covered bridge, and a working 1800s gristmill.","lat":40.9517,"lng":-80.1683},
+{"id":64,"n":"Memorial Lake","c":"Lebanon","r":"central","t":"BFH","d":"85-acre lake next to Fort Indiantown Gap, popular for fishing.","lat":40.4227,"lng":-76.5962},
+{"id":65,"n":"Milton","c":"Northumberland","r":"central","t":"BF","d":"Island park in the West Branch Susquehanna River with picnic areas and a boat launch.","lat":41.0186,"lng":-76.8613},
+{"id":66,"n":"Mont Alto","c":"Franklin","r":"south","t":"HFX","d":"Pennsylvania's oldest state park (1902) — the birthplace of state forestry education.","lat":39.839,"lng":-77.5373},
+{"id":67,"n":"Moraine","c":"Butler","r":"nw","t":"SBFHN","d":"Lake Arthur's 3,225 acres for sailing and boating, plus a long bike trail.","lat":40.9437,"lng":-80.0968},
+{"id":68,"n":"Mt. Pisgah","c":"Bradford","r":"ne","t":"CSBFH","d":"Stephen Foster Lake, a pool, and cross-country trails in the Endless Mountains.","lat":41.8049,"lng":-76.6674},
+{"id":69,"n":"Nescopeck","c":"Luzerne","r":"ne","t":"HF","d":"Wetlands, a creek valley, and an environmental education center.","lat":41.0911,"lng":-75.8798},
+{"id":70,"n":"Neshaminy","c":"Bucks","r":"se","t":"SBFH","d":"Delaware River park with a large pool and river walk trails.","lat":40.0792,"lng":-74.919},
+{"id":71,"n":"Nockamixon","c":"Bucks","r":"se","t":"CSBFH","d":"Lake Nockamixon's 1,450 acres, a pool, marinas, and a 2.5-mile bike trail.","lat":40.4617,"lng":-75.2346},
+{"id":72,"n":"Nolde Forest Environmental","c":"Berks","r":"se","t":"HX","d":"Planted conifer forest and a 1920s mansion on the edge of Reading.","lat":40.2768,"lng":-75.9491},
+{"id":73,"n":"Norristown Farm","c":"Montgomery","r":"se","t":"HFX","d":"A working farm with fields, barns, and paved trails near Norristown.","lat":40.1462,"lng":-75.3416},
+{"id":74,"n":"Ohiopyle","c":"Fayette","r":"sw","t":"CSBFHWV","d":"Youghiogheny River Gorge whitewater, Cucumber Falls, natural waterslides, and the Great Allegheny Passage.","lat":39.868,"lng":-79.4944},
+{"id":75,"n":"Oil Creek","c":"Venango","r":"nw","t":"HFBX","d":"Valley where the oil industry was born, with a 9.7-mile bike trail and Petroleum Centre.","lat":41.5151,"lng":-79.6805},
+{"id":76,"n":"Ole Bull","c":"Potter","r":"wilds","t":"CSFHX","d":"Site of violinist Ole Bull's 1852 Norwegian colony, with castle ruins on the hillside.","lat":41.5387,"lng":-77.7147},
+{"id":77,"n":"Parker Dam","c":"Clearfield","r":"wilds","t":"CSBFH","d":"CCC-built dam, cabins, and an Elk Scenic Drive stop; a 1985 tornado path is visible from trails.","lat":41.1942,"lng":-78.5107},
+{"id":78,"n":"Patterson","c":"Potter","r":"wilds","t":"CH","d":"Tiny rustic campground on the Susquehannock Trail in Susquehannock State Forest.","lat":41.6958,"lng":-77.8932},
+{"id":79,"n":"Penn-Roosevelt","c":"Centre","r":"central","t":"CFH","d":"One of the smallest parks, built around a CCC camp at the head of a trout stream.","lat":40.7269,"lng":-77.7028},
+{"id":80,"n":"Pine Grove Furnace","c":"Cumberland","r":"south","t":"CSBFHX","d":"Midpoint of the Appalachian Trail and home of the AT Museum and the half-gallon ice cream challenge.","lat":40.0319,"lng":-77.3011},
+{"id":81,"n":"Poe Paddy","c":"Centre","r":"central","t":"CFH","d":"At the confluence of Penns Creek and Big Poe Creek — known for its old railroad tunnel.","lat":40.8347,"lng":-77.4168},
+{"id":82,"n":"Poe Valley","c":"Centre","r":"central","t":"CSBFH","d":"25-acre lake in a deep, forested valley surrounded by Bald Eagle State Forest.","lat":40.8197,"lng":-77.4719},
+{"id":83,"n":"Point","c":"Allegheny","r":"sw","t":"HX","d":"Pittsburgh's Point, where three rivers meet, with the big fountain and Fort Pitt Museum.","lat":40.4407,"lng":-80.0096},
+{"id":84,"n":"Presque Isle","c":"Erie","r":"nw","t":"SBFHV","d":"A 3,200-acre sandy peninsula on Lake Erie — beaches, lighthouses, and great birding.","lat":42.1163,"lng":-80.1518},
+{"id":85,"n":"Prince Gallitzin","c":"Cambria","r":"central","t":"CSBFH","d":"Glendale Lake's 1,635 acres — huge campground and marinas in the Allegheny highlands.","lat":40.6651,"lng":-78.5701},
+{"id":86,"n":"Promised Land","c":"Pike","r":"ne","t":"CSBFHN","d":"Two lakes, CCC-era cabins, and miles of Pocono plateau trails.","lat":41.3183,"lng":-75.2069},
+{"id":87,"n":"Prompton","c":"Wayne","r":"ne","t":"BFH","d":"Undeveloped lake behind Prompton Dam with long multi-use trails.","lat":41.6119,"lng":-75.342},
+{"id":88,"n":"Prouty Place","c":"Potter","r":"wilds","t":"CF","d":"Tiny rustic campsite on Long Run in Susquehannock State Forest.","lat":41.6581,"lng":-77.9126},
+{"id":89,"n":"Pymatuning","c":"Crawford","r":"nw","t":"CSBFH","d":"17,000-acre Pymatuning Reservoir and the famous Linesville spillway \"where the ducks walk on the fish.\"","lat":41.6564,"lng":-80.4589},
+{"id":90,"n":"Raccoon Creek","c":"Beaver","r":"sw","t":"CSBFHX","d":"Wildflower Reserve, Raccoon Lake, and the historic Frankfort Mineral Springs.","lat":40.5036,"lng":-80.4247},
+{"id":91,"n":"Ralph Stover","c":"Bucks","r":"se","t":"HFV","d":"The High Rocks — a sheer cliff over the Tohickon Creek — and a classic rock-climbing spot.","lat":40.4356,"lng":-75.1008},
+{"id":92,"n":"Ravensburg","c":"Clinton","r":"wilds","t":"CHF","d":"Narrow Rauchtown Creek gorge with CCC-built trails and a small campground.","lat":41.102,"lng":-77.244},
+{"id":93,"n":"Raymond B. Winter","c":"Union","r":"central","t":"CSFH","d":"Halfway Lake, built by the CCC, with a sandy beach in a narrow gap.","lat":40.9903,"lng":-77.1903},
+{"id":94,"n":"Reeds Gap","c":"Mifflin","r":"central","t":"CFH","d":"Small, shady park with a pool on Honey Creek in the Seven Mountains.","lat":40.7219,"lng":-77.4756},
+{"id":95,"n":"Ricketts Glen","c":"Luzerne / Sullivan / Columbia","r":"ne","t":"CSBFHW","d":"Falls Trail past more than 20 named waterfalls through old-growth forest — the state's waterfall capital.","lat":41.3351,"lng":-76.3015},
+{"id":96,"n":"Ridley Creek","c":"Delaware","r":"se","t":"HFX","d":"Rolling hills and woods with the Colonial Pennsylvania Plantation and Tyler Arboretum next door.","lat":39.9512,"lng":-75.452},
+{"id":97,"n":"Ryerson Station","c":"Greene","r":"sw","t":"CSFH","d":"Wooded hollows in the far southwest corner with a pool and trout stream.","lat":39.8838,"lng":-80.4504},
+{"id":98,"n":"S.B. Elliott","c":"Clearfield","r":"wilds","t":"CH","d":"CCC-built cabins in Moshannon State Forest and a gateway to the Quehanna Wild Area.","lat":41.1128,"lng":-78.5259},
+{"id":99,"n":"Salt Springs","c":"Susquehanna","r":"ne","t":"CHW","d":"Old-growth hemlocks, three waterfalls on Fall Brook, and the 1840s Wheaton House.","lat":41.9125,"lng":-75.8656},
+{"id":100,"n":"Samuel S. Lewis","c":"York","r":"south","t":"HV","d":"Mt. Pisgah ridgetop with sweeping views over the Susquehanna River valley.","lat":39.9963,"lng":-76.5497},
+{"id":101,"n":"Sand Bridge","c":"Union","r":"central","t":"F","d":"Small streamside picnic area on Rapid Run in the Bald Eagle State Forest.","lat":40.9879,"lng":-77.1273},
+{"id":102,"n":"Shawnee","c":"Bedford","r":"central","t":"CSBFH","d":"Shawnee Lake's 451 acres with a large beach near Bedford and the Turnpike.","lat":40.0249,"lng":-78.6381},
+{"id":103,"n":"Shikellamy","c":"Union / Northumberland","r":"central","t":"BFV","d":"Island marina at the Susquehanna forks and a 360-foot cliff overlook above it.","lat":40.8818,"lng":-76.8017},
+{"id":104,"n":"Sinnemahoning","c":"Cameron / Potter","r":"wilds","t":"CBFH","d":"Elk, bald eagles, and George B. Stevenson Reservoir in a remote valley.","lat":41.4733,"lng":-78.0567},
+{"id":105,"n":"Sizerville","c":"Cameron / Potter","r":"wilds","t":"CSFH","d":"Pool and campground in Elk country near the Bucktail Path trail.","lat":41.5965,"lng":-78.1812},
+{"id":106,"n":"Susquehanna","c":"Lycoming","r":"central","t":"BFH","d":"Riverfront park in Williamsport and the home port of the Hiawatha paddlewheel riverboat.","lat":41.2246,"lng":-77.0526},
+{"id":107,"n":"Susquehanna Riverlands","c":"York","r":"south","t":"HFV","d":"One of the newest parks: wooded hills and riverfront along the Susquehanna in York County.","lat":40.0539,"lng":-76.6447},
+{"id":108,"n":"Susquehannock","c":"Lancaster","r":"south","t":"HV","d":"High bluffs with dramatic overlooks of the Susquehanna River and Conowingo Reservoir.","lat":39.806,"lng":-76.2841},
+{"id":109,"n":"Swatara","c":"Lebanon / Schuylkill","r":"central","t":"HF","d":"Swatara Creek valley with 14 miles of rail-trail and paddling, near the Appalachian Trail.","lat":40.483,"lng":-76.5457},
+{"id":110,"n":"Tobyhanna","c":"Monroe / Wayne","r":"ne","t":"CSBFHN","d":"170-acre Tobyhanna Lake with a 5-mile loop trail on the Pocono plateau.","lat":41.2044,"lng":-75.4027},
+{"id":111,"n":"Trough Creek","c":"Huntingdon","r":"central","t":"CFHWX","d":"Rainbow Falls, Balanced Rock, the Ice Mine, and a gorge leading to Raystown Lake.","lat":40.3119,"lng":-78.1299},
+{"id":112,"n":"Tuscarora","c":"Schuylkill","r":"ne","t":"SBFHV","d":"96-acre lake under Locust Mountain, a short hike from Locust Lake.","lat":40.8091,"lng":-76.021},
+{"id":113,"n":"Tyler","c":"Bucks","r":"se","t":"BFHX","d":"Neshaminy Creek's covered bridge, old stone farmhouses, and 10 miles of paved trails.","lat":40.2327,"lng":-74.9728},
+{"id":114,"n":"Upper Pine Bottom","c":"Lycoming","r":"wilds","t":"F","d":"Small picnic area on Pine Creek in the Tiadaghton State Forest.","lat":41.3191,"lng":-77.4211},
+{"id":115,"n":"Vosburg Neck","c":"Wyoming","r":"ne","t":"HBF","d":"New park on a peninsula in a sweeping bend of the North Branch Susquehanna.","lat":41.55,"lng":-76.0097},
+{"id":116,"n":"Warriors' Path","c":"Bedford","r":"central","t":"BFH","d":"Park within a loop of the Raystown Branch Juniata River on an old Native American trail.","lat":40.1961,"lng":-78.2521},
+{"id":117,"n":"Whipple Dam","c":"Huntingdon","r":"central","t":"SBFH","d":"22-acre lake with a sandy beach in Rothrock State Forest near State College.","lat":40.6846,"lng":-77.8636},
+{"id":118,"n":"White Clay Creek Preserve","c":"Chester","r":"se","t":"HF","d":"Preserved stream valley on the Delaware line, part of the National Wild & Scenic White Clay Creek.","lat":39.762,"lng":-75.774},
+{"id":119,"n":"Worlds End","c":"Sullivan","r":"ne","t":"CSFHV","d":"Loyalsock Creek's S-shaped gorge, Canyon Vista overlook, and the Loyalsock Trail.","lat":41.4717,"lng":-76.5816},
+{"id":120,"n":"Yellow Creek","c":"Indiana","r":"sw","t":"SBFH","d":"720-acre lake that is an Important Bird Area for migrating waterfowl.","lat":40.5734,"lng":-79.0131}];
+const PA_OUTLINE = [[39.7211,-79.4767],[39.7212,-79.6082],[39.7212,-79.6106],[39.7208,-79.7638],[39.7207,-79.8529],[39.7207,-79.8531],[39.7208,-79.9163],[39.7213,-80.3087],[39.7213,-80.3095],[39.7212,-80.4214],[39.7214,-80.5193],[39.937,-80.5192],[39.9392,-80.5191],[39.9566,-80.5192],[39.9594,-80.5192],[39.9622,-80.5192],[39.9624,-80.5192],[39.9634,-80.5192],[40.0164,-80.5191],[40.077,-80.519],[40.0781,-80.519],[40.1597,-80.5191],[40.1727,-80.5191],[40.1728,-80.5191],[40.3989,-80.518],[40.3996,-80.518],[40.4774,-80.5187],[40.5179,-80.5191],[40.5179,-80.5191],[40.5902,-80.5191],[40.5902,-80.5191],[40.6164,-80.5191],[40.6164,-80.519],[40.6388,-80.519],[40.7923,-80.5191],[40.8012,-80.519],[40.8492,-80.5191],[40.8501,-80.519],[40.8513,-80.519],[40.8999,-80.5198],[40.9008,-80.5198],[40.9211,-80.5191],[40.9874,-80.519],[40.9954,-80.519],[41.0154,-80.5189],[41.0615,-80.519],[41.071,-80.5189],[41.0719,-80.519],[41.075,-80.519],[41.0821,-80.5191],[41.0907,-80.5191],[41.1008,-80.5191],[41.1054,-80.5192],[41.116,-80.519],[41.1251,-80.5191],[41.1251,-80.519],[41.1251,-80.519],[41.1251,-80.519],[41.1333,-80.5192],[41.1334,-80.5192],[41.1455,-80.5191],[41.1712,-80.5191],[41.2092,-80.5188],[41.2194,-80.5189],[41.2194,-80.5189],[41.2326,-80.5189],[41.2489,-80.5187],[41.2652,-80.5189],[41.2682,-80.519],[41.2683,-80.519],[41.3055,-80.5188],[41.3124,-80.5191],[41.3335,-80.5193],[41.336,-80.5193],[41.3371,-80.5193],[41.3372,-80.5193],[41.3391,-80.5193],[41.3391,-80.5193],[41.3397,-80.5193],[41.3401,-80.5193],[41.3407,-80.5193],[41.3508,-80.5193],[41.361,-80.5192],[41.372,-80.5192],[41.3789,-80.5192],[41.4164,-80.519],[41.4164,-80.519],[41.4355,-80.519],[41.4626,-80.5192],[41.489,-80.5192],[41.4999,-80.5192],[41.5288,-80.5192],[41.5393,-80.5193],[41.6698,-80.5194],[41.6712,-80.5194],[41.7015,-80.5194],[41.7394,-80.5194],[41.7525,-80.5194],[41.7651,-80.5192],[41.8496,-80.5193],[41.9292,-80.5193],[41.944,-80.5193],[41.9762,-80.5194],[41.9775,-80.5194],[41.9775,-80.5194],[42.0056,-80.4355],[42.0116,-80.4098],[42.0241,-80.3731],[42.024,-80.3719],[42.028,-80.3633],[42.0302,-80.3492],[42.0362,-80.33],[42.0491,-80.2968],[42.078,-80.2305],[42.0943,-80.1881],[42.1059,-80.1659],[42.1148,-80.1541],[42.1499,-80.1362],[42.1563,-80.1304],[42.1663,-80.1174],[42.1732,-80.0885],[42.1713,-80.0774],[42.1687,-80.0734],[42.1636,-80.08],[42.1554,-80.072],[42.1515,-80.0788],[42.1479,-80.0763],[42.1461,-80.072],[42.1449,-80.0611],[42.1771,-79.9892],[42.2067,-79.9313],[42.2075,-79.9239],[42.2167,-79.901],[42.2249,-79.8862],[42.231,-79.868],[42.2355,-79.8447],[42.2559,-79.7984],[42.2699,-79.762],[42.2514,-79.762],[42.2431,-79.7622],[42.1836,-79.7618],[42.1797,-79.7619],[42.1733,-79.7619],[42.1627,-79.7618],[42.1507,-79.7619],[42.1312,-79.7621],[41.9991,-79.7614],[41.999,-79.6253],[41.9991,-79.6253],[41.999,-79.6108],[41.9987,-79.5514],[41.9985,-79.5384],[41.9993,-79.0613],[41.9992,-79.0525],[41.998,-78.9189],[41.9976,-78.8748],[41.9999,-78.5966],[41.9994,-78.3081],[42.0,-78.2066],[42.0005,-78.1247],[41.9994,-78.0312],[41.9994,-78.031],[41.9985,-77.832],[41.9985,-77.8228],[41.9988,-77.7499],[41.9995,-77.61],[42.0001,-77.5053],[41.9994,-77.1247],[42.0008,-77.0076],[42.0008,-77.0075],[42.0013,-76.9657],[42.0013,-76.9657],[42.0016,-76.9426],[42.0017,-76.9371],[42.0017,-76.9271],[42.0017,-76.9219],[42.0018,-76.9208],[42.0018,-76.8351],[42.0017,-76.8159],[42.0002,-76.5581],[42.0001,-76.5576],[41.999,-76.4665],[41.9989,-76.4622],[41.9984,-76.3499],[41.9983,-76.3437],[41.9989,-76.1455],[41.999,-76.1312],[41.999,-76.1237],[41.9989,-76.1058],[41.999,-75.9831],[41.999,-75.9802],[41.9992,-75.4837],[41.9993,-75.4831],[41.9994,-75.4771],[41.9994,-75.4362],[41.9994,-75.432],[41.9994,-75.3596],[41.9933,-75.3419],[41.9539,-75.2926],[41.9389,-75.2791],[41.8851,-75.263],[41.8509,-75.1464],[41.8521,-75.1402],[41.8436,-75.1144],[41.812,-75.0908],[41.7525,-75.0534],[41.632,-75.0482],[41.6186,-75.0531],[41.6069,-75.0501],[41.5697,-75.0405],[41.5063,-74.9842],[41.4834,-74.9398],[41.4756,-74.9125],[41.4489,-74.8919],[41.4403,-74.8767],[41.4305,-74.7992],[41.4268,-74.7559],[41.4265,-74.7526],[41.3673,-74.6911],[41.3616,-74.6898],[41.3574,-74.6949],[41.3364,-74.7617],[41.319,-74.7958],[41.2872,-74.8301],[41.2773,-74.8384],[41.2416,-74.8617],[41.2289,-74.8673],[41.2249,-74.8644],[41.2088,-74.8673],[41.1808,-74.8821],[41.1381,-74.9232],[41.1039,-74.9743],[41.0961,-74.9694],[41.094,-74.9674],[41.0934,-74.9668],[41.0878,-74.9684],[41.0782,-74.9807],[41.0427,-75.026],[41.0347,-75.037],[41.0271,-75.0518],[41.0193,-75.0693],[41.0123,-75.0914],[41.0041,-75.1091],[40.9911,-75.1306],[40.9738,-75.1355],[40.9693,-75.1314],[40.9683,-75.1206],[40.9683,-75.1204],[40.9626,-75.1203],[40.9616,-75.1199],[40.953,-75.1178],[40.8721,-75.0525],[40.8657,-75.051],[40.8599,-75.0533],[40.7911,-75.1085],[40.7738,-75.1344],[40.7748,-75.1494],[40.7784,-75.1637],[40.7777,-75.1716],[40.7516,-75.1965],[40.6915,-75.2039],[40.6184,-75.2007],[40.6086,-75.1968],[40.5913,-75.1909],[40.5893,-75.1902],[40.5732,-75.1474],[40.5756,-75.1354],[40.5732,-75.1173],[40.5678,-75.1003],[40.5422,-75.0686],[40.5364,-75.0673],[40.5261,-75.0651],[40.5195,-75.0659],[40.4552,-75.0706],[40.4228,-75.0615],[40.4181,-75.0588],[40.4063,-75.0355],[40.4035,-75.0248],[40.3406,-74.938],[40.2846,-74.8605],[40.2149,-74.7707],[40.2013,-74.7586],[40.1606,-74.7223],[40.1538,-74.7216],[40.1473,-74.7242],[40.147,-74.7243],[40.1352,-74.7406],[40.1009,-74.838],[40.0771,-74.9002],[40.0489,-74.9743],[40.0487,-74.9747],[40.021,-75.0143],[39.9918,-75.056],[39.9806,-75.072],[39.9676,-75.0858],[39.9225,-75.1332],[39.9061,-75.1539],[39.8816,-75.185],[39.8659,-75.2104],[39.8657,-75.211],[39.8566,-75.235],[39.8494,-75.2712],[39.8498,-75.3065],[39.8258,-75.3746],[39.8165,-75.3902],[39.8018,-75.415],[39.8092,-75.428],[39.8203,-75.4537],[39.8333,-75.4988],[39.8382,-75.5393],[39.8385,-75.5798],[39.8385,-75.5799],[39.8375,-75.5931],[39.8375,-75.5937],[39.8373,-75.5948],[39.8372,-75.5958],[39.8302,-75.6347],[39.8284,-75.6415],[39.8212,-75.6628],[39.8111,-75.686],[39.792,-75.717],[39.7726,-75.7397],[39.7218,-75.7884],[39.7219,-75.7996],[39.7219,-75.8101],[39.7219,-76.0131],[39.7218,-76.0276],[39.7216,-76.1356],[39.7213,-76.2242],[39.7213,-76.2333],[39.7213,-76.2333],[39.7213,-76.2398],[39.7213,-76.3801],[39.7213,-76.3806],[39.7212,-76.3956],[39.7213,-76.4187],[39.7212,-76.4188],[39.7213,-76.4919],[39.7213,-76.5171],[39.7212,-76.5694],[39.7212,-76.5695],[39.7211,-76.7119],[39.7211,-76.7156],[39.7208,-76.7871],[39.7208,-76.7871],[39.7206,-76.8064],[39.7207,-76.8092],[39.7204,-76.8901],[39.7204,-76.8976],[39.7201,-76.9995],[39.72,-77.0471],[39.7202,-77.0582],[39.7201,-77.0589],[39.72,-77.2168],[39.72,-77.217],[39.72,-77.2398],[39.72,-77.2433],[39.72,-77.4594],[39.72,-77.4691],[39.7202,-77.5334],[39.7201,-77.5348],[39.7208,-77.6722],[39.7208,-77.6745],[39.7209,-77.7241],[39.7211,-77.7326],[39.7212,-77.7432],[39.7214,-77.7685],[39.7223,-78.0737],[39.7223,-78.0758],[39.7223,-78.0991],[39.7224,-78.2029],[39.7225,-78.2044],[39.7225,-78.2403],[39.7225,-78.2431],[39.7226,-78.2689],[39.7226,-78.269],[39.7227,-78.3307],[39.7225,-78.3371],[39.7226,-78.3395],[39.7225,-78.3405],[39.7225,-78.3425],[39.7225,-78.3428],[39.7226,-78.3806],[39.7227,-78.8084],[39.7228,-78.9312],[39.7228,-78.9312],[39.7213,-79.3925],[39.7211,-79.4767]];
+
+const REGIONS = [
+  { k: 'nw',      name: 'Great Lakes & Northwest',        color: '#2563eb' },
+  { k: 'wilds',   name: 'Pennsylvania Wilds',             color: '#15803d' },
+  { k: 'ne',      name: 'Poconos & Endless Mountains',    color: '#7c3aed' },
+  { k: 'central', name: 'Central Mountains & Valleys',    color: '#c2410c' },
+  { k: 'south',   name: 'South Central & Susquehanna',    color: '#be123c' },
+  { k: 'sw',      name: 'Laurel Highlands & Pittsburgh',  color: '#0e7490' },
+  { k: 'se',      name: 'Philadelphia & Countryside',     color: '#a21caf' },
+];
+const REG = Object.fromEntries(REGIONS.map(r => [r.k, r]));
+const ACTS = {
+  C: ['⛺', 'Camping'], S: ['🏊', 'Swimming'], B: ['🛶', 'Boating'], F: ['🎣', 'Fishing'],
+  H: ['🥾', 'Hiking'], W: ['💧', 'Waterfalls'], V: ['🏔️', 'Scenic views'], X: ['🏛️', 'History'],
+  D: ['🌌', 'Dark skies'], N: ['🎿', 'Winter sports'],
+};
+
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+PARKS.forEach(p => { p.key = slug(p.n); p.full = p.n + ' State Park'; });
+const BY_KEY = Object.fromEntries(PARKS.map(p => [p.key, p]));
+
+// ---------- Saved state ----------
+const STORE = 'pa-state-parks-v1';
+let visited = {};
+try { visited = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { visited = {}; }
+const save = () => localStorage.setItem(STORE, JSON.stringify(visited));
+const isDone = p => !!visited[p.key];
+
+// ---------- UI state ----------
+const ui = { q: '', status: 'all', region: null, acts: new Set(), sort: 'region', open: null };
+let userLoc = null;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+const fmtDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+function miles(a, b) {
+  const R = 3958.8, toR = x => x * Math.PI / 180;
+  const dLat = toR(b.lat - a.lat), dLng = toR(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const dirUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+const infoUrl = p => `https://www.google.com/search?q=${encodeURIComponent(p.full + ' Pennsylvania DCNR')}`;
+
+function matches(p) {
+  if (ui.region && p.r !== ui.region) return false;
+  if (ui.status === 'todo' && isDone(p)) return false;
+  if (ui.status === 'done' && !isDone(p)) return false;
+  for (const a of ui.acts) if (!p.t.includes(a)) return false;
+  if (ui.q) {
+    const q = ui.q.toLowerCase();
+    if (!(p.n.toLowerCase().includes(q) || p.c.toLowerCase().includes(q) || REG[p.r].name.toLowerCase().includes(q))) return false;
+  }
+  return true;
+}
+
+// ---------- Map ----------
+const map = L.map('map', { zoomSnap: 0.25, minZoom: 6 });
+const bases = {
+  'Streets':   L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }),
+  'Topographic': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' }),
+  'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }),
+  'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }),
+};
+bases['Streets'].addTo(map);
+
+// Soft mask outside Pennsylvania + crisp state border
+const world = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
+const mask = L.polygon([world, PA_OUTLINE], { stroke: false, fillColor: '#24352b', fillOpacity: 0.28, interactive: false }).addTo(map);
+const border = L.polygon(PA_OUTLINE, { color: '#1f3d2b', weight: 2.5, opacity: 0.85, fill: false, interactive: false }).addTo(map);
+const PA_BOUNDS = border.getBounds();
+map.fitBounds(PA_BOUNDS, { padding: [10, 10] });
+map.setMaxBounds(PA_BOUNDS.pad(0.6));
+
+L.control.layers(bases, { 'Shade outside PA': mask, 'State border': border }, { position: 'topright' }).addTo(map);
+L.control.scale({ imperial: true, metric: false }).addTo(map);
+
+// Custom buttons: fit Pennsylvania, locate me
+const Btns = L.Control.extend({
+  options: { position: 'topleft' },
+  onAdd() {
+    const box = L.DomUtil.create('div', 'leaflet-bar');
+    box.innerHTML = '<button class="mapbtn" id="fitBtn" title="Show all of Pennsylvania" aria-label="Show all of Pennsylvania">⌂</button>' +
+                    '<button class="mapbtn" id="locBtn" title="Find parks near me" aria-label="Find parks near me">◎</button>';
+    L.DomEvent.disableClickPropagation(box);
+    return box;
+  }
+});
+map.addControl(new Btns());
+
+// Legend
+const Legend = L.Control.extend({
+  options: { position: 'bottomleft' },
+  onAdd() {
+    const d = L.DomUtil.create('div', 'legend');
+    d.innerHTML = '<b>Regions</b>' + REGIONS.map(r => `<div><i style="background:${r.color}"></i>${r.name}</div>`).join('') +
+      '<div class="lv"><span><span class="mini"></span>To visit</span><span><span class="mini v"></span>Visited</span></div>';
+    L.DomEvent.disableClickPropagation(d);
+    return d;
+  }
+});
+const legend = new Legend(); map.addControl(legend);
+const LegendToggle = L.Control.extend({
+  options: { position: 'bottomleft' },
+  onAdd() {
+    const b = L.DomUtil.create('div', 'leaflet-bar legend-toggle');
+    b.innerHTML = '<button class="mapbtn" title="Legend" aria-label="Toggle legend">ℹ︎</button>';
+    L.DomEvent.disableClickPropagation(b);
+    b.onclick = () => legend.getContainer().classList.toggle('open');
+    return b;
+  }
+});
+map.addControl(new LegendToggle());
+
+const markers = {};
+let youMarker = null;
+function iconFor(p, hl) {
+  return L.divIcon({
+    className: '',
+    html: `<div class="pk${isDone(p) ? ' v' : ''}${hl ? ' hl' : ''}" style="--c:${REG[p.r].color}"></div>`,
+    iconSize: isDone(p) ? [22, 22] : [18, 18],
+  });
+}
+function popupHtml(p) {
+  const done = isDone(p);
+  const tags = [...p.t].map(a => `<span class="tag">${ACTS[a][0]} ${ACTS[a][1]}</span>`).join('');
+  const d = userLoc ? ` · ${Math.round(miles(userLoc, p))} mi away` : '';
+  return `<div class="pop">
+    <h3>${esc(p.full)}</h3>
+    <div class="sub"><span class="rdot" style="background:${REG[p.r].color}"></span>${esc(REG[p.r].name)} · ${esc(p.c)} Co.${d}</div>
+    <p>${esc(p.d)}</p>
+    <div class="tags">${tags}</div>
+    <div class="acts2">
+      <button class="vbtn${done ? ' on' : ''}" data-toggle="${p.key}">${done ? '✓ Visited' + (visited[p.key].d ? ' ' + fmtDate(visited[p.key].d) : '') : 'Mark as visited'}</button>
+      <a href="${dirUrl(p)}" target="_blank" rel="noopener">Directions</a>
+      <a href="${infoUrl(p)}" target="_blank" rel="noopener">Park info</a>
+    </div></div>`;
+}
+PARKS.forEach(p => {
+  const m = L.marker([p.lat, p.lng], { icon: iconFor(p), title: p.full, riseOnHover: true, keyboard: true });
+  m.bindTooltip(p.n, { direction: 'top', offset: [0, -10], className: 'ptip' });
+  m.bindPopup(() => popupHtml(p), { maxWidth: 300, autoPanPadding: [30, 30] });
+  m.on('popupopen', () => { ui.open = p.key; highlight(p.key); });
+  m.on('popupclose', () => { if (ui.open === p.key) { ui.open = null; highlight(null); } });
+  markers[p.key] = m;
+});
+
+let hlKey = null;
+// Only touch the DOM for markers that are on the map (a marker being removed can still fire popupclose)
+function setIconSafe(m, icon) { if (map.hasLayer(m)) m.setIcon(icon); else m.options.icon = icon; }
+function highlight(key) {
+  if (hlKey && markers[hlKey]) setIconSafe(markers[hlKey], iconFor(BY_KEY[hlKey], false));
+  hlKey = key;
+  if (key) setIconSafe(markers[key], iconFor(BY_KEY[key], true));
+  document.querySelectorAll('.park.active').forEach(el => el.classList.remove('active'));
+  if (key) { const el = document.querySelector(`.park[data-key="${key}"]`); if (el) el.classList.add('active'); }
+}
+function refreshMarker(p) {
+  setIconSafe(markers[p.key], iconFor(p, hlKey === p.key));
+  markers[p.key].setZIndexOffset(isDone(p) ? 500 : 0);
+  if (markers[p.key].isPopupOpen()) markers[p.key].setPopupContent(popupHtml(p));
+}
+function focusPark(key) {
+  const p = BY_KEY[key], m = markers[key];
+  if (!map.hasLayer(m)) m.addTo(map);
+  map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 11), { duration: 0.8 });
+  map.once('moveend', () => m.openPopup());
+  if (window.matchMedia('(max-width: 960px)').matches) document.querySelector('.map-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- Visiting ----------
+function setVisited(key, on, date) {
+  if (on) visited[key] = { d: date || (visited[key] && visited[key].d) || today() };
+  else delete visited[key];
+  save();
+  const p = BY_KEY[key];
+  refreshMarker(p);
+  renderStats();
+  renderList();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t) setVisited(t.dataset.toggle, !visited[t.dataset.toggle]);
+});
+
+// ---------- Stats ----------
+function renderStats() {
+  const total = PARKS.length, n = PARKS.filter(isDone).length;
+  const pct = total ? Math.round(n / total * 100) : 0;
+  document.getElementById('nVisited').textContent = n;
+  document.getElementById('nTotal').textContent = total;
+  document.getElementById('nLeft').textContent = total - n;
+  document.getElementById('pct').textContent = pct + '%';
+  const C = 2 * Math.PI * 44;
+  document.getElementById('ringArc').style.strokeDashoffset = C * (1 - n / total);
+  const last = PARKS.filter(isDone).sort((a, b) => (visited[b.key].d || '').localeCompare(visited[a.key].d || ''))[0];
+  document.getElementById('lastVisit').innerHTML = last ? `Latest: <b>${esc(last.n)}</b>${visited[last.key].d ? ' · ' + fmtDate(visited[last.key].d) : ''}` : 'Check off your first park!';
+
+  document.getElementById('regions').innerHTML = REGIONS.map(r => {
+    const ps = PARKS.filter(p => p.r === r.k), v = ps.filter(isDone).length;
+    return `<button class="rchip" data-region="${r.k}" aria-pressed="${ui.region === r.k}">
+      <span class="dot" style="background:${r.color}"></span>${r.name}
+      <span class="cnt">${v}/${ps.length}</span>
+      <span class="bar"><i style="width:${v / ps.length * 100}%;background:${r.color}"></i></span></button>`;
+  }).join('');
+}
+document.getElementById('regions').addEventListener('click', e => {
+  const b = e.target.closest('[data-region]'); if (!b) return;
+  ui.region = ui.region === b.dataset.region ? null : b.dataset.region;
+  renderStats(); renderList(true);
+});
+
+// ---------- Filters ----------
+document.getElementById('acts').innerHTML = Object.entries(ACTS).map(([k, [i, n]]) =>
+  `<button class="act" data-act="${k}" aria-pressed="false">${i} ${n}</button>`).join('');
+document.getElementById('acts').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const k = b.dataset.act;
+  ui.acts.has(k) ? ui.acts.delete(k) : ui.acts.add(k);
+  b.setAttribute('aria-pressed', ui.acts.has(k));
+  renderList(true);
+});
+document.querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () => {
+  ui.status = b.dataset.status;
+  document.querySelectorAll('[data-status]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderList(true);
+}));
+document.getElementById('q').addEventListener('input', e => { ui.q = e.target.value.trim(); renderList(true); });
+document.getElementById('sort').addEventListener('change', e => {
+  ui.sort = e.target.value;
+  if (ui.sort === 'near' && !userLoc) locate(); else renderList();
+});
+document.getElementById('clearFilters').addEventListener('click', () => {
+  ui.q = ''; ui.status = 'all'; ui.region = null; ui.acts.clear();
+  document.getElementById('q').value = '';
+  document.querySelectorAll('[data-status]').forEach(x => x.setAttribute('aria-pressed', x.dataset.status === 'all'));
+  document.querySelectorAll('[data-act]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  renderStats(); renderList(true);
+});
+
+// ---------- Checklist ----------
+function itemHtml(p) {
+  const v = visited[p.key];
+  const icons = [...p.t].map(a => `<span title="${ACTS[a][1]}">${ACTS[a][0]}</span>`).join('');
+  const dist = userLoc ? `<span class="dist">${Math.round(miles(userLoc, p))} mi</span>` : '';
+  const open = ui.open === p.key;
+  return `<li class="park${v ? ' done' : ''}${hlKey === p.key ? ' active' : ''}" data-key="${p.key}">
+    <input type="checkbox" ${v ? 'checked' : ''} aria-label="Visited ${esc(p.full)}">
+    <div>
+      <button class="pname" aria-expanded="${open}">${esc(p.n)}</button>
+      <div class="pmeta">${ui.sort !== 'region' ? `<span class="rdot" style="background:${REG[p.r].color}" title="${REG[p.r].name}"></span>` : ''}
+        <span>${esc(p.c)} Co.</span><span class="icons">${icons}</span>${dist}
+        ${v && v.d ? `<span class="when">✓ ${fmtDate(v.d)}</span>` : ''}</div>
+      <div class="more" ${open ? '' : 'hidden'}>
+        <p>${esc(p.d)}</p>
+        <div class="tags">${[...p.t].map(a => `<span class="tag">${ACTS[a][0]} ${ACTS[a][1]}</span>`).join('')}</div>
+        <div class="vrow">
+          ${v ? `<label>Visited on <input type="date" class="vdate" value="${v.d || ''}" max="${today()}"></label>` : ''}
+          <a href="${dirUrl(p)}" target="_blank" rel="noopener">Directions ↗</a>
+          <a href="${infoUrl(p)}" target="_blank" rel="noopener">Park info ↗</a>
+        </div>
+      </div>
+    </div>
+    <button class="pin" title="Show on map" aria-label="Show ${esc(p.n)} on map">📍</button>
+  </li>`;
+}
+
+function renderList(fit) {
+  const shown = PARKS.filter(matches);
+  // Map: show only matching parks
+  PARKS.forEach(p => {
+    const on = shown.includes(p);
+    if (on && !map.hasLayer(markers[p.key])) markers[p.key].addTo(map);
+    if (!on && map.hasLayer(markers[p.key])) markers[p.key].remove();
+  });
+  if (fit) {
+    if (shown.length && shown.length < PARKS.length) map.flyToBounds(L.latLngBounds(shown.map(p => [p.lat, p.lng])).pad(0.15), { maxZoom: 11, duration: 0.6 });
+    else if (shown.length === PARKS.length) map.flyToBounds(PA_BOUNDS, { padding: [10, 10], duration: 0.6 });
+  }
+
+  const filtered = ui.q || ui.status !== 'all' || ui.region || ui.acts.size;
+  document.getElementById('showing').textContent = filtered ? `Showing ${shown.length} of ${PARKS.length} parks` : `${PARKS.length} state parks`;
+  document.getElementById('clearFilters').hidden = !filtered;
+
+  const list = document.getElementById('list');
+  if (!shown.length) { list.innerHTML = '<li class="empty">No parks match those filters.</li>'; return; }
+
+  if (ui.sort === 'region') {
+    list.innerHTML = REGIONS.map(r => {
+      const ps = shown.filter(p => p.r === r.k);
+      if (!ps.length) return '';
+      const all = PARKS.filter(p => p.r === r.k);
+      return `<li class="group-h"><span class="dot" style="background:${r.color}"></span>${r.name}<span class="gc">${all.filter(isDone).length}/${all.length}</span></li>` + ps.map(itemHtml).join('');
+    }).join('');
+  } else {
+    let ps = shown.slice();
+    if (ui.sort === 'near' && userLoc) ps.sort((a, b) => miles(userLoc, a) - miles(userLoc, b));
+    else if (ui.sort === 'recent') ps.sort((a, b) => ((visited[b.key] || {}).d || (isDone(b) ? '0' : '')).localeCompare((visited[a.key] || {}).d || (isDone(a) ? '0' : '')) || a.n.localeCompare(b.n));
+    list.innerHTML = ps.map(itemHtml).join('');
+  }
+}
+
+document.getElementById('list').addEventListener('click', e => {
+  const li = e.target.closest('.park'); if (!li) return;
+  const key = li.dataset.key;
+  if (e.target.matches('input[type=checkbox]')) { setVisited(key, e.target.checked); return; }
+  if (e.target.closest('.pin')) { focusPark(key); return; }
+  if (e.target.closest('.pname')) {
+    const more = li.querySelector('.more'), open = more.hidden;
+    document.querySelectorAll('.park .more').forEach(m => { m.hidden = true; m.parentElement.querySelector('.pname').setAttribute('aria-expanded', 'false'); });
+    more.hidden = !open;
+    e.target.closest('.pname').setAttribute('aria-expanded', open);
+    ui.open = open ? key : null;
+    if (open) focusPark(key);
+  }
+});
+document.getElementById('list').addEventListener('change', e => {
+  if (!e.target.matches('.vdate')) return;
+  const key = e.target.closest('.park').dataset.key;
+  if (visited[key]) { visited[key].d = e.target.value || ''; save(); renderStats(); refreshMarker(BY_KEY[key]); }
+  const m = e.target.closest('.park').querySelector('.when');
+  if (m) m.textContent = e.target.value ? '✓ ' + fmtDate(e.target.value) : '';
+});
+
+// ---------- Locate ----------
+function locate() {
+  if (!navigator.geolocation) { alert('Location is not available in this browser.'); return; }
+  document.getElementById('locBtn').textContent = '…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    document.getElementById('locBtn').textContent = '◎';
+    if (youMarker) youMarker.remove();
+    youMarker = L.circleMarker([userLoc.lat, userLoc.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
+      .bindTooltip('You are here').addTo(map);
+    ui.sort = 'near'; document.getElementById('sort').value = 'near';
+    renderList();
+    const near = PARKS.filter(matches).sort((a, b) => miles(userLoc, a) - miles(userLoc, b)).slice(0, 5);
+    map.flyToBounds(L.latLngBounds([[userLoc.lat, userLoc.lng], ...near.map(p => [p.lat, p.lng])]).pad(0.2), { maxZoom: 11 });
+  }, err => {
+    document.getElementById('locBtn').textContent = '◎';
+    if (ui.sort === 'near') { ui.sort = 'region'; document.getElementById('sort').value = 'region'; renderList(); }
+    alert('Couldn’t get your location' + (err && err.message ? ': ' + err.message : '.'));
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+}
+document.getElementById('locBtn').addEventListener('click', locate);
+document.getElementById('fitBtn').addEventListener('click', () => map.flyToBounds(PA_BOUNDS, { padding: [10, 10] }));
+
+// ---------- Print / export / import / reset ----------
+document.getElementById('printBtn').addEventListener('click', () => {
+  const prev = { ...ui, acts: new Set(ui.acts) };
+  ui.q = ''; ui.status = 'all'; ui.region = null; ui.acts.clear(); ui.sort = 'region'; ui.open = null;
+  renderList(); window.print();
+  Object.assign(ui, prev); renderList();
+});
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ app: 'pa-state-parks', exported: new Date().toISOString(), visited }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `pa-state-parks-${today()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const incoming = data.visited || data;
+    let n = 0;
+    for (const [k, v] of Object.entries(incoming)) if (BY_KEY[k]) { visited[k] = { d: (v && v.d) || '' }; n++; }
+    save(); PARKS.forEach(refreshMarker); renderStats(); renderList();
+    alert(`Imported ${n} visited parks.`);
+  } catch (err) { alert('That file could not be read.'); }
+  e.target.value = '';
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Clear every check mark and visit date? This cannot be undone.')) return;
+  visited = {}; save(); PARKS.forEach(refreshMarker); renderStats(); renderList();
+});
+
+renderStats();
+renderList();
+PARKS.forEach(p => markers[p.key].setZIndexOffset(isDone(p) ? 500 : 0));
+</script>
+</body>
+</html>
