@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PA State Parks Road Trip Planner</title>
+<meta name="description" content="The shortest way to visit every Pennsylvania state park from home, split into day-by-day trips with Google Maps directions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1f3d2b">
+<meta property="og:title" content="PA State Parks Road Trip Planner">
+<meta property="og:description" content="The shortest way to visit every Pennsylvania state park from home, split into day-by-day trips.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --ink:#1c2a22; --muted:#64746a; --paper:#f6f3ea; --card:#fffdf7; --line:#e4dfd0; --forest:#1f3d2b; --forest-2:#2e5a3f; --gold:#e0a526; --visited:#2f7d4f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--forest-2); }
+
+  header { background: radial-gradient(1200px 300px at 85% -40%, rgba(224,165,38,.28), transparent 60%), linear-gradient(160deg, #173022 0%, #1f3d2b 45%, #2b5139 100%); color: #f3efe2; padding: 18px 20px 54px; position: relative; overflow: hidden; }
+  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 46px; background: var(--paper);
+    clip-path: polygon(0 100%,0 70%,6% 45%,11% 62%,18% 30%,25% 58%,31% 40%,38% 66%,46% 28%,53% 55%,60% 38%,67% 62%,74% 34%,81% 56%,88% 40%,94% 60%,100% 46%,100% 100%); }
+  .head-inner { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; padding-left: 48px; }
+  .crumb { color: #b9c8bb; text-decoration: none; font-size: .8rem; letter-spacing: .04em; }
+  .crumb:hover { color: #fff; }
+  .eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin: 10px 0 4px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; }
+  .tagline { color: #c9d4c9; margin-top: 6px; max-width: 720px; }
+  @media (max-width: 600px) { .head-inner { padding-left: 0; padding-top: 34px; } }
+
+  .stats { max-width: 1400px; margin: -30px auto 0; padding: 0 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; position: relative; z-index: 2; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: 0 2px 8px rgba(31,61,43,.07); }
+  .stat b { display: block; font-family: Georgia, serif; font-size: 1.55rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(3, 1fr); } .stat:nth-child(n+4) { grid-column: span 1; } }
+  @media (max-width: 480px) { .stats { gap: 8px; } .stat { padding: 8px 10px; } .stat b { font-size: 1.25rem; } .stat span { font-size: .64rem; letter-spacing: .04em; } }
+
+  main { max-width: 1400px; margin: 14px auto 40px; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 16px; align-items: start; }
+  .map-wrap { position: sticky; top: 12px; height: calc(100vh - 24px); min-height: 520px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(31,61,43,.12); background: #dfe8e0; }
+  #map { width: 100%; height: 100%; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } .map-wrap { position: relative; top: 0; height: 60vh; min-height: 380px; } }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .settings { padding: 14px; display: grid; gap: 12px; border-bottom: 1px solid var(--line); }
+  .settings h2, .itin h2 { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .field { display: grid; gap: 5px; }
+  .field > label, .field > .lbl { font-size: .82rem; font-weight: 600; display: flex; justify-content: space-between; }
+  .field > label output { font-weight: 700; color: var(--forest-2); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; width: 100%; }
+  .seg button { flex: 1; border: 0; background: none; padding: 7px 10px; font-size: .84rem; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
+  input[type=range] { width: 100%; accent-color: var(--forest-2); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .home-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .84rem; }
+  .home-row .where { flex: 1 1 100%; color: var(--muted); }
+  .home-row .where b { color: var(--ink); }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 5px 10px; font-size: .8rem; }
+  .btn:hover { border-color: #b8b09a; }
+  .btn.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
+  .btn.primary:hover { background: var(--forest-2); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: .84rem; }
+  .chk input { width: 16px; height: 16px; accent-color: var(--visited); }
+  .note { font-size: .76rem; color: var(--muted); }
+
+  .itin { padding: 12px 14px 4px; }
+  .itin-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .trip { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; overflow: hidden; background: #fff; }
+  .trip-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #faf7ee; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .trip-h .sw { width: 6px; align-self: stretch; border-radius: 3px; flex: none; }
+  .trip-h h3 { font-size: .98rem; font-family: Georgia, serif; }
+  .trip-h .tm { font-size: .76rem; color: var(--muted); }
+  .trip-h .prog { margin-left: auto; font-size: .76rem; color: var(--visited); font-weight: 600; white-space: nowrap; }
+  .trip.done .trip-h h3::after { content: "  ✓"; color: var(--visited); }
+  .day { padding: 10px 12px; border-top: 1px dashed var(--line); }
+  .day:first-of-type { border-top: 0; }
+  .day-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; cursor: pointer; }
+  .day-h b { font-size: .88rem; }
+  .day-h span { font-size: .76rem; color: var(--muted); }
+  .day.sel { background: #fbf5e2; }
+  .stops { list-style: none; margin: 6px 0 4px; }
+  .stops li { display: grid; grid-template-columns: 24px 18px 1fr auto; gap: 6px; align-items: center; padding: 3px 0; font-size: .86rem; }
+  .stops li.ep { grid-template-columns: 24px 1fr auto; color: var(--muted); font-size: .8rem; }
+  .stops .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-content: center; font-size: .68rem; font-weight: 700; color: #fff; }
+  .stops .ep .n { background: #fff !important; color: var(--ink); border: 1.5px solid #bbb; font-size: .8rem; }
+  .stops input { width: 15px; height: 15px; accent-color: var(--visited); }
+  .stops .nm { border: 0; background: none; text-align: left; padding: 0; cursor: pointer; }
+  .stops .nm:hover { text-decoration: underline; }
+  .stops li.v .nm { color: var(--visited); text-decoration: line-through; text-decoration-color: rgba(47,125,79,.45); }
+  .stops .lg { font-size: .72rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .glinks { display: flex; gap: 10px; flex-wrap: wrap; font-size: .78rem; margin-top: 4px; }
+  .road { font-size: .68rem; background: #e6f1e9; color: var(--visited); border-radius: 5px; padding: 0 5px; margin-left: 4px; }
+  .empty { padding: 26px 10px; text-align: center; color: var(--muted); }
+  .foot { padding: 10px 14px 14px; font-size: .76rem; color: var(--muted); border-top: 1px solid var(--line); }
+
+  .num-ic { width: 22px; height: 22px; border-radius: 50%; color: #fff; font: 700 10px/22px system-ui, sans-serif; text-align: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+  .num-ic.v { opacity: .55; }
+  .num-ic.night { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(224,165,38,.6), 0 1px 4px rgba(0,0,0,.45); }
+  .home-ic { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); cursor: grab; }
+  .leaflet-popup-content { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .pop h3 { font-family: Georgia, serif; font-size: 1rem; margin-bottom: 2px; }
+  .pop .sub { font-size: .76rem; color: var(--muted); margin-bottom: 6px; }
+  .busy { position: absolute; inset: 0; display: none; place-content: center; background: rgba(246,243,234,.55); z-index: 900; font-weight: 600; color: var(--forest); }
+  .busy.on { display: grid; }
+
+  @media print {
+    #re-home, header::after, .map-wrap, .settings, .btn, .glinks, .foot .btn { display: none !important; }
+    header { background: none; color: #000; padding: 0 0 6px; } .tagline { color: #333; } .head-inner { padding: 0; }
+    .stats { margin: 0 0 8px; } main { display: block; margin: 0; padding: 0; } .panel { border: 0; box-shadow: none; }
+    .trip { break-inside: avoid-page; } .day { break-inside: avoid; } body { background: #fff; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <a class="crumb" href="pa-state-parks.html">← PA State Parks map &amp; checklist</a>
+    <p class="eyebrow">Road trip planner</p>
+    <h1>Every PA State Park, From Home</h1>
+    <p class="tagline">The shortest drive that reaches every state park in Pennsylvania, split into trips and days that fit your schedule. Each day has Google Maps directions. Drag the 🏠 pin to change where you start.</p>
+  </div>
+</header>
+
+<section class="stats" aria-label="Route summary">
+  <div class="stat"><b id="sParks">–</b><span>Parks</span></div>
+  <div class="stat"><b id="sTrips">–</b><span id="sTripsL">Trips</span></div>
+  <div class="stat"><b id="sDays">–</b><span>Days</span></div>
+  <div class="stat"><b id="sMiles">–</b><span id="sMilesL">Miles (est.)</span></div>
+  <div class="stat"><b id="sHours">–</b><span id="sHoursL">Drive hours (est.)</span></div>
+</section>
+
+<main>
+  <div class="map-wrap"><div id="map" role="region" aria-label="Route map"></div><div class="busy" id="busy">Finding the best route…</div></div>
+
+  <section class="panel">
+    <div class="settings">
+      <h2>Plan settings</h2>
+      <div class="field">
+        <span class="lbl">Trip style</span>
+        <div class="seg" role="group" aria-label="Trip style">
+          <button data-mode="trips" aria-pressed="true">Trips from home</button>
+          <button data-mode="loop" aria-pressed="false">One big road trip</button>
+        </div>
+        <span class="note" id="modeNote"></span>
+      </div>
+      <div class="field" id="maxDaysField">
+        <label for="maxDays">Longest trip <output id="maxDaysOut"></output></label>
+        <input type="range" id="maxDays" min="1" max="7" step="1">
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="dayHours">Hours per day <output id="dayHoursOut"></output></label>
+          <input type="range" id="dayHours" min="4" max="14" step="0.5">
+        </div>
+        <div class="field">
+          <label for="parkMin">Time at each park <output id="parkMinOut"></output></label>
+          <input type="range" id="parkMin" min="10" max="180" step="5">
+        </div>
+      </div>
+      <span class="note" style="margin-top:-6px">A day's hours cover driving and time at the parks.</span>
+      <label class="chk"><input type="checkbox" id="skipVisited"> Leave out parks I've already checked off</label>
+      <div class="field">
+        <span class="lbl">Starting point</span>
+        <div class="home-row">
+          <span class="where">🏠 <b id="homeName"></b> <span id="homeCoords"></span></span>
+          <button class="btn" id="useLoc">◎ Use my location</button>
+          <button class="btn" id="resetHome">Reset to Audubon, PA</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="itin">
+      <div class="itin-h">
+        <h2>Itinerary</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn primary" id="roadBtn" title="Ask a free routing service for real road distances and draw the actual roads">🛣️ Get exact road routes</button>
+          <button class="btn" id="printBtn">🖨️ Print</button>
+        </div>
+      </div>
+      <div id="roadStatus" class="note" style="margin:-2px 0 8px"></div>
+      <div id="itinerary"></div>
+    </div>
+    <div class="foot">
+      Route order is optimized for the shortest total driving time. Mileage and times are estimates from straight-line distance adjusted for Pennsylvania roads. Press <b>Get exact road routes</b> for real road miles from OpenStreetMap routing (OSRM). Check-offs sync with the <a href="pa-state-parks.html">PA State Parks checklist</a>. Check DCNR for closures and seasonal hours before you go.
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const PARKS = [{"id":1,"n":"Allegheny Islands","c":"Allegheny","r":"sw","t":"BF","d":"Undeveloped islands in the Allegheny River, reachable only by boat — a paddler's wild escape just upriver from Pittsburgh.","lat":40.5373,"lng":-79.8216},
+{"id":2,"n":"Archbald Pothole","c":"Lackawanna","r":"ne","t":"HX","d":"Home to a 38-foot-deep glacial pothole carved by meltwater about 15,000 years ago and later uncovered by coal miners.","lat":41.513,"lng":-75.5757},
+{"id":3,"n":"Bald Eagle","c":"Centre","r":"wilds","t":"CSBFH","d":"Big 1,730-acre Foster Joseph Sayers Lake with a beach, marinas, and a modern inn among the ridges.","lat":41.0341,"lng":-77.6512},
+{"id":4,"n":"Beltzville","c":"Carbon","r":"ne","t":"SBFH","d":"Beltzville Lake's sandy beach and boating, plus the trail to Wild Creek Falls.","lat":40.8634,"lng":-75.6179},
+{"id":5,"n":"Bendigo","c":"Elk","r":"wilds","t":"SF","d":"Quiet picnic park on the East Branch of the Clarion River with a swimming pool.","lat":41.5282,"lng":-78.6289},
+{"id":6,"n":"Benjamin Rush","c":"Philadelphia","r":"se","t":"H","d":"Philadelphia's state park, with one of the largest community gardens in the country and a model airplane field.","lat":40.1167,"lng":-74.9779},
+{"id":7,"n":"Big Elk Creek","c":"Chester","r":"se","t":"HF","d":"One of the newest state parks: rolling farm fields and woods along Big Elk Creek on the Maryland line.","lat":39.731,"lng":-75.8357},
+{"id":8,"n":"Big Pocono","c":"Monroe","r":"ne","t":"HV","d":"Atop Camelback Mountain with sweeping three-state views from the summit drive.","lat":41.0426,"lng":-75.3497},
+{"id":9,"n":"Big Spring","c":"Perry","r":"central","t":"HV","d":"Tiny roadside park by a cold spring, on the Tuscarora Trail in Tuscarora State Forest.","lat":40.2626,"lng":-77.661},
+{"id":10,"n":"Black Moshannon","c":"Centre","r":"wilds","t":"CSBFHN","d":"Tea-colored bog lake ringed by rare orchids and carnivorous plants on the Allegheny Plateau.","lat":40.9147,"lng":-78.0588},
+{"id":11,"n":"Blue Knob","c":"Bedford","r":"central","t":"CSHVN","d":"Second-highest mountain in Pennsylvania (3,146 ft), with long views and backcountry trails.","lat":40.2881,"lng":-78.5624},
+{"id":12,"n":"Buchanan's Birthplace","c":"Franklin","r":"south","t":"HX","d":"A stone pyramid marks the log-cabin birthplace of President James Buchanan in a mountain gap.","lat":39.8708,"lng":-77.9535},
+{"id":13,"n":"Bucktail","c":"Cameron / Clinton","r":"wilds","t":"FV","d":"A 75-mile scenic drive (PA 120) through the Sinnemahoning and West Branch valleys — prime elk country.","lat":41.3811,"lng":-78.1507},
+{"id":14,"n":"Caledonia","c":"Franklin / Adams","r":"south","t":"CSHXF","d":"Historic Thaddeus Stevens iron furnace, the Appalachian Trail, a pool, and Totem Pole Playhouse.","lat":39.9087,"lng":-77.4783},
+{"id":15,"n":"Canoe Creek","c":"Blair","r":"central","t":"SBFHX","d":"Lake, limestone kilns, and one of the largest little-brown-bat nurseries in the state in an old church.","lat":40.4841,"lng":-78.2838},
+{"id":16,"n":"Chapman","c":"Warren","r":"wilds","t":"CSBFHN","d":"Small lake and campground bordering the Allegheny National Forest; great for cross-country skiing.","lat":41.7536,"lng":-79.1705},
+{"id":17,"n":"Cherry Springs","c":"Potter","r":"wilds","t":"CD","d":"Gold-level International Dark Sky Park — among the darkest skies on the East Coast for stargazing.","lat":41.6634,"lng":-77.8228},
+{"id":18,"n":"Clear Creek","c":"Jefferson","r":"wilds","t":"CSFHB","d":"Cabins and a river beach along Clear Creek and the Clarion River, a Wild & Scenic waterway.","lat":41.3229,"lng":-79.0769},
+{"id":19,"n":"Codorus","c":"York","r":"south","t":"CSBFH","d":"Lake Marburg's 1,275 acres of boating and fishing, plus a pool and disc golf.","lat":39.7926,"lng":-76.9027},
+{"id":20,"n":"Colonel Denning","c":"Cumberland","r":"central","t":"CSHV","d":"Doubling Gap valley with a small swimming lake and the climb to Flat Rock overlook.","lat":40.2819,"lng":-77.4156},
+{"id":21,"n":"Colton Point","c":"Tioga","r":"wilds","t":"CHV","d":"West rim of the Pennsylvania Grand Canyon (Pine Creek Gorge) with CCC-built overlooks.","lat":41.7083,"lng":-77.4653},
+{"id":22,"n":"Cook Forest","c":"Clarion / Forest / Jefferson","r":"wilds","t":"CSFHVX","d":"Old-growth \"Forest Cathedral\" of towering white pine and hemlock, a fire tower, and the Clarion River.","lat":41.3527,"lng":-79.2211},
+{"id":23,"n":"Cowans Gap","c":"Fulton","r":"south","t":"CSBFH","d":"42-acre mountain lake with a beach, CCC-era cabins, and Tuscarora Trail access.","lat":39.9993,"lng":-77.9216},
+{"id":24,"n":"Delaware Canal","c":"Bucks / Northampton","r":"se","t":"HFBX","d":"60-mile towpath along the only fully intact 19th-century towpath canal, Easton to Bristol.","lat":40.4176,"lng":-75.0606},
+{"id":25,"n":"Denton Hill","c":"Potter","r":"wilds","t":"HNX","d":"Former ski area on US 6 and home of the Pennsylvania Lumber Museum.","lat":41.7773,"lng":-77.8284},
+{"id":26,"n":"Elk","c":"Elk / McKean","r":"wilds","t":"BF","d":"Wild East Branch Clarion River Lake — a quiet, undeveloped reservoir for paddling and fishing.","lat":41.6061,"lng":-78.5598},
+{"id":27,"n":"Erie Bluffs","c":"Erie","r":"nw","t":"HFV","d":"Wild Lake Erie bluffs, 90 feet high, and the mouth of Elk Creek — renowned steelhead fishing.","lat":42.0153,"lng":-80.376},
+{"id":28,"n":"Evansburg","c":"Montgomery","r":"se","t":"HFX","d":"Skippack Creek valley with miles of trails and the 1792 Skippack Bridge, the oldest in continuous use in PA.","lat":40.2007,"lng":-75.404},
+{"id":29,"n":"Fort Washington","c":"Montgomery","r":"se","t":"HVX","d":"Revolutionary War encampment site with a famous fall hawk-watching observation deck.","lat":40.1209,"lng":-75.2237},
+{"id":30,"n":"Fowlers Hollow","c":"Perry","r":"central","t":"CHF","d":"Rustic camping on a trout stream in the Tuscarora State Forest.","lat":40.2705,"lng":-77.5833},
+{"id":31,"n":"Frances Slocum","c":"Luzerne","r":"ne","t":"CSBFH","d":"Horseshoe-shaped lake, pool, and the cave where Frances Slocum was held as a captive in 1778.","lat":41.34,"lng":-75.8914},
+{"id":32,"n":"French Creek","c":"Berks / Chester","r":"se","t":"CSBFHX","d":"Largest block of contiguous forest between DC and NYC, next to Hopewell Furnace NHS.","lat":40.1999,"lng":-75.7898},
+{"id":33,"n":"Gifford Pinchot","c":"York","r":"south","t":"CSBFH","d":"Pinchot Lake's beach, cabins, and disc golf among rolling York County farmland.","lat":40.087,"lng":-76.8881},
+{"id":34,"n":"Gouldsboro","c":"Monroe / Wayne","r":"ne","t":"SBFH","d":"Gouldsboro Lake beach next to Tobyhanna, with Pocono woods and wetlands.","lat":41.2258,"lng":-75.4579},
+{"id":35,"n":"Greenwood Furnace","c":"Huntingdon","r":"central","t":"CSFHX","d":"Restored 19th-century iron-making village with a stack, blacksmith shop, and small lake.","lat":40.6507,"lng":-77.7542},
+{"id":36,"n":"Hickory Run","c":"Carbon","r":"ne","t":"CSFHWN","d":"Boulder Field — a National Natural Landmark — plus Hawk Falls and miles of trails.","lat":41.029,"lng":-75.6885},
+{"id":37,"n":"Hillman","c":"Washington","r":"sw","t":"H","d":"Reclaimed strip-mine land with rolling meadows, game lands, and trails west of Pittsburgh.","lat":40.4548,"lng":-80.4177},
+{"id":38,"n":"Hills Creek","c":"Tioga","r":"wilds","t":"CSBFH","d":"137-acre lake with a beach, cabins, and good wildlife watching in the Tioga hills.","lat":41.8077,"lng":-77.1968},
+{"id":39,"n":"Hyner Run","c":"Clinton","r":"wilds","t":"CSFH","d":"Pool and campground at the base of the Hyner Run valley in the Sproul State Forest.","lat":41.3602,"lng":-77.6256},
+{"id":40,"n":"Hyner View","c":"Clinton","r":"wilds","t":"HV","d":"Hang-gliding launch with a stunning 1,300-foot view down the West Branch Susquehanna.","lat":41.3266,"lng":-77.6236},
+{"id":41,"n":"Jacobsburg Environmental","c":"Northampton","r":"se","t":"HFX","d":"Bushkill Creek gorge, the Boulton Historic Site, and the Henry family's Pennsylvania rifle works.","lat":40.783,"lng":-75.293},
+{"id":42,"n":"Jennings Environmental","c":"Butler","r":"nw","t":"H","d":"Rare relict prairie with blazing-star wildflowers in July and the eastern massasauga rattlesnake.","lat":41.0091,"lng":-80.004},
+{"id":43,"n":"Kettle Creek","c":"Clinton","r":"wilds","t":"CSBFHN","d":"Two lakes in a deep, remote valley in the heart of the Pennsylvania Wilds.","lat":41.3754,"lng":-77.9323},
+{"id":44,"n":"Keystone","c":"Westmoreland","r":"sw","t":"CSBFH","d":"78-acre lake with a beach, cabins, and modern camping in the Laurel Highlands foothills.","lat":40.3753,"lng":-79.3803},
+{"id":45,"n":"Kings Gap Environmental","c":"Cumberland","r":"south","t":"HVX","d":"Stone mansion atop South Mountain with views over the Cumberland Valley.","lat":40.0926,"lng":-77.2659},
+{"id":46,"n":"Kinzua Bridge","c":"McKean","r":"wilds","t":"HVX","d":"Skywalk on the remains of a 301-foot railroad viaduct toppled by a 2003 tornado.","lat":41.7589,"lng":-78.587},
+{"id":47,"n":"Kooser","c":"Somerset","r":"sw","t":"CSFHN","d":"Small swimming lake and rustic cabins on the Laurel Highlands Hiking Trail.","lat":40.0591,"lng":-79.226},
+{"id":48,"n":"Lackawanna","c":"Lackawanna","r":"ne","t":"CSBFH","d":"198-acre lake, pool, and campground just north of Scranton.","lat":41.5644,"lng":-75.7084},
+{"id":49,"n":"Laurel Hill","c":"Somerset","r":"sw","t":"CSBFHX","d":"Laurel Hill Lake, an old-growth hemlock grove, and CCC-built buildings.","lat":39.9984,"lng":-79.2395},
+{"id":50,"n":"Laurel Mountain","c":"Westmoreland / Somerset","r":"sw","t":"HNV","d":"Ski slopes on the Laurel Ridge with long views over the Ligonier Valley.","lat":40.1635,"lng":-79.1651},
+{"id":51,"n":"Laurel Ridge","c":"Fayette / Somerset / Westmoreland / Cambria","r":"sw","t":"CHVN","d":"The 70-mile Laurel Highlands Hiking Trail from Ohiopyle to Johnstown, with shelter areas.","lat":39.9573,"lng":-79.3634},
+{"id":52,"n":"Laurel Summit","c":"Westmoreland","r":"sw","t":"HVN","d":"Picnic area atop Laurel Ridge and gateway to the Spruce Flats Bog.","lat":40.1184,"lng":-79.1762},
+{"id":53,"n":"Lehigh Gorge","c":"Carbon / Luzerne","r":"ne","t":"HBFW","d":"26-mile rail-trail through a deep gorge; famous for whitewater rafting and waterfalls.","lat":40.875,"lng":-75.7448},
+{"id":54,"n":"Leonard Harrison","c":"Tioga","r":"wilds","t":"CHVW","d":"East rim overlook of the Pennsylvania Grand Canyon and the Turkey Path down to Pine Creek.","lat":41.6963,"lng":-77.4547},
+{"id":55,"n":"Linn Run","c":"Westmoreland","r":"sw","t":"CFHW","d":"Rustic cabins, trout streams, and Adams Falls in Forbes State Forest.","lat":40.1545,"lng":-79.2132},
+{"id":56,"n":"Little Buffalo","c":"Perry","r":"central","t":"CSBFHX","d":"Lake, pool, a working 1800s grist mill, and the Blue Ball Tavern.","lat":40.4523,"lng":-77.1926},
+{"id":57,"n":"Little Pine","c":"Lycoming","r":"wilds","t":"CSBFH","d":"Lake in the Little Pine Creek valley along the Pine Creek Rail Trail corridor.","lat":41.3641,"lng":-77.3565},
+{"id":58,"n":"Locust Lake","c":"Schuylkill","r":"ne","t":"CSBFH","d":"Mountain-ringed lake with a beach and a wooded campground.","lat":40.7857,"lng":-76.1191},
+{"id":59,"n":"Lyman Run","c":"Potter","r":"wilds","t":"CSBFH","d":"Lyman Lake's beach and trout fishing, a hub for ATV trails in Susquehannock State Forest.","lat":41.7248,"lng":-77.7606},
+{"id":60,"n":"Marsh Creek","c":"Chester","r":"se","t":"SBFH","d":"535-acre Marsh Creek Lake for sailing, a big pool, and horseback trails.","lat":40.0671,"lng":-75.7204},
+{"id":61,"n":"Maurice K. Goddard","c":"Mercer","r":"nw","t":"BFH","d":"Lake Wilhelm — one of the state's largest — with a 12-mile paved loop trail.","lat":41.4269,"lng":-80.1469},
+{"id":62,"n":"McCalls Dam","c":"Centre / Union","r":"central","t":"CFH","d":"Tiny rustic campground on White Deer Creek in the Bald Eagle State Forest.","lat":41.0176,"lng":-77.1797},
+{"id":63,"n":"McConnells Mill","c":"Lawrence","r":"nw","t":"HWX","d":"Slippery Rock Creek Gorge, a covered bridge, and a working 1800s gristmill.","lat":40.9517,"lng":-80.1683},
+{"id":64,"n":"Memorial Lake","c":"Lebanon","r":"central","t":"BFH","d":"85-acre lake next to Fort Indiantown Gap, popular for fishing.","lat":40.4227,"lng":-76.5962},
+{"id":65,"n":"Milton","c":"Northumberland","r":"central","t":"BF","d":"Island park in the West Branch Susquehanna River with picnic areas and a boat launch.","lat":41.0186,"lng":-76.8613},
+{"id":66,"n":"Mont Alto","c":"Franklin","r":"south","t":"HFX","d":"Pennsylvania's oldest state park (1902) — the birthplace of state forestry education.","lat":39.839,"lng":-77.5373},
+{"id":67,"n":"Moraine","c":"Butler","r":"nw","t":"SBFHN","d":"Lake Arthur's 3,225 acres for sailing and boating, plus a long bike trail.","lat":40.9437,"lng":-80.0968},
+{"id":68,"n":"Mt. Pisgah","c":"Bradford","r":"ne","t":"CSBFH","d":"Stephen Foster Lake, a pool, and cross-country trails in the Endless Mountains.","lat":41.8049,"lng":-76.6674},
+{"id":69,"n":"Nescopeck","c":"Luzerne","r":"ne","t":"HF","d":"Wetlands, a creek valley, and an environmental education center.","lat":41.0911,"lng":-75.8798},
+{"id":70,"n":"Neshaminy","c":"Bucks","r":"se","t":"SBFH","d":"Delaware River park with a large pool and river walk trails.","lat":40.0792,"lng":-74.919},
+{"id":71,"n":"Nockamixon","c":"Bucks","r":"se","t":"CSBFH","d":"Lake Nockamixon's 1,450 acres, a pool, marinas, and a 2.5-mile bike trail.","lat":40.4617,"lng":-75.2346},
+{"id":72,"n":"Nolde Forest Environmental","c":"Berks","r":"se","t":"HX","d":"Planted conifer forest and a 1920s mansion on the edge of Reading.","lat":40.2768,"lng":-75.9491},
+{"id":73,"n":"Norristown Farm","c":"Montgomery","r":"se","t":"HFX","d":"A working farm with fields, barns, and paved trails near Norristown.","lat":40.1462,"lng":-75.3416},
+{"id":74,"n":"Ohiopyle","c":"Fayette","r":"sw","t":"CSBFHWV","d":"Youghiogheny River Gorge whitewater, Cucumber Falls, natural waterslides, and the Great Allegheny Passage.","lat":39.868,"lng":-79.4944},
+{"id":75,"n":"Oil Creek","c":"Venango","r":"nw","t":"HFBX","d":"Valley where the oil industry was born, with a 9.7-mile bike trail and Petroleum Centre.","lat":41.5151,"lng":-79.6805},
+{"id":76,"n":"Ole Bull","c":"Potter","r":"wilds","t":"CSFHX","d":"Site of violinist Ole Bull's 1852 Norwegian colony, with castle ruins on the hillside.","lat":41.5387,"lng":-77.7147},
+{"id":77,"n":"Parker Dam","c":"Clearfield","r":"wilds","t":"CSBFH","d":"CCC-built dam, cabins, and an Elk Scenic Drive stop; a 1985 tornado path is visible from trails.","lat":41.1942,"lng":-78.5107},
+{"id":78,"n":"Patterson","c":"Potter","r":"wilds","t":"CH","d":"Tiny rustic campground on the Susquehannock Trail in Susquehannock State Forest.","lat":41.6958,"lng":-77.8932},
+{"id":79,"n":"Penn-Roosevelt","c":"Centre","r":"central","t":"CFH","d":"One of the smallest parks, built around a CCC camp at the head of a trout stream.","lat":40.7269,"lng":-77.7028},
+{"id":80,"n":"Pine Grove Furnace","c":"Cumberland","r":"south","t":"CSBFHX","d":"Midpoint of the Appalachian Trail and home of the AT Museum and the half-gallon ice cream challenge.","lat":40.0319,"lng":-77.3011},
+{"id":81,"n":"Poe Paddy","c":"Centre","r":"central","t":"CFH","d":"At the confluence of Penns Creek and Big Poe Creek — known for its old railroad tunnel.","lat":40.8347,"lng":-77.4168},
+{"id":82,"n":"Poe Valley","c":"Centre","r":"central","t":"CSBFH","d":"25-acre lake in a deep, forested valley surrounded by Bald Eagle State Forest.","lat":40.8197,"lng":-77.4719},
+{"id":83,"n":"Point","c":"Allegheny","r":"sw","t":"HX","d":"Pittsburgh's Point, where three rivers meet, with the big fountain and Fort Pitt Museum.","lat":40.4407,"lng":-80.0096},
+{"id":84,"n":"Presque Isle","c":"Erie","r":"nw","t":"SBFHV","d":"A 3,200-acre sandy peninsula on Lake Erie — beaches, lighthouses, and great birding.","lat":42.1163,"lng":-80.1518},
+{"id":85,"n":"Prince Gallitzin","c":"Cambria","r":"central","t":"CSBFH","d":"Glendale Lake's 1,635 acres — huge campground and marinas in the Allegheny highlands.","lat":40.6651,"lng":-78.5701},
+{"id":86,"n":"Promised Land","c":"Pike","r":"ne","t":"CSBFHN","d":"Two lakes, CCC-era cabins, and miles of Pocono plateau trails.","lat":41.3183,"lng":-75.2069},
+{"id":87,"n":"Prompton","c":"Wayne","r":"ne","t":"BFH","d":"Undeveloped lake behind Prompton Dam with long multi-use trails.","lat":41.6119,"lng":-75.342},
+{"id":88,"n":"Prouty Place","c":"Potter","r":"wilds","t":"CF","d":"Tiny rustic campsite on Long Run in Susquehannock State Forest.","lat":41.6581,"lng":-77.9126},
+{"id":89,"n":"Pymatuning","c":"Crawford","r":"nw","t":"CSBFH","d":"17,000-acre Pymatuning Reservoir and the famous Linesville spillway \"where the ducks walk on the fish.\"","lat":41.6564,"lng":-80.4589},
+{"id":90,"n":"Raccoon Creek","c":"Beaver","r":"sw","t":"CSBFHX","d":"Wildflower Reserve, Raccoon Lake, and the historic Frankfort Mineral Springs.","lat":40.5036,"lng":-80.4247},
+{"id":91,"n":"Ralph Stover","c":"Bucks","r":"se","t":"HFV","d":"The High Rocks — a sheer cliff over the Tohickon Creek — and a classic rock-climbing spot.","lat":40.4356,"lng":-75.1008},
+{"id":92,"n":"Ravensburg","c":"Clinton","r":"wilds","t":"CHF","d":"Narrow Rauchtown Creek gorge with CCC-built trails and a small campground.","lat":41.102,"lng":-77.244},
+{"id":93,"n":"Raymond B. Winter","c":"Union","r":"central","t":"CSFH","d":"Halfway Lake, built by the CCC, with a sandy beach in a narrow gap.","lat":40.9903,"lng":-77.1903},
+{"id":94,"n":"Reeds Gap","c":"Mifflin","r":"central","t":"CFH","d":"Small, shady park with a pool on Honey Creek in the Seven Mountains.","lat":40.7219,"lng":-77.4756},
+{"id":95,"n":"Ricketts Glen","c":"Luzerne / Sullivan / Columbia","r":"ne","t":"CSBFHW","d":"Falls Trail past more than 20 named waterfalls through old-growth forest — the state's waterfall capital.","lat":41.3351,"lng":-76.3015},
+{"id":96,"n":"Ridley Creek","c":"Delaware","r":"se","t":"HFX","d":"Rolling hills and woods with the Colonial Pennsylvania Plantation and Tyler Arboretum next door.","lat":39.9512,"lng":-75.452},
+{"id":97,"n":"Ryerson Station","c":"Greene","r":"sw","t":"CSFH","d":"Wooded hollows in the far southwest corner with a pool and trout stream.","lat":39.8838,"lng":-80.4504},
+{"id":98,"n":"S.B. Elliott","c":"Clearfield","r":"wilds","t":"CH","d":"CCC-built cabins in Moshannon State Forest and a gateway to the Quehanna Wild Area.","lat":41.1128,"lng":-78.5259},
+{"id":99,"n":"Salt Springs","c":"Susquehanna","r":"ne","t":"CHW","d":"Old-growth hemlocks, three waterfalls on Fall Brook, and the 1840s Wheaton House.","lat":41.9125,"lng":-75.8656},
+{"id":100,"n":"Samuel S. Lewis","c":"York","r":"south","t":"HV","d":"Mt. Pisgah ridgetop with sweeping views over the Susquehanna River valley.","lat":39.9963,"lng":-76.5497},
+{"id":101,"n":"Sand Bridge","c":"Union","r":"central","t":"F","d":"Small streamside picnic area on Rapid Run in the Bald Eagle State Forest.","lat":40.9879,"lng":-77.1273},
+{"id":102,"n":"Shawnee","c":"Bedford","r":"central","t":"CSBFH","d":"Shawnee Lake's 451 acres with a large beach near Bedford and the Turnpike.","lat":40.0249,"lng":-78.6381},
+{"id":103,"n":"Shikellamy","c":"Union / Northumberland","r":"central","t":"BFV","d":"Island marina at the Susquehanna forks and a 360-foot cliff overlook above it.","lat":40.8818,"lng":-76.8017},
+{"id":104,"n":"Sinnemahoning","c":"Cameron / Potter","r":"wilds","t":"CBFH","d":"Elk, bald eagles, and George B. Stevenson Reservoir in a remote valley.","lat":41.4733,"lng":-78.0567},
+{"id":105,"n":"Sizerville","c":"Cameron / Potter","r":"wilds","t":"CSFH","d":"Pool and campground in Elk country near the Bucktail Path trail.","lat":41.5965,"lng":-78.1812},
+{"id":106,"n":"Susquehanna","c":"Lycoming","r":"central","t":"BFH","d":"Riverfront park in Williamsport and the home port of the Hiawatha paddlewheel riverboat.","lat":41.2246,"lng":-77.0526},
+{"id":107,"n":"Susquehanna Riverlands","c":"York","r":"south","t":"HFV","d":"One of the newest parks: wooded hills and riverfront along the Susquehanna in York County.","lat":40.0539,"lng":-76.6447},
+{"id":108,"n":"Susquehannock","c":"Lancaster","r":"south","t":"HV","d":"High bluffs with dramatic overlooks of the Susquehanna River and Conowingo Reservoir.","lat":39.806,"lng":-76.2841},
+{"id":109,"n":"Swatara","c":"Lebanon / Schuylkill","r":"central","t":"HF","d":"Swatara Creek valley with 14 miles of rail-trail and paddling, near the Appalachian Trail.","lat":40.483,"lng":-76.5457},
+{"id":110,"n":"Tobyhanna","c":"Monroe / Wayne","r":"ne","t":"CSBFHN","d":"170-acre Tobyhanna Lake with a 5-mile loop trail on the Pocono plateau.","lat":41.2044,"lng":-75.4027},
+{"id":111,"n":"Trough Creek","c":"Huntingdon","r":"central","t":"CFHWX","d":"Rainbow Falls, Balanced Rock, the Ice Mine, and a gorge leading to Raystown Lake.","lat":40.3119,"lng":-78.1299},
+{"id":112,"n":"Tuscarora","c":"Schuylkill","r":"ne","t":"SBFHV","d":"96-acre lake under Locust Mountain, a short hike from Locust Lake.","lat":40.8091,"lng":-76.021},
+{"id":113,"n":"Tyler","c":"Bucks","r":"se","t":"BFHX","d":"Neshaminy Creek's covered bridge, old stone farmhouses, and 10 miles of paved trails.","lat":40.2327,"lng":-74.9728},
+{"id":114,"n":"Upper Pine Bottom","c":"Lycoming","r":"wilds","t":"F","d":"Small picnic area on Pine Creek in the Tiadaghton State Forest.","lat":41.3191,"lng":-77.4211},
+{"id":115,"n":"Vosburg Neck","c":"Wyoming","r":"ne","t":"HBF","d":"New park on a peninsula in a sweeping bend of the North Branch Susquehanna.","lat":41.55,"lng":-76.0097},
+{"id":116,"n":"Warriors' Path","c":"Bedford","r":"central","t":"BFH","d":"Park within a loop of the Raystown Branch Juniata River on an old Native American trail.","lat":40.1961,"lng":-78.2521},
+{"id":117,"n":"Whipple Dam","c":"Huntingdon","r":"central","t":"SBFH","d":"22-acre lake with a sandy beach in Rothrock State Forest near State College.","lat":40.6846,"lng":-77.8636},
+{"id":118,"n":"White Clay Creek Preserve","c":"Chester","r":"se","t":"HF","d":"Preserved stream valley on the Delaware line, part of the National Wild & Scenic White Clay Creek.","lat":39.762,"lng":-75.774},
+{"id":119,"n":"Worlds End","c":"Sullivan","r":"ne","t":"CSFHV","d":"Loyalsock Creek's S-shaped gorge, Canyon Vista overlook, and the Loyalsock Trail.","lat":41.4717,"lng":-76.5816},
+{"id":120,"n":"Yellow Creek","c":"Indiana","r":"sw","t":"SBFH","d":"720-acre lake that is an Important Bird Area for migrating waterfowl.","lat":40.5734,"lng":-79.0131}];
+const PA_OUTLINE = [[39.7211,-79.4767],[39.7212,-79.6082],[39.7212,-79.6106],[39.7208,-79.7638],[39.7207,-79.8529],[39.7207,-79.8531],[39.7208,-79.9163],[39.7213,-80.3087],[39.7213,-80.3095],[39.7212,-80.4214],[39.7214,-80.5193],[39.937,-80.5192],[39.9392,-80.5191],[39.9566,-80.5192],[39.9594,-80.5192],[39.9622,-80.5192],[39.9624,-80.5192],[39.9634,-80.5192],[40.0164,-80.5191],[40.077,-80.519],[40.0781,-80.519],[40.1597,-80.5191],[40.1727,-80.5191],[40.1728,-80.5191],[40.3989,-80.518],[40.3996,-80.518],[40.4774,-80.5187],[40.5179,-80.5191],[40.5179,-80.5191],[40.5902,-80.5191],[40.5902,-80.5191],[40.6164,-80.5191],[40.6164,-80.519],[40.6388,-80.519],[40.7923,-80.5191],[40.8012,-80.519],[40.8492,-80.5191],[40.8501,-80.519],[40.8513,-80.519],[40.8999,-80.5198],[40.9008,-80.5198],[40.9211,-80.5191],[40.9874,-80.519],[40.9954,-80.519],[41.0154,-80.5189],[41.0615,-80.519],[41.071,-80.5189],[41.0719,-80.519],[41.075,-80.519],[41.0821,-80.5191],[41.0907,-80.5191],[41.1008,-80.5191],[41.1054,-80.5192],[41.116,-80.519],[41.1251,-80.5191],[41.1251,-80.519],[41.1251,-80.519],[41.1251,-80.519],[41.1333,-80.5192],[41.1334,-80.5192],[41.1455,-80.5191],[41.1712,-80.5191],[41.2092,-80.5188],[41.2194,-80.5189],[41.2194,-80.5189],[41.2326,-80.5189],[41.2489,-80.5187],[41.2652,-80.5189],[41.2682,-80.519],[41.2683,-80.519],[41.3055,-80.5188],[41.3124,-80.5191],[41.3335,-80.5193],[41.336,-80.5193],[41.3371,-80.5193],[41.3372,-80.5193],[41.3391,-80.5193],[41.3391,-80.5193],[41.3397,-80.5193],[41.3401,-80.5193],[41.3407,-80.5193],[41.3508,-80.5193],[41.361,-80.5192],[41.372,-80.5192],[41.3789,-80.5192],[41.4164,-80.519],[41.4164,-80.519],[41.4355,-80.519],[41.4626,-80.5192],[41.489,-80.5192],[41.4999,-80.5192],[41.5288,-80.5192],[41.5393,-80.5193],[41.6698,-80.5194],[41.6712,-80.5194],[41.7015,-80.5194],[41.7394,-80.5194],[41.7525,-80.5194],[41.7651,-80.5192],[41.8496,-80.5193],[41.9292,-80.5193],[41.944,-80.5193],[41.9762,-80.5194],[41.9775,-80.5194],[41.9775,-80.5194],[42.0056,-80.4355],[42.0116,-80.4098],[42.0241,-80.3731],[42.024,-80.3719],[42.028,-80.3633],[42.0302,-80.3492],[42.0362,-80.33],[42.0491,-80.2968],[42.078,-80.2305],[42.0943,-80.1881],[42.1059,-80.1659],[42.1148,-80.1541],[42.1499,-80.1362],[42.1563,-80.1304],[42.1663,-80.1174],[42.1732,-80.0885],[42.1713,-80.0774],[42.1687,-80.0734],[42.1636,-80.08],[42.1554,-80.072],[42.1515,-80.0788],[42.1479,-80.0763],[42.1461,-80.072],[42.1449,-80.0611],[42.1771,-79.9892],[42.2067,-79.9313],[42.2075,-79.9239],[42.2167,-79.901],[42.2249,-79.8862],[42.231,-79.868],[42.2355,-79.8447],[42.2559,-79.7984],[42.2699,-79.762],[42.2514,-79.762],[42.2431,-79.7622],[42.1836,-79.7618],[42.1797,-79.7619],[42.1733,-79.7619],[42.1627,-79.7618],[42.1507,-79.7619],[42.1312,-79.7621],[41.9991,-79.7614],[41.999,-79.6253],[41.9991,-79.6253],[41.999,-79.6108],[41.9987,-79.5514],[41.9985,-79.5384],[41.9993,-79.0613],[41.9992,-79.0525],[41.998,-78.9189],[41.9976,-78.8748],[41.9999,-78.5966],[41.9994,-78.3081],[42.0,-78.2066],[42.0005,-78.1247],[41.9994,-78.0312],[41.9994,-78.031],[41.9985,-77.832],[41.9985,-77.8228],[41.9988,-77.7499],[41.9995,-77.61],[42.0001,-77.5053],[41.9994,-77.1247],[42.0008,-77.0076],[42.0008,-77.0075],[42.0013,-76.9657],[42.0013,-76.9657],[42.0016,-76.9426],[42.0017,-76.9371],[42.0017,-76.9271],[42.0017,-76.9219],[42.0018,-76.9208],[42.0018,-76.8351],[42.0017,-76.8159],[42.0002,-76.5581],[42.0001,-76.5576],[41.999,-76.4665],[41.9989,-76.4622],[41.9984,-76.3499],[41.9983,-76.3437],[41.9989,-76.1455],[41.999,-76.1312],[41.999,-76.1237],[41.9989,-76.1058],[41.999,-75.9831],[41.999,-75.9802],[41.9992,-75.4837],[41.9993,-75.4831],[41.9994,-75.4771],[41.9994,-75.4362],[41.9994,-75.432],[41.9994,-75.3596],[41.9933,-75.3419],[41.9539,-75.2926],[41.9389,-75.2791],[41.8851,-75.263],[41.8509,-75.1464],[41.8521,-75.1402],[41.8436,-75.1144],[41.812,-75.0908],[41.7525,-75.0534],[41.632,-75.0482],[41.6186,-75.0531],[41.6069,-75.0501],[41.5697,-75.0405],[41.5063,-74.9842],[41.4834,-74.9398],[41.4756,-74.9125],[41.4489,-74.8919],[41.4403,-74.8767],[41.4305,-74.7992],[41.4268,-74.7559],[41.4265,-74.7526],[41.3673,-74.6911],[41.3616,-74.6898],[41.3574,-74.6949],[41.3364,-74.7617],[41.319,-74.7958],[41.2872,-74.8301],[41.2773,-74.8384],[41.2416,-74.8617],[41.2289,-74.8673],[41.2249,-74.8644],[41.2088,-74.8673],[41.1808,-74.8821],[41.1381,-74.9232],[41.1039,-74.9743],[41.0961,-74.9694],[41.094,-74.9674],[41.0934,-74.9668],[41.0878,-74.9684],[41.0782,-74.9807],[41.0427,-75.026],[41.0347,-75.037],[41.0271,-75.0518],[41.0193,-75.0693],[41.0123,-75.0914],[41.0041,-75.1091],[40.9911,-75.1306],[40.9738,-75.1355],[40.9693,-75.1314],[40.9683,-75.1206],[40.9683,-75.1204],[40.9626,-75.1203],[40.9616,-75.1199],[40.953,-75.1178],[40.8721,-75.0525],[40.8657,-75.051],[40.8599,-75.0533],[40.7911,-75.1085],[40.7738,-75.1344],[40.7748,-75.1494],[40.7784,-75.1637],[40.7777,-75.1716],[40.7516,-75.1965],[40.6915,-75.2039],[40.6184,-75.2007],[40.6086,-75.1968],[40.5913,-75.1909],[40.5893,-75.1902],[40.5732,-75.1474],[40.5756,-75.1354],[40.5732,-75.1173],[40.5678,-75.1003],[40.5422,-75.0686],[40.5364,-75.0673],[40.5261,-75.0651],[40.5195,-75.0659],[40.4552,-75.0706],[40.4228,-75.0615],[40.4181,-75.0588],[40.4063,-75.0355],[40.4035,-75.0248],[40.3406,-74.938],[40.2846,-74.8605],[40.2149,-74.7707],[40.2013,-74.7586],[40.1606,-74.7223],[40.1538,-74.7216],[40.1473,-74.7242],[40.147,-74.7243],[40.1352,-74.7406],[40.1009,-74.838],[40.0771,-74.9002],[40.0489,-74.9743],[40.0487,-74.9747],[40.021,-75.0143],[39.9918,-75.056],[39.9806,-75.072],[39.9676,-75.0858],[39.9225,-75.1332],[39.9061,-75.1539],[39.8816,-75.185],[39.8659,-75.2104],[39.8657,-75.211],[39.8566,-75.235],[39.8494,-75.2712],[39.8498,-75.3065],[39.8258,-75.3746],[39.8165,-75.3902],[39.8018,-75.415],[39.8092,-75.428],[39.8203,-75.4537],[39.8333,-75.4988],[39.8382,-75.5393],[39.8385,-75.5798],[39.8385,-75.5799],[39.8375,-75.5931],[39.8375,-75.5937],[39.8373,-75.5948],[39.8372,-75.5958],[39.8302,-75.6347],[39.8284,-75.6415],[39.8212,-75.6628],[39.8111,-75.686],[39.792,-75.717],[39.7726,-75.7397],[39.7218,-75.7884],[39.7219,-75.7996],[39.7219,-75.8101],[39.7219,-76.0131],[39.7218,-76.0276],[39.7216,-76.1356],[39.7213,-76.2242],[39.7213,-76.2333],[39.7213,-76.2333],[39.7213,-76.2398],[39.7213,-76.3801],[39.7213,-76.3806],[39.7212,-76.3956],[39.7213,-76.4187],[39.7212,-76.4188],[39.7213,-76.4919],[39.7213,-76.5171],[39.7212,-76.5694],[39.7212,-76.5695],[39.7211,-76.7119],[39.7211,-76.7156],[39.7208,-76.7871],[39.7208,-76.7871],[39.7206,-76.8064],[39.7207,-76.8092],[39.7204,-76.8901],[39.7204,-76.8976],[39.7201,-76.9995],[39.72,-77.0471],[39.7202,-77.0582],[39.7201,-77.0589],[39.72,-77.2168],[39.72,-77.217],[39.72,-77.2398],[39.72,-77.2433],[39.72,-77.4594],[39.72,-77.4691],[39.7202,-77.5334],[39.7201,-77.5348],[39.7208,-77.6722],[39.7208,-77.6745],[39.7209,-77.7241],[39.7211,-77.7326],[39.7212,-77.7432],[39.7214,-77.7685],[39.7223,-78.0737],[39.7223,-78.0758],[39.7223,-78.0991],[39.7224,-78.2029],[39.7225,-78.2044],[39.7225,-78.2403],[39.7225,-78.2431],[39.7226,-78.2689],[39.7226,-78.269],[39.7227,-78.3307],[39.7225,-78.3371],[39.7226,-78.3395],[39.7225,-78.3405],[39.7225,-78.3425],[39.7225,-78.3428],[39.7226,-78.3806],[39.7227,-78.8084],[39.7228,-78.9312],[39.7228,-78.9312],[39.7213,-79.3925],[39.7211,-79.4767]];
+
+// ================= Setup =================
+const ACTS = { C: '⛺', S: '🏊', B: '🛶', F: '🎣', H: '🥾', W: '💧', V: '🏔️', X: '🏛️', D: '🌌', N: '🎿' };
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+PARKS.forEach(p => { p.key = slug(p.n); p.full = p.n + ' State Park'; });
+const BY_KEY = Object.fromEntries(PARKS.map(p => [p.key, p]));
+const TRIP_COLORS = ['#2563eb', '#c2410c', '#15803d', '#a21caf', '#0e7490', '#be123c', '#7c3aed', '#b45309', '#0f766e', '#db2777', '#4d7c0f', '#1d4ed8'];
+const DEFAULT_HOME = { lat: 40.1226, lng: -75.4310, name: 'Audubon, PA' };
+
+const VISITED_KEY = 'pa-state-parks-v1';
+const SETTINGS_KEY = 'pa-parks-trip-v1';
+let visited = {};
+try { visited = JSON.parse(localStorage.getItem(VISITED_KEY)) || {}; } catch (e) {}
+const saveVisited = () => localStorage.setItem(VISITED_KEY, JSON.stringify(visited));
+
+const S = Object.assign({ mode: 'trips', maxDays: 3, dayHours: 9, parkMin: 45, skipVisited: false, home: DEFAULT_HOME },
+  (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch (e) { return {}; } })());
+const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(S));
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ================= Distance model =================
+// Straight-line miles x a road factor, at a speed that rises on longer (highway) legs.
+const ROAD_FACTOR = 1.3;
+function crowMiles(a, b) {
+  const R = 3958.8, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const roadMiles = (a, b) => crowMiles(a, b) * ROAD_FACTOR;
+const hoursFor = mi => mi / (38 + 22 * (1 - Math.exp(-mi / 80)));
+
+// ================= TSP solver =================
+// Node 0 is home. Iterated local search: farthest insertion, then 2-opt + Or-opt, then double-bridge kicks.
+function solveTour(pts, budgetMs) {
+  const n = pts.length;
+  if (n <= 3) return pts.map((_, i) => i);
+  const C = Array.from({ length: n }, () => new Float64Array(n));
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) C[i][j] = C[j][i] = hoursFor(roadMiles(pts[i], pts[j]));
+  const len = t => { let s = 0; for (let i = 0; i < n; i++) s += C[t[i]][t[(i + 1) % n]]; return s; };
+
+  // Farthest insertion
+  let tour = [0];
+  const inT = new Uint8Array(n); inT[0] = 1;
+  const near = Float64Array.from(C[0]);
+  for (let k = 1; k < n; k++) {
+    let f = -1, fd = -1;
+    for (let i = 0; i < n; i++) if (!inT[i] && near[i] > fd) { fd = near[i]; f = i; }
+    let bp = 0, bc = Infinity;
+    for (let i = 0; i < tour.length; i++) {
+      const a = tour[i], b = tour[(i + 1) % tour.length];
+      const c = C[a][f] + C[f][b] - (tour.length > 1 ? C[a][b] : 0);
+      if (c < bc) { bc = c; bp = i + 1; }
+    }
+    tour.splice(bp, 0, f); inT[f] = 1;
+    for (let i = 0; i < n; i++) if (C[f][i] < near[i]) near[i] = C[f][i];
+  }
+
+  function localSearch(t) {
+    let improved = true;
+    while (improved) {
+      improved = false;
+      // 2-opt
+      for (let i = 0; i < n - 1; i++) {
+        const a = t[i], b = t[i + 1];
+        for (let j = i + 2; j < n; j++) {
+          const c = t[j], d = t[(j + 1) % n];
+          if (d === a) continue;
+          const delta = C[a][c] + C[b][d] - C[a][b] - C[c][d];
+          if (delta < -1e-10) {
+            for (let x = i + 1, y = j; x < y; x++, y--) { const tmp = t[x]; t[x] = t[y]; t[y] = tmp; }
+            improved = true;
+            break;
+          }
+        }
+        if (improved) break;
+      }
+      if (improved) continue;
+      // Or-opt: move a segment of 1-3 nodes elsewhere, either orientation
+      outer:
+      for (let L = 1; L <= 3; L++) {
+        for (let i = 0; i < n; i++) {
+          const segIdx = []; for (let k = 0; k < L; k++) segIdx.push((i + k) % n);
+          const p = t[(i - 1 + n) % n], s0 = t[segIdx[0]], s1 = t[segIdx[L - 1]], q = t[(i + L) % n];
+          if (segIdx.includes((i - 1 + n) % n) || segIdx.includes((i + L) % n)) continue;
+          const removeGain = C[p][s0] + C[s1][q] - C[p][q];
+          for (let j = 0; j < n; j++) {
+            const jn = (j + 1) % n;
+            if (segIdx.includes(j) || segIdx.includes(jn) || j === (i - 1 + n) % n) continue;
+            const a = t[j], b = t[jn];
+            const fwd = C[a][s0] + C[s1][b] - C[a][b];
+            const rev = C[a][s1] + C[s0][b] - C[a][b];
+            const best = Math.min(fwd, rev);
+            if (best - removeGain < -1e-10) {
+              let seg = segIdx.map(k => t[k]);
+              if (rev < fwd) seg.reverse();
+              const rest = t.filter((_, k) => !segIdx.includes(k));
+              const at = rest.indexOf(a) + 1;
+              rest.splice(at, 0, ...seg);
+              for (let k = 0; k < n; k++) t[k] = rest[k];
+              improved = true;
+              break outer;
+            }
+          }
+        }
+      }
+    }
+    return t;
+  }
+
+  tour = localSearch(tour);
+  let best = tour.slice(), bestLen = len(best);
+  const t0 = performance.now();
+  let seed = 12345;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  while (performance.now() - t0 < budgetMs) {
+    // double-bridge kick
+    const cut = [1 + Math.floor(rnd() * (n - 1)), 1 + Math.floor(rnd() * (n - 1)), 1 + Math.floor(rnd() * (n - 1))].sort((a, b) => a - b);
+    if (cut[0] === cut[1] || cut[1] === cut[2]) continue;
+    const b = best;
+    const cand = localSearch(b.slice(0, cut[0]).concat(b.slice(cut[2]), b.slice(cut[1], cut[2]), b.slice(cut[0], cut[1])));
+    const cl = len(cand);
+    if (cl < bestLen - 1e-9) { best = cand; bestLen = cl; }
+  }
+  // rotate so home (0) is first
+  const z = best.indexOf(0);
+  return best.slice(z).concat(best.slice(0, z));
+}
+
+// ================= Splitting into days and trips =================
+function legOf(a, b) { const mi = roadMiles(a, b); return { mi, h: hoursFor(mi) }; }
+
+// Pack an ordered list of parks into days, starting and (optionally) ending at home.
+function packDays(home, stops, H, V, returnHome) {
+  const days = [];
+  let day = { from: home, items: [], used: 0 }, prev = home;
+  for (const p of stops) {
+    const lg = legOf(prev, p);
+    if (day.items.length && day.used + lg.h + V > H) {
+      days.push(day);
+      day = { from: prev, items: [], used: 0 };
+    }
+    day.items.push({ park: p, leg: lg });
+    day.used += lg.h + V;
+    prev = p;
+  }
+  if (returnHome) {
+    const lg = legOf(prev, home);
+    if (day.items.length && day.used + lg.h > H) { days.push(day); day = { from: prev, items: [], used: 0 }; }
+    day.home = lg; day.used += lg.h;
+  }
+  days.push(day);
+  days.forEach(d => {
+    d.mi = d.items.reduce((s, it) => s + it.leg.mi, 0) + (d.home ? d.home.mi : 0);
+    d.drive = d.items.reduce((s, it) => s + it.leg.h, 0) + (d.home ? d.home.h : 0);
+  });
+  return days;
+}
+
+// Route-first, cluster-second: cut the tour into round trips from home, each no longer than maxDays,
+// minimising trip-days first and driving time second.
+function splitTrips(home, order, H, V, maxDays) {
+  const n = order.length;
+  const best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(-1);
+  best[0] = 0;
+  for (let i = 0; i < n; i++) {
+    if (best[i] === Infinity) continue;
+    let days = 1, used = 0, drive = 0, prev = home;
+    for (let j = i; j < n; j++) {
+      const p = order[j], lg = legOf(prev, p);
+      if (j > i && used + lg.h + V > H) { days++; used = 0; }
+      used += lg.h + V; drive += lg.h; prev = p;
+      const back = legOf(p, home);
+      const total = days + (used + back.h > H ? 1 : 0);
+      if (total > maxDays && j > i) break;
+      const cost = best[i] + total * 1000 + drive + back.h;
+      if (cost < best[j + 1]) { best[j + 1] = cost; from[j + 1] = i; }
+    }
+  }
+  const cuts = []; for (let j = n; j > 0; j = from[j]) cuts.unshift([from[j], j]);
+  return { cost: best[n], trips: cuts.map(([a, b]) => order.slice(a, b)) };
+}
+
+function buildPlan() {
+  const home = S.home;
+  const parks = PARKS.filter(p => !(S.skipVisited && visited[p.key]));
+  if (!parks.length) return { trips: [], parks: 0 };
+  const pts = [home, ...parks];
+  const tour = solveTour(pts, 700).slice(1).map(i => pts[i]);
+  const H = S.dayHours, V = S.parkMin / 60;
+  let tripLists;
+  if (S.mode === 'loop') tripLists = [tour];
+  else {
+    const a = splitTrips(home, tour, H, V, S.maxDays), b = splitTrips(home, tour.slice().reverse(), H, V, S.maxDays);
+    tripLists = (a.cost <= b.cost ? a : b).trips;
+  }
+  const trips = tripLists.map((list, i) => ({ i, color: TRIP_COLORS[i % TRIP_COLORS.length], days: packDays(home, list, H, V, true) }));
+  // Number the stops in order
+  let k = 0;
+  trips.forEach(t => t.days.forEach(d => d.items.forEach(it => { it.num = ++k; })));
+  return { trips, parks: parks.length };
+}
+
+// ================= Map =================
+const map = L.map('map', { zoomSnap: 0.25 });
+const bases = {
+  'Streets': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }),
+  'Topographic': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: 'Map data &copy; OpenStreetMap, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' }),
+  'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }),
+};
+bases['Streets'].addTo(map);
+L.control.layers(bases, null, { position: 'topright' }).addTo(map);
+L.control.scale({ imperial: true, metric: false }).addTo(map);
+const paBorder = L.polygon(PA_OUTLINE, { color: '#1f3d2b', weight: 2, opacity: .7, fill: false, interactive: false }).addTo(map);
+map.fitBounds(paBorder.getBounds(), { padding: [10, 10] });
+
+const routeLayer = L.layerGroup().addTo(map);
+const homeMarker = L.marker([S.home.lat, S.home.lng], {
+  draggable: true, zIndexOffset: 2000, title: 'Home — drag to move',
+  icon: L.divIcon({ className: '', html: '<div class="home-ic">🏠</div>', iconSize: [28, 28], iconAnchor: [14, 20] })
+}).addTo(map).bindTooltip('Start / home — drag me', { direction: 'top', offset: [0, -16] });
+homeMarker.on('dragend', () => {
+  const ll = homeMarker.getLatLng();
+  setHome({ lat: +ll.lat.toFixed(4), lng: +ll.lng.toFixed(4), name: 'Custom start' });
+});
+
+let plan = null, dayLines = [], stopMarkers = {}, selDay = null;
+const dayId = (ti, di) => ti + '-' + di;
+
+function drawPlan() {
+  routeLayer.clearLayers(); dayLines = []; stopMarkers = {};
+  plan.trips.forEach((t, ti) => t.days.forEach((d, di) => {
+    const pts = [d.from, ...d.items.map(it => it.park)];
+    if (d.home) pts.push(S.home);
+    const line = L.polyline(d.road || pts.map(p => [p.lat, p.lng]), {
+      color: t.color, weight: d.road ? 4 : 3, opacity: .85, dashArray: d.road ? null : '6 6'
+    }).addTo(routeLayer);
+    line.on('click', () => selectDay(ti, di, true));
+    line.bindTooltip(`Trip ${ti + 1} · Day ${di + 1}`, { sticky: true });
+    dayLines.push({ ti, di, line });
+    d.items.forEach((it, k) => {
+      const p = it.park, isNight = k === d.items.length - 1 && !d.home;
+      const m = L.marker([p.lat, p.lng], {
+        icon: L.divIcon({ className: '', html: `<div class="num-ic${visited[p.key] ? ' v' : ''}${isNight ? ' night' : ''}" style="background:${t.color}">${it.num}</div>`, iconSize: [22, 22] }),
+        title: p.full, zIndexOffset: 100
+      }).addTo(routeLayer);
+      m.bindPopup(() => `<div class="pop"><h3>${it.num}. ${esc(p.full)}</h3>
+        <div class="sub">Trip ${ti + 1}, Day ${di + 1} · ${esc(p.c)} Co. · ${[...p.t].map(a => ACTS[a]).join(' ')}</div>
+        <div>${esc(p.d)}</div>
+        ${isNight ? `<div style="margin-top:6px"><b>🛏 Overnight here</b>${p.t.includes('C') ? ' (the park has camping)' : ' (look for lodging nearby)'}</div>` : ''}
+        <div style="margin-top:8px"><label><input type="checkbox" data-visit="${p.key}" ${visited[p.key] ? 'checked' : ''}> Visited</label></div></div>`);
+      stopMarkers[p.key] = m;
+    });
+  }));
+}
+
+function selectDay(ti, di, scroll) {
+  selDay = dayId(ti, di);
+  dayLines.forEach(({ ti: a, di: b, line }) => line.setStyle({ weight: (a === ti && b === di) ? 7 : 3, opacity: (a === ti && b === di) ? 1 : .35 }));
+  const d = plan.trips[ti].days[di];
+  const pts = [d.from, ...d.items.map(it => it.park)].concat(d.home ? [S.home] : []);
+  map.flyToBounds(L.latLngBounds(pts.map(p => [p.lat, p.lng])).pad(.2), { maxZoom: 11, duration: .6 });
+  document.querySelectorAll('.day.sel').forEach(e => e.classList.remove('sel'));
+  const el = document.querySelector(`.day[data-day="${selDay}"]`);
+  if (el) { el.classList.add('sel'); if (scroll) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+function selectTrip(ti) {
+  selDay = null;
+  dayLines.forEach(({ ti: a, line }) => line.setStyle({ weight: a === ti ? 5 : 3, opacity: a === ti ? 1 : .3 }));
+  const pts = [S.home]; plan.trips[ti].days.forEach(d => d.items.forEach(it => pts.push(it.park)));
+  map.flyToBounds(L.latLngBounds(pts.map(p => [p.lat, p.lng])).pad(.15), { maxZoom: 11, duration: .6 });
+  document.querySelectorAll('.day.sel').forEach(e => e.classList.remove('sel'));
+}
+
+// ================= Itinerary =================
+const fmtH = h => { const m = Math.round(h * 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
+const fmtMi = mi => Math.round(mi).toLocaleString();
+const ll = p => `${p.lat},${p.lng}`;
+const placeQ = p => p.full ? encodeURIComponent(p.full + ', Pennsylvania') : ll(p);
+
+// Google Maps allows 9 waypoints per link, so long days get split into parts.
+function gmapsLinks(d) {
+  const seq = [d.from, ...d.items.map(it => it.park)].concat(d.home ? [S.home] : []);
+  const links = [];
+  for (let s = 0; s < seq.length - 1; s += 10) {
+    const part = seq.slice(s, Math.min(s + 11, seq.length));
+    const o = part[0], dst = part[part.length - 1], w = part.slice(1, -1);
+    let u = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${placeQ(o)}&destination=${placeQ(dst)}`;
+    if (w.length) u += '&waypoints=' + w.map(placeQ).join('%7C');
+    links.push(u);
+  }
+  return links;
+}
+
+function render() {
+  const it = document.getElementById('itinerary');
+  if (!plan.trips.length) {
+    it.innerHTML = '<div class="empty">🎉 You\'ve checked off every park. Untick "Leave out parks I\'ve already checked off" to see the full route.</div>';
+    ['sParks', 'sTrips', 'sDays', 'sMiles', 'sHours'].forEach(id => document.getElementById(id).textContent = '0');
+    return;
+  }
+  let totMi = 0, totH = 0, totDays = 0, anyRoad = false, allRoad = true;
+  it.innerHTML = plan.trips.map((t, ti) => {
+    const parks = t.days.flatMap(d => d.items.map(x => x.park));
+    const done = parks.filter(p => visited[p.key]).length;
+    const tMi = t.days.reduce((s, d) => s + (d.roadMi ?? d.mi), 0), tH = t.days.reduce((s, d) => s + (d.roadH ?? d.drive), 0);
+    totMi += tMi; totH += tH; totDays += t.days.length;
+    t.days.forEach(d => { if (d.road) anyRoad = true; else allRoad = false; });
+    const title = S.mode === 'loop' ? 'The grand tour' : `Trip ${ti + 1}`;
+    return `<div class="trip${done === parks.length ? ' done' : ''}">
+      <div class="trip-h" data-trip="${ti}"><span class="sw" style="background:${t.color}"></span>
+        <div><h3>${title}</h3><div class="tm">${t.days.length} day${t.days.length > 1 ? 's' : ''} · ${parks.length} park${parks.length === 1 ? "" : "s"} · ${fmtMi(tMi)} mi · ${fmtH(tH)} driving</div></div>
+        <span class="prog">${done}/${parks.length}</span></div>
+      ${t.days.map((d, di) => {
+        const night = !d.home && d.items.length ? d.items[d.items.length - 1].park : null;
+        const fromName = d.from === S.home ? '🏠 ' + esc(S.home.name) : esc(d.from.n);
+        const links = gmapsLinks(d);
+        const dMi = d.roadMi ?? d.mi, dH = d.roadH ?? d.drive;
+        return `<div class="day" data-day="${dayId(ti, di)}">
+          <div class="day-h" data-sel="${ti},${di}"><b>Day ${di + 1}${d.road ? '<span class="road">road</span>' : ''}</b><span>${fmtMi(dMi)} mi · ${fmtH(dH)} driving · ${d.items.length} park${d.items.length === 1 ? '' : 's'}</span></div>
+          <ul class="stops">
+            <li class="ep"><span class="n">${d.from === S.home ? '🏠' : '🛏'}</span><span>Start: ${fromName}</span><span></span></li>
+            ${d.items.map(x => `<li class="${visited[x.park.key] ? 'v' : ''}">
+              <span class="n" style="background:${t.color}">${x.num}</span>
+              <input type="checkbox" data-visit="${x.park.key}" ${visited[x.park.key] ? 'checked' : ''} aria-label="Visited ${esc(x.park.full)}">
+              <button class="nm" data-focus="${x.park.key}">${esc(x.park.n)}</button>
+              <span class="lg">${fmtH(x.leg.h)} · ${fmtMi(x.leg.mi)} mi</span></li>`).join('')}
+            ${d.home ? `<li class="ep"><span class="n">🏠</span><span>Drive home to ${esc(S.home.name)}</span><span class="lg">${fmtH(d.home.h)} · ${fmtMi(d.home.mi)} mi</span></li>`
+                     : `<li class="ep"><span class="n">🛏</span><span>Overnight near ${esc(night.n)}${night.t.includes('C') ? ' · ⛺ camping in the park' : ''}</span><span></span></li>`}
+          </ul>
+          <div class="glinks">${links.map((u, k) => `<a href="${u}" target="_blank" rel="noopener">🗺️ Google Maps${links.length > 1 ? ` (part ${k + 1} of ${links.length})` : ''} ↗</a>`).join('')}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+
+  document.getElementById('sParks').textContent = plan.parks;
+  document.getElementById('sTrips').textContent = plan.trips.length;
+  document.getElementById('sTripsL').textContent = plan.trips.length === 1 ? 'Trip' : 'Trips';
+  document.getElementById('sDays').textContent = totDays;
+  document.getElementById('sMiles').textContent = fmtMi(totMi);
+  document.getElementById('sHours').textContent = Math.round(totH);
+  const lbl = allRoad ? '(road)' : anyRoad ? '(mixed)' : '(est.)';
+  document.getElementById('sMilesL').textContent = 'Miles ' + lbl;
+  document.getElementById('sHoursL').textContent = 'Drive hours ' + lbl;
+  if (selDay) { const el = document.querySelector(`.day[data-day="${selDay}"]`); if (el) el.classList.add('sel'); }
+}
+
+document.getElementById('itinerary').addEventListener('click', e => {
+  const f = e.target.closest('[data-focus]');
+  if (f) { const m = stopMarkers[f.dataset.focus], p = BY_KEY[f.dataset.focus]; map.flyTo([p.lat, p.lng], 12, { duration: .6 }); map.once('moveend', () => m.openPopup()); if (window.matchMedia('(max-width: 960px)').matches) document.querySelector('.map-wrap').scrollIntoView({ behavior: 'smooth' }); return; }
+  const s = e.target.closest('[data-sel]');
+  if (s) { const [a, b] = s.dataset.sel.split(',').map(Number); selectDay(a, b, false); return; }
+  const t = e.target.closest('[data-trip]');
+  if (t) selectTrip(+t.dataset.trip);
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-visit]'); if (!c) return;
+  const k = c.dataset.visit;
+  if (c.checked) visited[k] = { d: (visited[k] && visited[k].d) || today() }; else delete visited[k];
+  saveVisited();
+  if (S.skipVisited) recompute(); else { drawPlan(); render(); }
+});
+
+// ================= Exact road routes (OSRM) =================
+let roadRun = 0;
+async function fetchRoads() {
+  const run = ++roadRun, btn = document.getElementById('roadBtn'), st = document.getElementById('roadStatus');
+  const days = plan.trips.flatMap(t => t.days);
+  btn.disabled = true;
+  let ok = 0, fail = 0;
+  for (let i = 0; i < days.length; i++) {
+    if (run !== roadRun) return;
+    const d = days[i];
+    if (d.road) { ok++; continue; }
+    st.textContent = `Getting road routes… day ${i + 1} of ${days.length}`;
+    const seq = [d.from, ...d.items.map(it => it.park)].concat(d.home ? [S.home] : []);
+    try {
+      const url = 'https://router.project-osrm.org/route/v1/driving/' + seq.map(p => `${p.lng},${p.lat}`).join(';') + '?overview=simplified&geometries=geojson';
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      if (j.code !== 'Ok') throw new Error(j.code);
+      if (run !== roadRun) return;
+      const route = j.routes[0];
+      d.road = route.geometry.coordinates.map(([x, y]) => [y, x]);
+      d.roadMi = route.distance / 1609.344; d.roadH = route.duration / 3600;
+      route.legs.forEach((lg, k) => {
+        const leg = { mi: lg.distance / 1609.344, h: lg.duration / 3600 };
+        if (k < d.items.length) d.items[k].leg = leg; else if (d.home) d.home = leg;
+      });
+      ok++;
+      drawPlan(); render();
+    } catch (err) { fail++; }
+    await new Promise(r => setTimeout(r, 1100)); // be polite to the free server
+  }
+  btn.disabled = false;
+  st.textContent = fail ? `Got road routes for ${ok} of ${days.length} days. The routing service didn't answer for the rest, so try again in a minute.` :
+    `Road routes loaded. Miles and times now come from real roads.`;
+}
+document.getElementById('roadBtn').addEventListener('click', fetchRoads);
+
+// ================= Settings wiring =================
+const $ = id => document.getElementById(id);
+function syncControls() {
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  $('maxDaysField').style.display = S.mode === 'trips' ? '' : 'none';
+  $('modeNote').textContent = S.mode === 'trips'
+    ? 'Several separate trips, each starting and ending at home. Good for weekends.'
+    : 'One continuous loop. You stay overnight on the road and drive home at the end.';
+  $('maxDays').value = S.maxDays; $('maxDaysOut').textContent = S.maxDays === 1 ? 'Day trips only' : `${S.maxDays} days`;
+  $('dayHours').value = S.dayHours; $('dayHoursOut').textContent = `${S.dayHours} h`;
+  $('parkMin').value = S.parkMin; $('parkMinOut').textContent = S.parkMin >= 60 ? fmtH(S.parkMin / 60) : `${S.parkMin} min`;
+  $('skipVisited').checked = S.skipVisited;
+  $('homeName').textContent = S.home.name;
+  $('homeCoords').textContent = `(${S.home.lat.toFixed(3)}, ${S.home.lng.toFixed(3)})`;
+}
+let timer = null;
+function recompute(delay) {
+  clearTimeout(timer);
+  $('busy').classList.add('on');
+  timer = setTimeout(() => {
+    roadRun++; $('roadBtn').disabled = false; $('roadStatus').textContent = '';
+    plan = buildPlan(); selDay = null;
+    drawPlan(); render();
+    $('busy').classList.remove('on');
+  }, delay ?? 60);
+}
+function setHome(h) {
+  S.home = h; saveSettings(); homeMarker.setLatLng([h.lat, h.lng]); syncControls(); recompute();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.mode; saveSettings(); syncControls(); recompute(); }));
+[['maxDays', 'maxDays', parseInt], ['dayHours', 'dayHours', parseFloat], ['parkMin', 'parkMin', parseInt]].forEach(([id, key, fn]) => {
+  $(id).addEventListener('input', e => { S[key] = fn(e.target.value); syncControls(); });
+  $(id).addEventListener('change', () => { saveSettings(); recompute(); });
+});
+$('skipVisited').addEventListener('change', e => { S.skipVisited = e.target.checked; saveSettings(); recompute(); });
+$('resetHome').addEventListener('click', () => setHome({ ...DEFAULT_HOME }));
+$('useLoc').addEventListener('click', () => {
+  if (!navigator.geolocation) return alert('Location is not available in this browser.');
+  navigator.geolocation.getCurrentPosition(
+    pos => setHome({ lat: +pos.coords.latitude.toFixed(4), lng: +pos.coords.longitude.toFixed(4), name: 'My location' }),
+    err => alert('Couldn’t get your location' + (err && err.message ? ': ' + err.message : '.')),
+    { timeout: 10000 });
+});
+$('printBtn').addEventListener('click', () => window.print());
+
+syncControls();
+recompute(0);
+</script>
+<!-- razors-edge-home: floating link back to the Razor's Edge hub. Identical in every app; update them together. -->
+<a id="re-home" href="index.html" aria-label="Back to Razor's Edge" title="Razor's Edge">
+  <img src="razor-icon-180.png" alt="" width="26" height="26" onerror="this.onerror=null;this.src='https://razors-edge.xyz/razor-icon-180.png'">
+  <span>Razor's Edge</span>
+</a>
+<style>
+  #re-home {
+    position: fixed; z-index: 2147483000;
+    top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px));
+    display: flex; align-items: center; gap: 0; box-sizing: border-box;
+    height: 38px; margin: 0; padding: 5px;
+    border-radius: 11px; border: 1px solid rgba(216,227,238,.18);
+    background: rgba(11,13,16,.72);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: 0 4px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+    color: #d8e3ee; text-decoration: none;
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em;
+    opacity: .85; -webkit-tap-highlight-color: transparent;
+    transition: opacity .2s, transform .25s ease, gap .25s ease, padding .25s ease, background .2s;
+  }
+  #re-home img { display: block; flex: none; width: 26px; height: 26px; margin: 0; border-radius: 7px; }
+  #re-home span { display: block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .25s ease, opacity .2s; }
+  @media (hover: hover) {
+    #re-home:hover { opacity: 1; gap: 8px; padding-right: 12px; background: rgba(11,13,16,.9); }
+    #re-home:hover span { max-width: 120px; opacity: 1; }
+  }
+  #re-home:focus-visible { opacity: 1; gap: 8px; padding-right: 12px; outline: 2px solid #9fb3c6; outline-offset: 2px; }
+  #re-home:focus-visible span { max-width: 120px; opacity: 1; }
+  #re-home:active { transform: scale(.94); }
+  /* Tucks away while scrolling down, returns on scroll up. */
+  #re-home.re-tuck { transform: translateY(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { #re-home, #re-home span { transition: none; } }
+  @media print { #re-home { display: none; } }
+</style>
+<script>
+  (function () {
+    var a = document.getElementById('re-home'), y = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var n = window.scrollY;
+      if (Math.abs(n - y) < 8) return;
+      a.classList.toggle('re-tuck', n > y && n > 80);
+      y = n;
+    }, { passive: true });
+  })();
+</script>
+<!-- /razors-edge-home -->
+</body>
+</html>

@@ -49,9 +49,10 @@
     clip-path: polygon(0 100%,0 70%,6% 45%,11% 62%,18% 30%,25% 58%,31% 40%,38% 66%,46% 28%,53% 55%,60% 38%,67% 62%,74% 34%,81% 56%,88% 40%,94% 60%,100% 46%,100% 100%);
     opacity: 1;
   }
-  .head-inner { max-width: 1400px; margin: 0 auto; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; padding-bottom: 34px; position: relative; z-index: 1; }
-  .back-link { color: #b9c8bb; text-decoration: none; font-size: .78rem; letter-spacing: .06em; }
-  .back-link:hover { color: #fff; }
+  .head-inner { max-width: 1400px; margin: 0 auto; padding-left: 48px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; padding-bottom: 34px; position: relative; z-index: 1; }
+  .trip-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; background: var(--gold); color: #1c2a22; text-decoration: none; font-weight: 700; font-size: .86rem; padding: 7px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .trip-link:hover { background: #f0b83a; }
+  @media (max-width: 600px) { .head-inner { padding-left: 0; padding-top: 34px; } }
   .titles { flex: 1 1 420px; }
   .eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin: 10px 0 4px; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.1; font-weight: 700; }
@@ -186,7 +187,7 @@
 
   /* ---------- Print: a clean paper checklist ---------- */
   @media print {
-    header::after, .regions, .map-wrap, .controls, .pin, .foot, .more { display: none !important; }
+    header::after, .regions, .trip-link, #re-home, .map-wrap, .controls, .pin, .foot, .more { display: none !important; }
     header { background: none; color: #000; padding: 0 0 8px; }
     .tagline, .pstats, .ring .num span { color: #333; }
     .ring { display: none; }
@@ -206,10 +207,10 @@
 <header>
   <div class="head-inner">
     <div class="titles">
-      <a class="back-link" href="index.html">← All apps</a>
       <p class="eyebrow">Keystone State · Map &amp; Checklist</p>
       <h1>Pennsylvania State Parks</h1>
       <p class="tagline">Every state park in Pennsylvania on one detailed map. Tap a pin for highlights and directions, and check parks off as you visit them.</p>
+      <a class="trip-link" href="pa-parks-road-trip.html">🚗 Plan the route to visit them all →</a>
     </div>
     <div class="progress">
       <div class="ring" aria-hidden="true">
@@ -774,5 +775,51 @@ renderStats();
 renderList();
 PARKS.forEach(p => markers[p.key].setZIndexOffset(isDone(p) ? 500 : 0));
 </script>
+<!-- razors-edge-home: floating link back to the Razor's Edge hub. Identical in every app; update them together. -->
+<a id="re-home" href="index.html" aria-label="Back to Razor's Edge" title="Razor's Edge">
+  <img src="razor-icon-180.png" alt="" width="26" height="26" onerror="this.onerror=null;this.src='https://razors-edge.xyz/razor-icon-180.png'">
+  <span>Razor's Edge</span>
+</a>
+<style>
+  #re-home {
+    position: fixed; z-index: 2147483000;
+    top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px));
+    display: flex; align-items: center; gap: 0; box-sizing: border-box;
+    height: 38px; margin: 0; padding: 5px;
+    border-radius: 11px; border: 1px solid rgba(216,227,238,.18);
+    background: rgba(11,13,16,.72);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: 0 4px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+    color: #d8e3ee; text-decoration: none;
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em;
+    opacity: .85; -webkit-tap-highlight-color: transparent;
+    transition: opacity .2s, transform .25s ease, gap .25s ease, padding .25s ease, background .2s;
+  }
+  #re-home img { display: block; flex: none; width: 26px; height: 26px; margin: 0; border-radius: 7px; }
+  #re-home span { display: block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .25s ease, opacity .2s; }
+  @media (hover: hover) {
+    #re-home:hover { opacity: 1; gap: 8px; padding-right: 12px; background: rgba(11,13,16,.9); }
+    #re-home:hover span { max-width: 120px; opacity: 1; }
+  }
+  #re-home:focus-visible { opacity: 1; gap: 8px; padding-right: 12px; outline: 2px solid #9fb3c6; outline-offset: 2px; }
+  #re-home:focus-visible span { max-width: 120px; opacity: 1; }
+  #re-home:active { transform: scale(.94); }
+  /* Tucks away while scrolling down, returns on scroll up. */
+  #re-home.re-tuck { transform: translateY(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { #re-home, #re-home span { transition: none; } }
+  @media print { #re-home { display: none; } }
+</style>
+<script>
+  (function () {
+    var a = document.getElementById('re-home'), y = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var n = window.scrollY;
+      if (Math.abs(n - y) < 8) return;
+      a.classList.toggle('re-tuck', n > y && n > 80);
+      y = n;
+    }, { passive: true });
+  })();
+</script>
+<!-- /razors-edge-home -->
 </body>
 </html>
