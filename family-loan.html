@@ -781,6 +781,25 @@
         </div>
       </div>
     </div>
+    <div class="section-header" style="margin-top:2rem">
+      <h2 class="section-title display">Interest Over Time</h2>
+      <span class="section-meta">Charged vs. paid to date</span>
+    </div>
+    <div class="chart-box">
+      <div class="chart-canvas-wrap">
+        <canvas id="interest-chart"></canvas>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item">
+          <div class="legend-line"></div>
+          Total interest charged
+        </div>
+        <div class="legend-item">
+          <div class="legend-dashed"></div>
+          Interest paid (the gap is interest still owed)
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Rate History -->
@@ -987,6 +1006,7 @@ let config = {
 let payments      = [];
 let chartInst     = null;
 let rateChartInst = null;
+let interestChartInst = null;
 let ready         = 0;   // increments to 2 once both listeners have fired
 
 // ── Helpers ─────────────────────────────────────────────────────────
@@ -1179,19 +1199,16 @@ function computeChartData() {
   const end   = new Date(today + 'T12:00:00');
   if (end < start) return [];
 
+  // One point per day, so accrual and each payment's drop are both visible
   const checkpoints = [];
-  let cursor = new Date(start);
-  checkpoints.push(new Date(cursor));
-  while (cursor < end) {
-    cursor.setMonth(cursor.getMonth() + 1);
-    checkpoints.push(cursor > end ? new Date(end) : new Date(cursor));
+  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    checkpoints.push(new Date(d));
   }
-  const last = checkpoints[checkpoints.length - 1].toISOString().split('T')[0];
-  if (last !== today) checkpoints.push(new Date(end));
 
   const result  = [];
   let principal = config.principal;
   let accrued   = 0;
+  let intPaid   = 0;
   let lastDate  = config.startDate;
   let pi        = 0;
 
@@ -1210,6 +1227,7 @@ function computeChartData() {
       } else {
         const toInt = Math.min(amt, accrued);
         accrued -= toInt;
+        intPaid += toInt;
         const over = amt - toInt;
         if (over > 0) principal = Math.max(0, principal - over);
       }
@@ -1220,9 +1238,11 @@ function computeChartData() {
     lastDate = cpStr;
 
     result.push({
-      label:     cp.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+      label:     fmtDate(cpStr),
       principal: Math.round(principal * 100) / 100,
       balance:   Math.round((principal + accrued) * 100) / 100,
+      charged:   Math.round((intPaid + accrued) * 100) / 100,
+      intPaid:   Math.round(intPaid * 100) / 100,
     });
   }
 
@@ -1446,6 +1466,7 @@ function render() {
   } else {
     chartSec.style.display = 'none';
     if (chartInst) { chartInst.destroy(); chartInst = null; }
+    if (interestChartInst) { interestChartInst.destroy(); interestChartInst = null; }
   }
 
   // Payment count + empty state
@@ -1497,34 +1518,52 @@ function render() {
 }
 
 function renderChart(data) {
-  const ctx = document.getElementById('loan-chart').getContext('2d');
-  if (chartInst) { chartInst.destroy(); chartInst = null; }
+  if (chartInst) chartInst.destroy();
+  chartInst = makeLineChart('loan-chart', data,
+    { label: 'Total Owed', key: 'balance' },
+    { label: 'Principal',  key: 'principal' });
 
-  chartInst = new Chart(ctx, {
+  if (interestChartInst) interestChartInst.destroy();
+  interestChartInst = makeLineChart('interest-chart', data,
+    { label: 'Interest Charged', key: 'charged' },
+    { label: 'Interest Paid',    key: 'intPaid' });
+}
+
+// Axis labels in whole dollars, or cents when gridlines are under $1 apart
+function fmtAxis$(v, _i, ticks) {
+  const step   = ticks.length > 1 ? Math.abs(ticks[1].value - ticks[0].value) : 1;
+  const digits = step < 1 ? 2 : 0;
+  return '$' + v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function makeLineChart(canvasId, data, solid, dashed) {
+  const ctx = document.getElementById(canvasId).getContext('2d');
+
+  return new Chart(ctx, {
     type: 'line',
     data: {
       labels: data.map(d => d.label),
       datasets: [
         {
-          label: 'Total Owed',
-          data: data.map(d => d.balance),
+          label: solid.label,
+          data: data.map(d => d[solid.key]),
           borderColor: '#1c1917',
           borderWidth: 2,
           backgroundColor: 'rgba(28,25,23,0.07)',
           fill: true,
-          tension: 0.2,
+          tension: 0,
           pointRadius: 0,
           pointHoverRadius: 4,
         },
         {
-          label: 'Principal',
-          data: data.map(d => d.principal),
+          label: dashed.label,
+          data: data.map(d => d[dashed.key]),
           borderColor: '#a16207',
           borderWidth: 2,
           borderDash: [4, 4],
           backgroundColor: 'rgba(161,98,7,0.05)',
           fill: true,
-          tension: 0.2,
+          tension: 0,
           pointRadius: 0,
           pointHoverRadius: 4,
         },
@@ -1533,6 +1572,7 @@ function renderChart(data) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -1550,14 +1590,15 @@ function renderChart(data) {
         x: {
           grid: { display: false },
           border: { color: '#d6d3d1' },
-          ticks: { color: '#78716c', font: { size: 11 }, maxTicksLimit: 12 },
+          ticks: { color: '#78716c', font: { size: 11 }, maxTicksLimit: 8, maxRotation: 0, autoSkipPadding: 16 },
         },
         y: {
           grid: { color: '#e7e5e4' },
           border: { display: false },
           ticks: {
             color: '#78716c', font: { size: 11 },
-            callback: v => `$${(v / 1000).toFixed(0)}k`,
+            maxTicksLimit: 8,
+            callback: fmtAxis$,
           },
         },
       },
