@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 64 · Sharp Discovery Tours</title>
+<meta name="description" content="The 64: every U.S. national park, in the order I reached them. A personal quest, from Sharp Discovery Tours.">
+<link rel="icon" type="image/svg+xml" href="sdt-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="sdt-icon-32.png">
+<link rel="apple-touch-icon" href="sdt-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #12283a;
+  --ink-2: #3c5163;
+  --ink-3: #56687a;
+  --brass-ink: #8a5f1f;
+  --navy: #0e2436;
+  --navy-2: #163650;
+  --sand: #f7f2e9;
+  --sand-2: #efe6d6;
+  --paper: #ffffff;
+  --brass: #b9853a;
+  --brass-2: #d9a95c;
+  --pine: #2f5d48;
+  --line: rgba(18, 40, 58, .12);
+  --shadow: 0 1px 2px rgba(14,36,54,.06), 0 8px 28px rgba(14,36,54,.08);
+  --shadow-lg: 0 2px 6px rgba(14,36,54,.08), 0 24px 60px rgba(14,36,54,.16);
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+  --wrap: 1180px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--sand); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+.eyebrow { font: 600 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--brass-ink); }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.12; margin: 0; letter-spacing: -.01em; }
+.section { padding: 88px 0; }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 40px; flex-wrap: wrap; }
+.section-head h2 { font-size: clamp(30px, 4vw, 44px); margin-top: 12px; }
+.section-head p { max-width: 460px; margin: 0; color: var(--ink-2); }
+
+/* ---------- Nav ---------- */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .3s, box-shadow .3s, color .3s; color: #fff; background: linear-gradient(180deg, rgba(14,36,54,.55), rgba(14,36,54,0)); text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.nav.solid { background: rgba(247, 242, 233, .92); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); box-shadow: 0 1px 0 var(--line); color: var(--ink); text-shadow: none; }
+.nav-inner { max-width: var(--wrap); margin: 0 auto; padding: 14px 24px 14px 72px; display: flex; align-items: center; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
+.brand-mark { width: 34px; height: 34px; flex: none; }
+.brand-name { font: 600 19px/1 var(--serif); letter-spacing: .01em; }
+.brand-name small { display: block; font: 600 9.5px/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; opacity: .7; margin-top: 4px; }
+.nav-links { display: flex; gap: 26px; }
+.nav-links a { text-decoration: none; font-size: 14px; font-weight: 500; opacity: .85; }
+.nav-links a:hover { opacity: 1; }
+.nav-cta { text-decoration: none; font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: 999px; background: var(--brass); color: #fff; display: inline-flex; align-items: center; gap: 8px; text-shadow: none; }
+.menu-btn { display: none; background: none; border: 0; color: inherit; padding: 6px; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; min-height: min(80vh, 760px); min-height: min(80svh, 760px); display: flex; align-items: end; color: #fff; overflow: hidden; background: var(--navy); }
+.hero-art { position: absolute; inset: 0; }
+.hero-art img { width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,36,54,.62) 0%, rgba(14,36,54,.3) 55%, rgba(14,36,54,0) 85%), linear-gradient(180deg, rgba(14,36,54,.45) 0%, rgba(14,36,54,.15) 30%, rgba(14,36,54,.5) 55%, rgba(14,36,54,.92) 100%); }
+.hero-content { position: relative; z-index: 2; width: 100%; padding-bottom: 64px; }
+.hero h1 { font-size: clamp(44px, 7vw, 92px); max-width: 900px; margin: 16px 0 18px; text-shadow: 0 2px 18px rgba(8,20,32,.55), 0 1px 3px rgba(8,20,32,.5); }
+.hero h1 em { font-style: italic; font-weight: 400; color: #f4cb85; }
+.hero p.lead { font-size: clamp(17px, 1.6vw, 20px); max-width: 580px; margin: 0 0 30px; text-shadow: 0 1px 10px rgba(8,20,32,.7), 0 1px 2px rgba(8,20,32,.6); }
+.hero .eyebrow { color: #f4cb85; text-shadow: 0 1px 6px rgba(8,20,32,.7); }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; transition: transform .15s, background .2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--brass); color: #fff; }
+.btn-primary:hover { background: #a6752f; }
+.btn-ghost { border-color: rgba(255,255,255,.75); color: #fff; background: rgba(14,36,54,.25); }
+.btn-ghost:hover { background: rgba(255,255,255,.1); }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.stats { position: relative; z-index: 3; margin-top: -1px; background: var(--navy); color: #fff; }
+.stats .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 28px 20px; border-left: 1px solid rgba(255,255,255,.1); }
+.stat:first-child { border-left: 0; }
+.stat b { display: block; font: 600 34px/1 var(--serif); color: var(--brass-2); }
+.stat b small { font-size: 18px; color: rgba(255,255,255,.55); margin-left: 2px; }
+.stat span { font-size: 13px; opacity: .9; letter-spacing: .04em; }
+.progress { height: 6px; background: rgba(255,255,255,.1); }
+.progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--brass), var(--brass-2)); transition: width 1s ease; }
+
+/* ---------- The board (64 tiles) ---------- */
+.board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+.tile { position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px dashed rgba(18,40,58,.28); background: transparent; color: var(--ink-3); padding: 8px 9px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; text-decoration: none; overflow: hidden; font: inherit; transition: transform .2s, box-shadow .2s; }
+.tile .tn { font: 600 13px/1 var(--serif); opacity: .7; }
+.tile .tname { font: 600 12px/1.15 var(--sans); }
+.tile .tname { display: block; }
+.tile .tst { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin-top: 2px; }
+.tile.done { border: 0; background: var(--navy); color: #fff; box-shadow: var(--shadow); }
+.tile.done .tn { color: var(--brass-2); opacity: 1; font-size: 18px; }
+.tile.done:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.tile.done.has-img { background-size: cover; background-position: center; }
+.tile.done.has-img::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,36,54,.35), rgba(14,36,54,.88)); }
+.tile.done.has-img > * { position: relative; }
+.tile.planned { border: 2px solid var(--brass); background: rgba(185,133,58,.08); color: var(--brass-ink); }
+.tile.planned .tn { opacity: 1; }
+.tile.planned:hover { transform: translateY(-3px); }
+.board-legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: var(--ink-3); }
+.board-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+
+/* ---------- Timeline ---------- */
+.timeline-sec { background: var(--sand-2); }
+.tl { position: relative; list-style: none; margin: 0; padding: 0; }
+.tl::before { content: ""; position: absolute; left: 35px; top: 10px; bottom: 10px; width: 2px; background: rgba(18,40,58,.14); }
+.year-mark { position: relative; padding: 8px 0 18px 88px; font: 600 28px/1 var(--serif); color: var(--brass-ink); }
+.year-mark::before { content: ""; position: absolute; left: 30px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--sand-2); box-shadow: 0 0 0 2px var(--brass); }
+.year-mark + .visit, .visit + .visit { margin-top: 0; }
+.visit { position: relative; display: grid; grid-template-columns: 72px 1fr; gap: 16px; padding-bottom: 28px; scroll-margin-top: 90px; }
+.vnum { position: relative; z-index: 1; width: 72px; height: 72px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; align-content: center; box-shadow: 0 0 0 6px var(--sand-2); }
+.vnum small { font: 600 9px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
+.vnum b { font: 600 26px/1 var(--serif); color: var(--brass-2); margin-top: 3px; }
+.visit.repeat .vnum { background: var(--paper); color: var(--ink-3); box-shadow: 0 0 0 6px var(--sand-2), inset 0 0 0 2px var(--line); }
+.visit.first .vcard { box-shadow: var(--shadow), inset 0 0 0 2px var(--brass); }
+.visit.planned .vcard { outline: 2px dashed var(--brass); outline-offset: -2px; }
+.vtag { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; background: var(--sand); color: var(--ink-2); }
+.visit.first .vtag.vof { background: var(--brass); color: #fff; }
+.visit.planned .vtag.vof { background: rgba(185,133,58,.14); color: var(--brass-ink); }
+.tl-legend { display: flex; gap: 20px; flex-wrap: wrap; margin: -20px 0 32px; font-size: 13px; color: var(--ink-3); }
+.tl-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 7px; vertical-align: -2px; background: var(--paper); }
+.visit.repeat .vnum b { font-size: 18px; color: var(--brass-ink); }
+.visit.planned .vnum { background: var(--paper); color: var(--brass-ink); box-shadow: 0 0 0 6px var(--sand-2), inset 0 0 0 2px var(--brass); }
+.visit.planned .vnum b { color: var(--brass-ink); }
+.vcard { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+.vcard-body { padding: 22px 26px 24px; }
+.vmeta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--ink-3); }
+.vmeta .vdate { font-weight: 600; color: var(--brass-ink); }
+.vmeta .vstate { letter-spacing: .1em; text-transform: uppercase; font-size: 11.5px; font-weight: 600; }
+.vcard h3 { font-size: clamp(24px, 2.6vw, 30px); margin: 6px 0 4px; }
+.vcard .vtitle { font: italic 400 17px/1.4 var(--serif); color: var(--ink-2); margin: 0 0 6px; }
+.vcard .notes p { margin: 10px 0 0; color: var(--ink-2); }
+.vcard .notes:empty { display: none; }
+.vcard .soon { margin: 10px 0 0; font-size: 14px; color: var(--ink-3); font-style: italic; }
+.with { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.with > span:first-child { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-right: 4px; }
+.who { font-size: 13px; padding: 4px 11px; border-radius: 999px; background: var(--sand); color: var(--ink-2); font-weight: 500; }
+.vlinks { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
+.vlinks a { font-size: 14px; font-weight: 600; color: var(--brass-ink); text-decoration: none; }
+.vlinks a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vphotos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 26px 26px; }
+.vphotos.n1 { grid-template-columns: 1fr; }
+.vphotos.n1 .shot { aspect-ratio: 16 / 9; }
+.vphotos.n2 { grid-template-columns: repeat(2, 1fr); }
+.vphotos.n3 { grid-template-columns: repeat(3, 1fr); }
+.shot { position: relative; display: block; padding: 0; border: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 1; background: var(--sand-2); cursor: zoom-in; font: inherit; }
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+.shot:hover img { transform: scale(1.04); }
+.shot:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.shot .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 10px 8px; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: #fff; text-align: left; background: linear-gradient(rgba(8,20,32,0), rgba(8,20,32,.78)); }
+.tl-empty { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 40px; text-align: center; color: var(--ink-2); }
+.tl-empty h3 { font-size: 26px; margin-bottom: 8px; color: var(--ink); }
+.sort-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 9px 16px; border-radius: 999px; font: 500 14px/1.2 var(--sans); }
+.sort-btn b { font-weight: 600; }
+.who.on { background: var(--brass); color: #fff; }
+.tl-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.who-filter { position: relative; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 0 14px 0 16px; border-radius: 999px; font: 500 14px/1.2 var(--sans); }
+.who-filter span { color: var(--ink); }
+.who-filter select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: 600 14px/1.2 var(--sans); color: var(--ink); padding: 9px 20px 9px 0; cursor: pointer; }
+.who-filter select:focus { outline: none; }
+.who-filter:focus-within { box-shadow: 0 0 0 2px var(--brass); }
+.who-filter svg { position: absolute; right: 14px; pointer-events: none; }
+.who-filter.active { border-color: var(--brass); background: rgba(185,133,58,.1); }
+.filter-note { margin: -16px 0 28px; font-size: 14px; color: var(--ink-2); }
+.filter-note button { border: 0; background: none; color: var(--brass-ink); font: 600 14px/1 var(--sans); text-decoration: underline; cursor: pointer; padding: 0; margin-left: 6px; }
+
+/* Timeline cards open the visit */
+.vcard { position: relative; transition: transform .2s, box-shadow .2s; }
+.vcard:hover { transform: translateY(-2px); }
+.vcard h3 a { text-decoration: none; }
+.vcard h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.vcard h3 a:focus-visible { outline: none; }
+.vcard:focus-within { outline: 3px solid var(--brass); outline-offset: 3px; }
+.vcard .teaser { margin: 10px 0 0; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vopen { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--brass-ink); }
+.vcard:hover .vopen { text-decoration: underline; text-underline-offset: 3px; }
+.vstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 26px 24px; }
+.vstrip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+
+/* ---------- Visit detail ---------- */
+.detail { position: fixed; inset: 0; z-index: 100; background: var(--sand); overflow-y: auto; display: none; }
+.detail.open { display: block; animation: rise .35s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+body.locked { overflow: hidden; }
+.close-btn[hidden] { display: none; }
+.close-btn { position: fixed; top: 14px; right: 18px; z-index: 110; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--ink); box-shadow: var(--shadow); display: grid; place-items: center; }
+.d-hero { position: relative; height: min(56vh, 560px); min-height: 380px; color: #fff; display: flex; align-items: end; overflow: hidden; background: radial-gradient(120% 90% at 85% 10%, #2a5470 0%, var(--navy-2) 40%, var(--navy) 100%); }
+.d-hero > .art { position: absolute; inset: 0; }
+.d-hero > .art img { width: 100%; height: 100%; object-fit: cover; }
+.d-hero > .big-n { position: absolute; right: 4%; bottom: -6%; font: 700 clamp(200px, 34vw, 420px)/1 var(--serif); color: rgba(217,169,92,.13); letter-spacing: -.04em; pointer-events: none; }
+.d-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,36,54,.5) 0%, rgba(14,36,54,.15) 60%, rgba(14,36,54,0) 90%), linear-gradient(180deg, rgba(14,36,54,.3), rgba(14,36,54,.05) 35%, rgba(14,36,54,.88)); }
+.d-hero .wrap { position: relative; z-index: 2; width: 100%; padding-bottom: 56px; }
+.d-hero .eyebrow { color: #f4cb85; text-shadow: 0 1px 6px rgba(8,20,32,.8); }
+.d-hero h1 { font-size: clamp(38px, 6vw, 72px); margin: 14px 0 10px; text-shadow: 0 2px 16px rgba(8,20,32,.55); }
+.d-hero p { font: italic 400 clamp(18px, 2vw, 22px)/1.4 var(--serif); max-width: 640px; margin: 0; text-shadow: 0 1px 10px rgba(8,20,32,.7); }
+.d-facts { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; margin-top: -40px; position: relative; z-index: 3; overflow: hidden; }
+.d-fact { padding: 22px 24px; border-left: 1px solid var(--line); min-width: 0; }
+.d-fact:first-child { border-left: 0; background: var(--navy); color: #fff; }
+.d-fact span { display: block; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.d-fact b { font: 600 18px/1.25 var(--serif); }
+.d-fact:first-child span { color: rgba(255,255,255,.65); }
+.d-fact:first-child b { font-size: 30px; color: var(--brass-2); line-height: 1.05; }
+.d-body { display: grid; grid-template-columns: 1fr 330px; gap: 56px; padding: 60px 0 96px; }
+.d-body > * { min-width: 0; }
+.d-body section + section { margin-top: 52px; }
+.d-body h2 { font-size: 30px; margin: 12px 0 18px; }
+.d-prose p { font-size: 17px; color: var(--ink-2); margin: 0 0 1em; }
+.d-prose p:first-child::first-letter { font-family: var(--serif); float: left; font-size: 64px; line-height: .9; padding: 6px 10px 0 0; color: var(--brass); }
+.d-empty { border: 2px dashed rgba(18,40,58,.18); border-radius: var(--radius); padding: 26px; margin: 0; color: var(--ink-3); font-style: italic; }
+.d-who { display: flex; gap: 10px; flex-wrap: wrap; }
+.d-who span { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow); font-weight: 600; }
+.d-who span i { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: var(--brass-2); display: grid; place-items: center; font: 600 14px/1 var(--serif); font-style: normal; }
+.d-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.d-gallery > .shot:first-child { grid-column: span 2; grid-row: span 2; }
+.d-gallery.n1 { grid-template-columns: 1fr; }
+.d-gallery.n1 > .shot { aspect-ratio: 3 / 2; grid-column: auto; grid-row: auto; }
+.d-gallery.n2 { grid-template-columns: repeat(2, 1fr); }
+.d-gallery.n2 > .shot:first-child { grid-column: auto; grid-row: auto; }
+.d-gallery .ph { aspect-ratio: 1; border: 2px dashed rgba(18,40,58,.18); border-radius: 10px; display: grid; place-items: center; color: var(--ink-3); font-size: 14px; font-style: italic; }
+.d-gallery .ph:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.d-card { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px; }
+.d-card + .d-card { margin-top: 20px; }
+.d-card h3 { font-size: 20px; margin-bottom: 14px; }
+.d-visits { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.d-visits a { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 12px; border-radius: 8px; text-decoration: none; font-size: 15px; color: var(--ink-2); }
+.d-visits a:hover { background: var(--sand); }
+.d-visits a.on { background: var(--navy); color: #fff; }
+.d-visits a b { font-weight: 600; }
+.d-visits a small { font-size: 12px; opacity: .7; }
+.d-card .btn { width: 100%; justify-content: center; }
+.btn-dark { background: var(--navy); color: #fff; }
+.d-card .btn + .btn { margin-top: 10px; }
+.d-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+.d-nav a { display: block; padding: 12px 14px; border-radius: 10px; background: var(--sand); text-decoration: none; min-width: 0; }
+.d-nav a:hover { background: var(--sand-2); }
+.d-nav a.nx { text-align: right; grid-column: 2; }
+.d-nav small { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.d-nav b { display: block; font: 600 15px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 2px 0; }
+.d-nav span { font-size: 12px; color: var(--brass-ink); font-weight: 600; }
+
+/* ---------- Still to go ---------- */
+.togo { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.togo-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px; background: var(--paper); border-radius: 10px; box-shadow: var(--shadow); text-decoration: none; }
+.togo-item b { font: 600 16px/1.25 var(--serif); }
+.togo-item span { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.togo-item.planned { box-shadow: inset 0 0 0 2px var(--brass); }
+.togo-item.planned span { color: var(--brass-ink); }
+.togo-done { padding: 36px; text-align: center; background: var(--navy); color: #fff; border-radius: var(--radius); }
+.togo-done b { display: block; font: 600 32px/1.1 var(--serif); color: var(--brass-2); margin-bottom: 6px; }
+
+/* ---------- Lightbox ---------- */
+.lightbox { position: fixed; inset: 0; z-index: 130; background: rgba(6,12,20,.95); display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; }
+.lightbox[hidden] { display: none; }
+.lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 0; min-width: 0; }
+.lightbox img { max-width: 100%; max-height: calc(100vh - 120px); max-height: calc(100svh - 120px); object-fit: contain; border-radius: 6px; }
+.lightbox figcaption { color: #fff; font-size: 15px; display: flex; gap: 14px; align-items: baseline; text-align: center; padding: 0 12px; }
+.lightbox figcaption span:last-child { opacity: .6; font-size: 13px; white-space: nowrap; }
+.lb-btn { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; justify-self: center; display: grid; place-items: center; }
+.lb-btn:hover { background: rgba(255,255,255,.26); }
+.lb-close { position: absolute; top: 14px; right: 14px; font-size: 22px; }
+
+/* ---------- Footer ---------- */
+footer { background: var(--navy); color: rgba(255,255,255,.7); padding: 56px 0 40px; font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+footer .brand { color: #fff; margin: 0; }
+footer a { color: rgba(255,255,255,.8); text-decoration: none; }
+footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  .d-body { grid-template-columns: 1fr; gap: 40px; }
+  .board { grid-template-columns: repeat(6, 1fr); }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  .section { padding: 60px 0; }
+  .nav-inner { padding: 12px 16px 12px 62px; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--sand); color: var(--ink); box-shadow: 0 10px 30px rgba(0,0,0,.12); text-shadow: none; }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 14px 20px; border-top: 1px solid var(--line); }
+  .menu-btn { display: block; }
+  .nav-cta { display: none; }
+  .brand-name { font-size: 17px; white-space: nowrap; }
+  .brand-name small { display: none; }
+  .hero-content { padding-bottom: 44px; }
+  .stats .wrap { grid-template-columns: repeat(2, 1fr); }
+  .stat { padding: 20px 16px; }
+  .stat:nth-child(3) { border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.1); }
+  .stat b { font-size: 28px; }
+  .board { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tile { padding: 6px 7px; }
+  .tile .tname { font-size: 11px; }
+  .tl::before { left: 23px; }
+  .year-mark { padding-left: 62px; font-size: 24px; }
+  .year-mark::before { left: 18px; }
+  .visit { grid-template-columns: 48px 1fr; gap: 12px; }
+  .vnum { width: 48px; height: 48px; box-shadow: 0 0 0 4px var(--sand-2); }
+  .vnum small { display: none; }
+  .vnum b { font-size: 20px; margin: 0; }
+  .vcard-body { padding: 18px 18px 20px; }
+  .vphotos { grid-template-columns: repeat(2, 1fr); padding: 0 18px 18px; }
+  .vphotos.n3 { grid-template-columns: repeat(2, 1fr); }
+  .vphotos.n3 .shot:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .vstrip { padding: 0 18px 18px; }
+  .d-facts { grid-template-columns: 1fr 1fr; margin-top: -28px; }
+  .d-fact { padding: 16px 18px; }
+  .d-fact:first-child { grid-column: 1 / -1; }
+  .d-fact:nth-child(n+2) { border-top: 1px solid var(--line); }
+  .d-fact:nth-child(2), .d-fact:nth-child(4) { border-left: 0; }
+  .d-hero .wrap { padding-bottom: 46px; }
+  .d-body { padding: 44px 0 90px; }
+  .close-btn { top: auto; bottom: 18px; right: 18px; }
+  .lightbox { grid-template-columns: minmax(0, 1fr); }
+  .lightbox figure { padding: 64px 0 84px; }
+  .lb-prev, .lb-next { position: absolute; bottom: 20px; }
+  .lb-prev { left: 20px; } .lb-next { right: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="sharp-discovery-tours.html" aria-label="Back to Sharp Discovery Tours">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+        <path d="M20 5 L23.2 20 L20 35 L16.8 20 Z" fill="#b9853a"/>
+        <path d="M5 20 L20 17.4 L35 20 L20 22.6 Z" fill="currentColor" opacity=".8"/>
+        <circle cx="20" cy="20" r="2.3" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Sharp Discovery<small>Tours · The 64</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#board">The board</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#togo">Still to go</a>
+    </nav>
+    <a class="nav-cta" href="sharp-discovery-tours.html">← All journeys</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-art" id="heroArt"></div>
+    <div class="hero-content wrap">
+      <h1>The <em>64</em>.</h1>
+      <p class="lead">My quest to see every U.S. national park, from the first one to the last, in the order I got there. Who came along, what I saw, and a few pictures from each.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="#timeline">Start at park one
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="btn btn-ghost" href="#board">See all 64</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="wrap" id="stats"></div>
+    <div class="progress" aria-hidden="true"><i id="progressBar" style="width:0"></i></div>
+  </div>
+
+  <section class="section" id="board">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">The board</div>
+          <h2>All 64 at a glance</h2>
+        </div>
+        <p>Filled in, in order, as I reach them. Tap a park to jump to its story.</p>
+      </div>
+      <div class="board" id="boardGrid"></div>
+      <div class="board-legend">
+        <span><i style="background:var(--navy)"></i>Visited</span>
+        <span><i style="box-shadow:inset 0 0 0 2px var(--brass)"></i>Planned</span>
+        <span><i style="box-shadow:inset 0 0 0 1px rgba(18,40,58,.35)"></i>Still to go</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section timeline-sec" id="timeline">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">The timeline</div>
+          <h2>Park by park</h2>
+        </div>
+        <div class="tl-tools">
+          <label class="who-filter" id="whoWrap"><span>With:</span><select id="whoSel" aria-label="Filter visits by who came along"><option value="">Anyone</option></select>
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></label>
+          <button type="button" class="sort-btn" id="sortBtn" aria-live="polite"><span>Order:</span><b id="sortLbl">First visit first</b>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 2v10M1.5 9.5 4 12l2.5-2.5M10 12V2M7.5 4.5 10 2l2.5 2.5"/></svg></button>
+        </div>
+      </div>
+      <div class="tl-legend">
+        <span><i style="box-shadow:inset 0 0 0 2px var(--brass)"></i>First visit, with its place among the national parks that existed that year</span>
+        <span><i style="box-shadow:inset 0 0 0 1px var(--line)"></i>Return visit</span>
+      </div>
+      <p class="filter-note" id="filterNote" aria-live="polite" hidden></p>
+      <ol class="tl" id="tl"></ol>
+    </div>
+  </section>
+
+  <section class="section" id="togo">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Still to go</div>
+          <h2 id="togoHead">The ones that are left</h2>
+        </div>
+        <p>Every park I haven’t reached yet, A to Z.</p>
+      </div>
+      <div id="togoList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="sharp-discovery-tours.html">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+        <path d="M20 5 L23.2 20 L20 35 L16.8 20 Z" fill="#b9853a"/>
+        <path d="M5 20 L20 17.4 L35 20 L20 22.6 Z" fill="currentColor" opacity=".8"/>
+        <circle cx="20" cy="20" r="2.3" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Sharp Discovery<small>Tours</small></span>
+    </a>
+    <nav>
+      <a href="sharp-discovery-tours.html">Journeys</a>
+      <a href="#timeline">The 64</a>
+      <a href="index.html">Razor's Edge</a>
+    </nav>
+    <div>© 2015–<span id="year"></span> Sharp Discovery Tours</div>
+  </div>
+</footer>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div>
+<button class="close-btn" id="closeBtn" aria-label="Close" hidden>
+  <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg>
+</button>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button type="button" class="lb-btn lb-prev" aria-label="Previous photo">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption><span id="lbCap"></span><span id="lbCount"></span></figcaption></figure>
+  <button type="button" class="lb-btn lb-next" aria-label="Next photo">›</button>
+  <button type="button" class="lb-btn lb-close" aria-label="Close photo">✕</button>
+</div>
+
+<script>
+/* =====================================================================
+   YOUR VISITS: this is the only part you need to edit.
+
+   Add one entry per park visit, in any order. The page sorts them by
+   date and numbers them 1, 2, 3… on its own, oldest at the top.
+
+   {
+     park:   'zion',                 // id from the PARKS list below
+     date:   '2018-03-14',           // '2018', '2018-03' or '2018-03-14'
+     when:   'Spring break 2018',    // optional: how the date reads on the page
+     title:  'Snow on the Watchman', // optional one-line headline
+     with:   ['Mom', 'Dad', 'X'],    // who came along
+     notes:  ['When and how I got there…', 'What I saw…'],   // the blurb:
+                                     // one or more paragraphs
+     photos: [                       // optional, a few is plenty
+       { src: 'photos/64-parks/zion/01-narrows.jpg', caption: 'The Narrows' },
+     ],
+     cover:  0,                      // optional: which photo shows on the board
+     trip:   'grand-circle-2018',    // optional: links to a Sharp Discovery journey
+   },
+
+   Photos can live anywhere, including photos you already use on a
+   journey (e.g. 'photos/grand-circle-2018/02-narrows.jpg'). New ones go
+   in photos/64-parks/<park id>/. A "-sm.jpg" thumbnail beside a photo is
+   used when there is one; otherwise the full photo is shown.
+
+   Been to a park more than once? Add another entry with the same park.
+   The first one gets the number, the rest show as 2nd, 3rd… visits.
+
+   Every visit has its own page (click its card, or its tile on the
+   board) with the date, the blurb, who came along and the photos.
+
+   Planned but not yet visited: add  planned: true  and it shows as the
+   next one up instead of being counted.
+   ===================================================================== */
+const VISITS = [
+  { park: 'badlands', date: '1999', when: 'Summer 1999',
+    title: 'Where it all started',
+    with: ['Spence', 'Schweizer'],
+    notes: [
+      'Summer 1999: three of us, Spence, Schweizer and me, in a 1994 Ford Ranger with a stick shift, driving from Doylestown all the way to Missoula, Montana.',
+      'We made the most of the road: Chicago, Omaha, the Corn Palace in Mitchell, Mount Rushmore and the Little Bighorn battlefield. And in South Dakota, my first national park.',
+      'We had already seen a lot by then, but the rolling Badlands were captivating. Park number one.',
+    ] },
+  { park: 'n-cascades', date: '1999', when: 'Summer 1999',
+    title: 'Westbound from Missoula',
+    with: ['Spence', 'Schweizer', 'Ed'],
+    notes: [
+      'Same summer, next leg. After a stop in Missoula we picked up Ed, and the four of us headed west.',
+      'We mostly passed through the North Cascades, but saw some sights along the way, including Diablo Lake.',
+      'From there it was on into British Columbia and to Vancouver, before the guys dropped me off in Spokane to fly home.',
+    ],
+    photos: [
+      { src: 'photos/the-64/north-cascades-1999-highway.jpg', caption: 'On the road near North Cascades' },
+    ] },
+  { park: 'gateway-arch', date: '2001', when: 'Summer 2001',
+    title: 'The epic journey begins',
+    with: ['Dallas'],
+    notes: [
+      'Summer 2001, and the start of an epic: a 10,600-mile road trip over five weeks, from State College, Pennsylvania, across the country and back, with Dallas, hitting park after park along the way.',
+      'St. Louis was the first one on the way out, back when it was still the Jefferson National Expansion Memorial. We saw the Arch and the Mississippi riverfront before carrying on west to Kansas City.',
+    ],
+    photos: [
+      { src: 'photos/the-64/gateway-arch-2000-looking-up.jpg', caption: 'Looking up the Gateway Arch' },
+      { src: 'photos/the-64/gateway-arch-2000-me-leg.jpg', caption: 'Me under one leg of the Gateway Arch' },
+      { src: 'photos/the-64/gateway-arch-2000-skyline.jpg', caption: 'The Arch and the St. Louis skyline from across the Mississippi' },
+    ] },
+  { park: 'rocky-mtn', date: '2001', when: 'Summer 2001',
+    title: 'First look at the Rockies',
+    with: ['Dallas'],
+    notes: [
+      'From St. Louis we kept going west to Kansas City, across Kansas and into Denver, then up to Rocky Mountain: the first real western park of the trip.',
+      'We drove Trail Ridge Road, the main road over the park, camped inside the park and saw elk.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/rocky-mtn-2000-sign.jpg', caption: 'The Rocky Mountain National Park sign' },
+      { src: 'photos/the-64/rocky-mtn-2000-longs-peak.jpg', caption: 'Me at an overlook, with Longs Peak behind' },
+      { src: 'photos/the-64/rocky-mtn-2000-me-peaks.jpg', caption: 'Me looking out at the snowy peaks' },
+    ] },
+  { park: 'black-canyon', date: '2001', when: 'Summer 2001',
+    title: 'Swifts over the rim',
+    with: ['Dallas'],
+    notes: [
+      'We carried on through Colorado to the Black Canyon of the Gunnison, a national park for less than a year by then.',
+      'We went to the rim, where the swifts nesting in the canyon walls were flying everywhere, incredible to watch. The canyon surprised us with its beauty.',
+    ],
+    photos: [
+      { src: 'photos/the-64/black-canyon-2000-gorge.jpg', caption: 'Looking down into the Black Canyon of the Gunnison' },
+    ] },
+  { park: 'mesa-verde', date: '2001', when: 'Summer 2001',
+    title: 'Archeological wonder',
+    with: ['Dallas', 'Julia'],
+    notes: [
+      'We swung around to visit Julia in Durango, and she came with us to Mesa Verde.',
+      'The cliff dwellings were awesome to see from afar, and we went into one of them by ladder.',
+    ],
+    photos: [
+      { src: 'photos/the-64/mesa-verde-2000-cliff-dwelling.jpg', caption: 'Inside a cliff dwelling, above a kiva' },
+      { src: 'photos/the-64/mesa-verde-2000-spruce-tree-house.jpg', caption: 'Spruce Tree House tucked under the canyon rim' },
+      { src: 'photos/the-64/mesa-verde-2000-overlook.jpg', caption: 'Julia and me at the overlook across from Spruce Tree House' },
+      { src: 'photos/the-64/mesa-verde-2000-dallas-julia.jpg', caption: 'Dallas and Julia above Spruce Tree House' },
+    ] },
+  { park: 'arches', date: '2001', when: 'Summer 2001',
+    title: 'Utah begins the wow',
+    with: ['Dallas'],
+    notes: [
+      'Back to just the two of us. We stopped at Four Corners first, then drove up into Utah, where we promptly got pulled over as a couple of hippies. We were lucky to get away unscathed.',
+      'We carried on past Hole N” The Rock and up to Arches, where we hiked to Delicate Arch, Landscape Arch and others, and camped out.',
+    ],
+    photos: [
+      { src: 'photos/the-64/arches-2000-balanced-rock.jpg', caption: 'Balanced Rock, with the La Sal Mountains behind' },
+      { src: 'photos/the-64/arches-2000-la-sals.jpg', caption: 'The La Sal Mountains over the slickrock' },
+      { src: 'photos/the-64/arches-2000-delicate-arch.jpg', caption: 'Delicate Arch on the skyline from the viewpoint' },
+      { src: 'photos/the-64/arches-2000-arch-hiker.jpg', caption: 'A lone hiker dwarfed by an arch along the trail' },
+    ] },
+  { park: 'capitol-reef', date: '2001', when: 'Summer 2001',
+    title: 'Fruit from the orchards',
+    with: ['Dallas'],
+    notes: [
+      'We skipped Canyonlands that trip and took the main road west from Moab, Route 24 through Hanksville, to Capitol Reef.',
+      'We stayed in the Fruita campground and picked fruit from the old orchards, drove the Scenic Drive and saw the petroglyphs.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/capitol-reef-2000-sign.jpg', caption: 'The Capitol Reef sign' },
+      { src: 'photos/the-64/capitol-reef-2000-fruita.jpg', caption: 'Camp under the cliffs at Fruita' },
+      { src: 'photos/the-64/capitol-reef-2000-petroglyphs.jpg', caption: 'Petroglyphs along the Fremont River' },
+      { src: 'photos/the-64/capitol-reef-2000-rock-window.jpg', caption: 'Looking out through a hole in the sandstone' },
+    ] },
+  { park: 'bryce', date: '2001', when: 'Summer 2001',
+    title: 'The heart of my NPS passion',
+    with: ['Dallas'],
+    notes: [
+      'We drove over through Escalante, with the Grand Staircase memorable in the distance.',
+      'At Bryce we took in the amphitheater from above, then hiked down through Wall Street on the Navajo Loop. We did a few miles among the hoodoos and camped there that night.',
+    ],
+    photos: [
+      { src: 'photos/the-64/bryce-2000-amphitheater.jpg', caption: 'The Bryce Amphitheater' },
+      { src: 'photos/the-64/bryce-2000-hoodoos.jpg', caption: 'Hoodoos crowding the Bryce Amphitheater' },
+      { src: 'photos/the-64/bryce-2000-natural-bridge.jpg', caption: 'Natural Bridge, with the forest showing through' },
+    ] },
+  { park: 'zion', date: '2001', when: 'Summer 2001',
+    title: 'The day I got hooked',
+    with: ['Dallas'],
+    notes: [
+      'We came in through the tunnel and down the switchbacks into the canyon.',
+      'This was the trip that got me hooked. Zion was my tenth park, but it’s where I knew I wanted to see as many of them as I could.',
+      'The weather was perfect. Dallas and I were swimming in the Virgin River, a woman nearby was painting the magnificent formations of the canyon in watercolor, a hummingbird flew by us, and the sun was hitting the rocks in a way that was unmatchable beauty.',
+      'We hiked the Narrows that trip too, and camped in the Watchman Campground.',
+    ],
+    photos: [
+      { src: 'photos/the-64/zion-2000-canyon-walls.jpg', caption: 'The canyon walls at the mouth of Zion Canyon' },
+      { src: 'photos/the-64/zion-2000-cliffs-car.jpg', caption: 'Zion’s cliffs from the car window' },
+      { src: 'photos/the-64/zion-2000-virgin-river.jpg', caption: 'Cooling off in the Virgin River below the peaks' },
+    ] },
+  { park: 'grand-canyon', date: '2001', when: 'Summer 2001',
+    title: 'Sunset on the South Rim',
+    with: ['Dallas'],
+    notes: [
+      'From Zion we drove down and around to the South Rim, passing Lake Powell along the way.',
+      'We camped in the park and watched the sunset from the edge of the canyon.',
+    ],
+    photos: [
+      { src: 'photos/the-64/grand-canyon-2002.jpg', caption: 'The view from the South Rim' },
+      { src: 'photos/the-64/grand-canyon-2002-temples.jpg', caption: 'Buttes and temples in the late light from the South Rim' },
+      { src: 'photos/the-64/grand-canyon-north-rim-temples-wide.jpg', caption: 'Temples and buttes from the South Rim' },
+      { src: 'photos/the-64/grand-canyon-north-rim-wall.jpg', caption: 'The forested North Rim wall across the canyon' },
+    ] },
+  { park: 'joshua-tree', date: '2001', when: 'Summer 2001',
+    title: 'Under the granite rock',
+    with: ['Dallas'],
+    notes: [
+      'From the Grand Canyon we headed west through the Mojave Desert, and stopped to spell out our names in stones along a railroad embankment near the road.',
+      'At Joshua Tree we stayed in a campground among big granite boulders, visited Skull Rock and the Cholla Cactus Garden, and admired the distinctive Joshua trees.',
+    ],
+    photos: [
+      { src: 'photos/the-64/joshua-tree-2001-sunset.jpg', caption: 'Sunset over the desert hills, with a yucca in silhouette' },
+      { src: 'photos/the-64/joshua-tree-2001-campsite.jpg', caption: 'Me at our camp under a big granite boulder' },
+    ] },
+  { park: 'sequoia', date: '2001', when: 'Summer 2001',
+    title: 'Among the giants',
+    with: ['Dallas'],
+    notes: [
+      'From Joshua Tree we carried on to L.A., then Santa Monica and San Luis Obispo, before turning inland through Bakersfield to Sequoia.',
+      'The trees were mesmerizing. We stood under the General Sherman Tree, walked the path among the giants near the visitor center, and camped in the park.',
+    ],
+    photos: [
+      { src: 'photos/the-64/sequoia-2000-tree-hug.jpg', caption: 'Dallas giving a giant sequoia a hug at dusk' },
+    ] },
+  { park: 'kings-canyon', date: '2001', when: 'Summer 2001',
+    title: 'Through Ansel’s Lens',
+    with: ['Dallas'],
+    notes: [
+      'Next door to Sequoia, the same few days among the big trees. In Kings Canyon we saw the General Grant Tree.',
+    ],
+    photos: [
+      { src: 'photos/the-64/kings-canyon-2001-fog-peak.jpg', caption: 'A jagged peak in the fog above the canyon' },
+    ] },
+  { park: 'yosemite', date: '2001', when: 'Summer 2001',
+    title: 'Jumping off the bridge',
+    with: ['Dallas'],
+    notes: [
+      'After leaving Kings Canyon we came up through Fresno to Yosemite and camped in the Valley.',
+      'We saw all the major sights, El Capitan and the waterfalls, and went up to Glacier Point. We jumped into the river from the bridge, and took a lot of photos on film.',
+    ],
+    photos: [
+      { src: 'photos/the-64/yosemite-2000-bridalveil.jpg', caption: 'Bridalveil Fall blowing in the wind' },
+      { src: 'photos/the-64/yosemite-2000-tenaya-lake.jpg', caption: 'Tenaya Lake under a stormy sky on Tioga Road' },
+      { src: 'photos/the-64/yosemite-2000-merced-bridge.jpg', caption: 'Swimmers and jumpers at a bridge over the Merced River' },
+      { src: 'photos/the-64/yosemite-2000-merced-jump.jpg', caption: 'Dallas leaping into the Merced River while the bridge looks on' },
+    ] },
+  { park: 'lassen', date: '2001', when: 'Summer 2001',
+    title: 'Boiling mud',
+    with: ['Dallas'],
+    notes: [
+      'From Yosemite we crossed Tioga Pass to Lake Tahoe, then headed north to Lassen Volcanic.',
+      'We saw Lassen Peak and walked out to Bumpass Hell and its boiling mud pots, and camped in the park.',
+    ],
+    photos: [
+      { src: 'photos/the-64/lassen-2000-bumpass-hell.jpg', caption: 'Bumpass Hell under a storm sky' },
+      { src: 'photos/the-64/lassen-2000-steam-vents.jpg', caption: 'Steam pouring from the vents at Bumpass Hell' },
+    ] },
+  { park: 'redwood', date: '2001', when: 'Summer 2001',
+    title: 'Through a tree',
+    with: ['Dallas'],
+    notes: [
+      'Then it was on to the coast for the redwoods, with Mount Shasta somewhere along the way.',
+      'We drove through a tree, and hiked among the giants.',
+    ],
+    photos: [
+      { src: 'photos/the-64/redwood-2000-trunk.jpg', caption: 'A coast redwood' },
+      { src: 'photos/the-64/redwood-2000-volvo.jpg', caption: 'The Volvo parked beneath a giant redwood' },
+    ] },
+  { park: 'crater-lake', date: '2001', when: 'Summer 2001',
+    title: 'Deep blue',
+    with: ['Dallas'],
+    notes: [
+      'We stopped in Eureka to visit Dallas’ cousin, then cut inland again near the Oregon border and made for Crater Lake.',
+      'We drove the Rim Drive, looked out over Wizard Island and that deep blue water, with snow still on the peaks around the rim, and camped in the park.',
+    ],
+    photos: [
+      { src: 'photos/the-64/crater-lake-2000-rim.jpg', caption: 'The rim of Crater Lake under a gray sky' },
+      { src: 'photos/the-64/crater-lake-2000-slope.jpg', caption: 'Looking straight down the caldera wall to the water' },
+      { src: 'photos/the-64/crater-lake-2000-me-wall.jpg', caption: 'Me on the rim wall, with a chipmunk for company' },
+      { src: 'photos/the-64/crater-lake-2000-chipmunk.jpg', caption: 'The chipmunk keeping watch on the rim wall' },
+      { src: 'photos/the-64/crater-lake-2000-phantom-ship.jpg', caption: 'The Phantom Ship through the hemlocks' },
+      { src: 'photos/the-64/crater-lake-2000-vidae-falls.jpg', caption: 'Vidae Falls tumbling down the slope' },
+      { src: 'photos/the-64/crater-lake-2000-wizard-island.jpg', caption: 'Storm clouds over Wizard Island' },
+    ] },
+  { park: 'olympic', date: '2001', when: 'Summer 2001',
+    title: 'Around the peninsula',
+    with: ['Dallas'],
+    notes: [
+      'From Crater Lake we went to Eugene for the Oregon Country Fair, then spent a few days in Portland before heading up to the Olympic Peninsula.',
+      'We did the park clockwise: the Hoh Rain Forest, Hurricane Ridge, Rialto and Second Beach, Lake Crescent and Sol Duc Falls, camping along the way.',
+    ],
+    photos: [
+      { src: 'photos/the-64/olympic-2000-sea-stacks.jpg', caption: 'Sea stacks and driftwood at Ruby Beach, through the trees' },
+      { src: 'photos/the-64/olympic-2000-driftwood.jpg', caption: 'Driftwood piled up on a foggy Pacific beach' },
+      { src: 'photos/the-64/olympic-2000-sol-duc-falls.jpg', caption: 'Sol Duc Falls' },
+      { src: 'photos/the-64/olympic-2000-mossy-creek.jpg', caption: 'A mossy creek tumbling through the forest' },
+      { src: 'photos/the-64/olympic-2000-hoh.jpg', caption: 'Moss-draped trees in the Hoh Rain Forest' },
+    ] },
+  { park: 'yellowstone', date: '2001', when: 'Summer 2001',
+    title: 'Last park on the journey',
+    with: ['Dallas'],
+    notes: [
+      'From Olympic we took the ferry across to Seattle and went up to Vancouver, then came back through Missoula and turned south for Yellowstone.',
+      'We saw the hot springs, the Grand Canyon of the Yellowstone, Old Faithful and Grand Prismatic. Then the car started to overheat, and we wanted to get closer to home, so we began the long trek east.',
+    ],
+    photos: [
+      { src: 'photos/the-64/yellowstone-2000-gibbon-falls.jpg', caption: 'Gibbon Falls' },
+      { src: 'photos/the-64/yellowstone-2000-elk.jpg', caption: 'A bull elk grazing at the edge of the forest' },
+      { src: 'photos/the-64/yellowstone-2000-norris.jpg', caption: 'Steam rising across Norris Geyser Basin' },
+    ] },
+  { park: 'shenandoah', date: '2003', when: 'Spring 2003',
+    title: 'Camping off the AT',
+    with: ['Dallas'],
+    notes: [
+      'Dallas and I drove down from State College to Shenandoah.',
+      'We drove Skyline Drive, hiked to Dark Hollow Falls and camped off the Appalachian Trail.',
+    ],
+    photos: [
+      { src: 'photos/the-64/shenandoah-2000-cascade.jpg', caption: 'A mossy cascade in the woods' },
+      { src: 'photos/the-64/shenandoah-2003-campsite.jpg', caption: 'Me at our campsite in the spring woods' },
+      { src: 'photos/the-64/shenandoah-2003-dallas-falls.jpg', caption: 'Dallas at the falls' },
+      { src: 'photos/the-64/shenandoah-2003-dark-hollow-falls.jpg', caption: 'Dark Hollow Falls tumbling over the rocks' },
+      { src: 'photos/the-64/shenandoah-2003-trail.jpg', caption: 'A gravel path through the new green' },
+      { src: 'photos/the-64/shenandoah-2003-valley-view.jpg', caption: 'Hazy ridges from Skyline Drive' },
+    ] },
+  { park: 'carlsbad', date: '2002', when: 'Spring break 2002',
+    title: 'Into the Big Room',
+    with: ['Dallas', 'Kilroy', 'Bean', 'Borbs'],
+    notes: [
+      'Spring break 2002. Dallas and I flew into Albuquerque and met up with Kilroy, Bean and Borbs for a loop of the Southwest: Santa Fe, Roswell, Carlsbad, the Guadalupe Mountains, El Paso, Tucson and Saguaro, then up to the Grand Canyon and back to Albuquerque.',
+      'At Carlsbad Caverns we did the main tour of the Big Room. We didn’t see too many bats.',
+    ] },
+  { park: 'guadalupe', date: '2002', when: 'Spring break 2002',
+    title: 'Sights we see',
+    with: ['Dallas', 'Kilroy', 'Bean', 'Borbs'],
+    notes: [
+      'Next door to Carlsbad, on the road toward El Paso. We visited only briefly, stopping at a good viewpoint for a look at El Capitan, without much hiking.',
+    ] },
+  { park: 'saguaro', date: '2002', when: 'Spring break 2002',
+    title: 'Classic Cactus',
+    with: ['Dallas', 'Kilroy', 'Bean', 'Borbs'],
+    notes: [
+      'We almost ran out of gas on the way to El Paso. We stayed the night there, spent the next day across the border in Ciudad Juárez, and carried on to Tucson the following morning.',
+      'At Saguaro we visited the west side of the park, among the giant cactus, and did a hike.',
+    ],
+    photos: [
+      { src: 'photos/the-64/saguaro-2002-saguaro.jpg', caption: 'A big saguaro in the evening light' },
+    ] },
+  { park: 'grand-canyon', date: '2002', when: 'Spring break 2002',
+    title: 'A first for many',
+    with: ['Dallas', 'Kilroy', 'Bean', 'Borbs'],
+    notes: [
+      'A last-minute decision: from Tucson we drove north through Phoenix to Flagstaff and up to the Grand Canyon. The rest of the group had never seen it.',
+      'We kept it simple at the South Rim, with the visitor center and a few viewpoints, then headed east back toward Albuquerque.',
+    ],
+    photos: [
+      { src: 'photos/the-64/grand-canyon-2002-spring-group.jpg', caption: 'Bundled up on the snowy South Rim with the gang' },
+      { src: 'photos/the-64/grand-canyon-2002-desert-view.jpg', caption: 'The Colorado River winding below Desert View in the late light' },
+      { src: 'photos/the-64/grand-canyon-2002-hazy-evening.jpg', caption: 'Hazy ridges fading into the evening, with snow on the rim' },
+      { src: 'photos/the-64/grand-canyon-2002-cliffs.jpg', caption: 'Red cliffs below the rim' },
+    ] },
+  { park: 'zion', date: '2002', when: 'June 2002',
+    title: 'Angels Landing',
+    with: ['Mom', 'Dallas'],
+    notes: [
+      'A trip with my mom and Dallas. Mom had always wanted to see the Grand Canyon, I thought she should see Zion too, and Bryce is so close that we did all three. We flew into Las Vegas and drove out to Zion.',
+      'Dallas and I climbed Angels Landing, my favorite trail in America, and all three of us hiked the Narrows together.',
+    ] },
+  { park: 'bryce', date: '2002', when: 'June 2002',
+    title: 'Utah shines',
+    with: ['Mom', 'Dallas'],
+    notes: [
+      'Bryce is so close to Zion that we couldn’t leave it out. We saw it from above, along the rim, before heading on to the Grand Canyon.',
+    ] },
+  { park: 'grand-canyon', date: '2002', when: 'June 2002',
+    title: 'Mom at the North Rim',
+    with: ['Mom', 'Dallas'],
+    notes: [
+      'For Mom’s Grand Canyon we went to the North Rim.',
+      'Mom was scared of the rim, but she got to see the view.',
+    ] },
+  { park: 'acadia', date: '2004-08', when: 'August 2004',
+    title: 'Solo after Coventry',
+    with: ['Solo'],
+    notes: [
+      'August 2004. I left Phish’s Coventry festival in Vermont on my own and headed for Portland, Maine, through the White Mountains, then on up the coast to Acadia.',
+      'I was there solo but took in the major sights: the Park Loop Road, Jordan Pond, Thunder Hole and Bar Harbor, and camped on my own at Blackwoods Campground.',
+    ],
+    photos: [
+      { src: 'photos/the-64/acadia-2004-granite-shore.jpg', caption: 'Pink granite on a foggy shore' },
+    ] },
+  { park: 'yosemite', date: '2005',
+    title: 'Out west to see Kehan',
+    with: ['Kehan'],
+    notes: [
+      'I went out to visit my friend Kehan, who had moved to California. We caught up first near Carmel, then headed up to Yosemite together to check it out.',
+      'We checked out the major sights, El Capitan and the view from Glacier Point, took a lot of pictures right by the river, and camped in the park.',
+    ],
+    photos: [
+      { src: 'photos/the-64/yosemite-2005-half-dome.jpg', caption: 'Half Dome from Glacier Point' },
+      { src: 'photos/the-64/yosemite-2005-tioga-snow.jpg', caption: 'Late snow in the high country along Tioga Road' },
+      { src: 'photos/the-64/yosemite-2005-olmsted-pine.jpg', caption: 'A lone pine on the granite at Olmsted Point, with Half Dome behind' },
+      { src: 'photos/the-64/yosemite-2005-glacier-point-selfie.jpg', caption: 'Kehan and me at Glacier Point' },
+      { src: 'photos/the-64/yosemite-2005-half-dome-close.jpg', caption: 'Half Dome up close from Glacier Point' },
+      { src: 'photos/the-64/yosemite-2005-half-dome-washburn.jpg', caption: 'Half Dome above Tenaya Canyon' },
+      { src: 'photos/the-64/yosemite-2005-vernal-nevada.jpg', caption: 'Vernal and Nevada Falls below the snowy high country' },
+    ] },
+  { park: 'sequoia', date: '2005',
+    title: 'Back to the General',
+    with: ['Kehan'],
+    notes: [
+      'From Yosemite, Kehan and I went south to Sequoia, hit the major sights and visited the General Sherman Tree again, and camped in the park.',
+    ],
+    photos: [
+      { src: 'photos/the-64/sequoia-2005-general-sherman.jpg', caption: 'Me at the General Sherman Tree' },
+      { src: 'photos/the-64/sequoia-2005-fallen-giant.jpg', caption: 'Me under the roots of a fallen giant sequoia' },
+      { src: 'photos/the-64/sequoia-2005-meadow-giant.jpg', caption: 'A lone giant sequoia rising above the forest' },
+      { src: 'photos/the-64/sequoia-2005-wildflowers.jpg', caption: 'Wildflowers carpeting the ground below the giants' },
+      { src: 'photos/the-64/sequoia-2005-meadow-log.jpg', caption: 'Corn lilies and a fallen log in a meadow ringed by sequoias' },
+      { src: 'photos/the-64/sequoia-2005-tunnel-log.jpg', caption: 'Our car under Tunnel Log' },
+      { src: 'photos/the-64/sequoia-2005-bear-cub.jpg', caption: 'A black bear cub wandering off through the giants' },
+      { src: 'photos/the-64/sequoia-2005-giants.jpg', caption: 'Giant sequoia trunks along the trail' },
+      { src: 'photos/the-64/sequoia-2005-watchtower.jpg', caption: 'The Watchtower above the Tokopah Valley, with a daytime moon' },
+      { src: 'photos/the-64/sequoia-2005-tokopah-falls.jpg', caption: 'Taking in Tokopah Falls' },
+      { src: 'photos/the-64/sequoia-2005-tokopah-cascade.jpg', caption: 'Tokopah Falls cascading down through the snow' },
+    ] },
+  { park: 'kings-canyon', date: '2005',
+    title: 'The river in full flow',
+    with: ['Kehan'],
+    notes: [
+      'Then we went down into Kings Canyon. What I remember most is how hard the river was flowing: an incredible amount of water roaring through the canyon.',
+      'We camped there too before making the trip back to the Carmel area.',
+    ],
+    photos: [
+      { src: 'photos/the-64/kings-canyon-2005-canyon.jpg', caption: 'The road down into Kings Canyon' },
+      { src: 'photos/the-64/kings-canyon-2005-river.jpg', caption: 'The Kings River roaring through the canyon' },
+      { src: 'photos/the-64/kings-canyon-2005-grizzly-falls.jpg', caption: 'Grizzly Falls in full spring flow' },
+    ] },
+  { park: 'grand-teton', date: '2009', when: 'Summer 2009',
+    title: 'Beauty abounds',
+    with: ['Duffy'],
+    notes: [
+      'Duffy and I headed west for Sarah and Eric’s wedding in Montana. We flew into Salt Lake City and drove north by way of Bear Lake and up into Grand Teton.',
+      'We hiked around Jenny Lake, took a picture at Mormon Row, went out to Schwabacher Landing and camped at Gros Ventre.',
+    ],
+    photos: [
+      { src: 'photos/the-64/grand-teton-2009-jenny-lake.jpg', caption: 'Jenny Lake under the peaks' },
+      { src: 'photos/the-64/grand-teton-2009-bison.jpg', caption: 'Bison grazing below the Grand Teton' },
+      { src: 'photos/the-64/grand-teton-2009-mormon-row.jpg', caption: 'The barn at Mormon Row under the Tetons' },
+    ] },
+  { park: 'yellowstone', date: '2009', when: 'Summer 2009',
+    title: 'For the benefit and enjoyment',
+    with: ['Duffy'],
+    notes: [
+      'From the Tetons we went straight on into Yellowstone and hit all the major sights: Grand Prismatic, the Grand Canyon of the Yellowstone, Mammoth Hot Springs, Tower Fall, the Petrified Tree, all of that action. We camped in the park.',
+      'Then it was up into Montana for the wedding, and a haul right back down to Salt Lake City.',
+    ],
+    photos: [
+      { src: 'photos/the-64/yellowstone-2009-grand-prismatic.jpg', caption: 'Grand Prismatic Spring' },
+      { src: 'photos/the-64/yellowstone-2009-old-faithful.jpg', caption: 'Old Faithful erupting' },
+      { src: 'photos/the-64/yellowstone-2009-lower-falls.jpg', caption: 'Lower Falls in the Grand Canyon of the Yellowstone' },
+      { src: 'photos/the-64/yellowstone-2009-mammoth.jpg', caption: 'The terraces of Mammoth Hot Springs' },
+      { src: 'photos/the-64/yellowstone-2009-bison.jpg', caption: 'A bison up close' },
+    ] },
+  { park: 'shenandoah', date: '2011', when: 'April 2011',
+    title: 'Natural hygiene',
+    with: ['Solo'],
+    notes: [
+      'April 2011. My engagement had just ended, and I went down to Shenandoah on my own for what I call natural hygiene: getting out into the woods and rethinking what came next.',
+      'Besides Skyline Drive and Dark Hollow Falls, the main thing was three nights backpacking in the backcountry, walking about 23 miles on the Appalachian Trail.',
+    ],
+    photos: [
+      { src: 'photos/the-64/shenandoah-2011-dark-hollow-falls.jpg', caption: 'Dark Hollow Falls in early spring' },
+    ] },
+  { park: 'death-valley', date: '2011', when: 'June 2011',
+    title: '116 degrees',
+    with: ['Keith'],
+    notes: [
+      'June 2011. We had gone out to Las Vegas for my disengagement party, three nights in Vegas, and then Keith and I rented a car and set off on a road trip that would end at Julia’s wedding in Lake Tahoe the following weekend.',
+      'First stop, Death Valley. At Badwater Basin it was 116 degrees. We tried to camp, but it was too hot, so we kept going and ended up at a KOA in Lake Isabella.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/death-valley-2011-sign.jpg', caption: 'Me at the Death Valley sign' },
+      { src: 'photos/the-64/death-valley-2011-badwater.jpg', caption: 'The salt flats at Badwater Basin' },
+      { src: 'photos/the-64/death-valley-2011-zabriskie.jpg', caption: 'The badlands below Zabriskie Point' },
+    ] },
+  { park: 'sequoia', date: '2011', when: 'June 2011',
+    title: 'Through the Giant Forest',
+    with: ['Keith'],
+    notes: [
+      'From Lake Isabella we went up to Sequoia the next day and did the major sights: the General Sherman Tree and a long walk through the Giant Forest.',
+    ],
+    photos: [
+      { src: 'photos/the-64/sequoia-2011-sign.jpg', caption: 'Me at the Sequoia entrance sign' },
+      { src: 'photos/the-64/sequoia-2011-me-giant.jpg', caption: 'Me at the foot of a giant sequoia' },
+      { src: 'photos/the-64/sequoia-2011-meadow-giant.jpg', caption: 'A giant sequoia at the edge of a meadow' },
+      { src: 'photos/the-64/sequoia-2011-meadow-grove.jpg', caption: 'Giant sequoias towering over the meadow' },
+      { src: 'photos/the-64/sequoia-2011-bear.jpg', caption: 'A black bear tearing into a log in the Giant Forest' },
+      { src: 'photos/the-64/sequoia-2011-divide.jpg', caption: 'Snow on the Great Western Divide' },
+    ] },
+  { park: 'kings-canyon', date: '2011', when: 'June 2011',
+    title: 'Pictures and viewpoints',
+    with: ['Keith'],
+    notes: [
+      'Then into Kings Canyon for some pictures and viewpoints on the way north.',
+    ],
+    photos: [
+      { src: 'photos/the-64/kings-canyon-2011-sign.jpg', caption: 'Me at the Kings Canyon sign' },
+      { src: 'photos/the-64/kings-canyon-2011-general-grant.jpg', caption: 'The General Grant Tree, the Nation’s Christmas Tree' },
+      { src: 'photos/the-64/kings-canyon-2011-peaks.jpg', caption: 'Granite peaks above the canyon' },
+      { src: 'photos/the-64/kings-canyon-2011-me-overlook.jpg', caption: 'Me at an overlook above the canyon' },
+      { src: 'photos/the-64/kings-canyon-2011-spires.jpg', caption: 'Granite spires above the canyon floor' },
+      { src: 'photos/the-64/kings-canyon-2011-valley.jpg', caption: 'Looking up the canyon through the pines' },
+      { src: 'photos/the-64/kings-canyon-2011-roaring-river.jpg', caption: 'Roaring River Falls' },
+      { src: 'photos/the-64/kings-canyon-2011-grizzly-falls.jpg', caption: 'Grizzly Falls in full spring flow' },
+      { src: 'photos/the-64/kings-canyon-2011-moon.jpg', caption: 'A daytime moon over the canyon walls' },
+    ] },
+  { park: 'yosemite', date: '2011', when: 'June 2011',
+    title: 'Snow on Tioga Pass',
+    with: ['Keith'],
+    notes: [
+      'Up to Yosemite, where we did all the major sights again, El Capitan and the rest.',
+      'Then over Tioga Pass, with a few feet of snow still piled on each side of the road even in June, and on to Lake Tahoe for Julia’s wedding.',
+    ],
+    photos: [
+      { src: 'photos/the-64/yosemite-2011-sign.jpg', caption: 'Me at the Yosemite sign' },
+    ] },
+  { park: 'hot-springs', date: '2012', when: 'June 2012',
+    title: 'The Texas Tornado',
+    with: ['Keith', 'Mike'],
+    notes: [
+      'Part of the trip we call the Texas Tornado: Keith, Mike and me. We started in Memphis with Graceland, Beale Street and barbecue, then drove out to Little Rock for the Clinton Library and on to Hot Springs.',
+      'At the park we stopped at the visitor center, went up the Hot Springs Mountain Tower and visited the classic old bathhouses.',
+      'From there we kept rolling west: a swim in Broken Bow Lake in Oklahoma, a night in Dallas (and a great horsemanning photo), barbecue in Austin, the River Walk and the Missions in San Antonio, lunch in Houston, and finally New Orleans to meet up with the guys from the Vegas trip the year before.',
+    ],
+    photos: [
+      { src: 'photos/the-64/hot-springs-2012-ouachitas.jpg', caption: 'The forested hills around Hot Springs' },
+    ] },
+  { park: 'great-smoky', date: '2012', when: 'Fall 2012',
+    title: 'Jillian and I travel.',
+    with: ['Jillian'],
+    notes: [
+      'Jillian’s and my first big trip together, in the fall, for the foliage. We flew into Charlotte and visited friends in Asheville, then went over to the Smokies.',
+      'We drove Cades Cove, then the Roaring Fork Motor Nature Trail, and stayed in Pigeon Forge.',
+    ],
+    photos: [
+      { src: 'photos/the-64/great-smoky-2012-fall-trail.jpg', caption: 'A trail through the fall color' },
+    ] },
+  { park: 'everglades', date: '2013', when: 'Spring 2013',
+    title: 'A day trip from Miami',
+    with: ['Frey', 'Keith', 'Mike', 'Ryan'],
+    cover: 1,
+    notes: [
+      'Part of a Miami trip with Frey, Keith, Mike and Ryan. We took a day trip out to the Everglades by the Ernest F. Coe Visitor Center to see alligators, herons and the rest of the wildlife.',
+    ] },
+  { park: 'hawaii-volc', date: '2013', when: 'June 2013',
+    title: 'Engaged in Hawaiʻi',
+    with: ['Jillian'],
+    notes: [
+      'The Hawaiʻi trip when Jillian and I got engaged. We landed on Oʻahu and spent some time in Waikīkī, then flew to Kauaʻi, where we got engaged, hiked the Kalalau Trail, and took in Waimea Canyon and the Kalalau Lookout.',
+      'We stopped over on Maui long enough to check out a beach, then carried on to the Big Island and stayed in Hilo.',
+      'At Hawaiʻi Volcanoes we saw Kīlauea, walked through the lava tubes and went down to the sea arch. That same trip we also went up Mauna Kea.',
+    ],
+    photos: [
+      { src: 'photos/the-64/hawaii-volc-2013-sea-arch.jpg', caption: 'The Hōlei Sea Arch' },
+    ] },
+  { park: 'shenandoah', date: '2013', when: 'Fall 2013',
+    title: 'Skyline Drive in the fall',
+    with: ['Jillian'],
+    notes: [
+      'Jillian and I drove down that fall for Skyline Drive, with some wine tasting down in the Shenandoah Valley.',
+      'We stayed up at Skyland, ate brownies, went on a trail ride and hiked the Doyles River Trail down to the falls.',
+    ],
+    photos: [
+      { src: 'photos/the-64/shenandoah-2013-fall-ridges.jpg', caption: 'Fall color across the ridges from Skyline Drive' },
+      { src: 'photos/the-64/shenandoah-2013-skyline-drive.jpg', caption: 'Driving Skyline Drive through the fall color' },
+      { src: 'photos/the-64/shenandoah-2013-audi.jpg', caption: 'The car at an overlook on Skyline Drive' },
+      { src: 'photos/the-64/shenandoah-2013-skyland-room.jpg', caption: 'The view from our room at Skyland' },
+      { src: 'photos/the-64/shenandoah-2013-horseback.jpg', caption: 'Jillian on a trail ride through the fall woods' },
+      { src: 'photos/the-64/shenandoah-2013-doyles-river-post.jpg', caption: 'The trail post for the Doyles River Trail' },
+      { src: 'photos/the-64/shenandoah-2013-stream.jpg', caption: 'A stream tumbling through the yellow leaves' },
+      { src: 'photos/the-64/shenandoah-2013-jillian-stream.jpg', caption: 'Jillian by the stream under the fall color' },
+      { src: 'photos/the-64/shenandoah-2013-upper-doyles-falls.jpg', caption: 'Upper Doyles River Falls' },
+      { src: 'photos/the-64/shenandoah-2013-jillian-falls.jpg', caption: 'Jillian below the falls on the Doyles River' },
+    ] },
+  { park: 'petrified', date: '2014', when: 'March 2014',
+    title: 'A solo loop from Scottsdale',
+    with: ['Solo'],
+    notes: [
+      'A solo trip while I was in Scottsdale for work. I went up through Sedona and Oak Creek Canyon to Flagstaff, then on to Meteor Crater and along Route 66 to Petrified Forest.',
+      'In the park I took in the Painted Desert, the Route 66 stop, Blue Mesa and Newspaper Rock, then headed back by way of Tuzigoot and Jerome to Scottsdale.',
+    ],
+    photos: [
+      { src: 'photos/the-64/petrified-2014-logs.jpg', caption: 'Petrified logs in a March snow' },
+    ] },
+  { park: 'joshua-tree', date: '2014', when: 'March 2014',
+    title: 'A cigar at Keys View',
+    with: ['Keith'],
+    notes: [
+      'A trip with just Keith. We started in Vegas and crossed the Mojave to Palm Springs, then went up to Joshua Tree.',
+      'We did Skull Rock and the Cholla Cactus Garden, smoked a cigar at Keys View and camped among the granite boulders at Jumbo Rocks, before carrying on to San Diego.',
+    ],
+    photos: [
+      { src: 'photos/the-64/joshua-tree-2014-tree.jpg', caption: 'Me beside a big Joshua tree' },
+      { src: 'photos/the-64/joshua-tree-2014-boulders.jpg', caption: 'A granite boulder pile in the late-afternoon sun' },
+      { src: 'photos/the-64/joshua-tree-2014-dusk.jpg', caption: 'A Joshua tree at dusk under a crescent moon' },
+      { src: 'photos/the-64/joshua-tree-2014-cigar.jpg', caption: 'A cigar raised to the sunset at Keys View' },
+      { src: 'photos/the-64/joshua-tree-2014-sunset.jpg', caption: 'Sunset from Keys View' },
+    ] },
+  { park: 'mt-rainier', date: '2014', when: 'June 2014',
+    title: 'He knows',
+    with: ['Jillian', 'Kelleher'],
+    notes: [
+      'Jillian and I traveled out to Portland and hung out for a few days, then headed north with our friend Kelleher, stopping at Mount St. Helens on the way up to Mount Rainier.',
+      'We stayed near the park, went up to Paradise and out toward Packwood, then looped back around south to Oregon.',
+    ],
+    photos: [
+      { src: 'photos/the-64/mt-rainier-2014-alpenglow.jpg', caption: 'Mount Rainier in the evening light' },
+      { src: 'photos/the-64/mt-rainier-2014-narada-rainbow.jpg', caption: 'A rainbow in the spray of Narada Falls' },
+      { src: 'photos/the-64/mt-rainier-2014-yoga.jpg', caption: 'Jillian striking a yoga pose in the snow at Paradise' },
+      { src: 'photos/the-64/mt-rainier-2014-kelleher.jpg', caption: 'Kelleher flexing in front of the mountain' },
+      { src: 'photos/the-64/mt-rainier-2014-mossy-falls.jpg', caption: 'A waterfall tumbling over mossy rock' },
+      { src: 'photos/the-64/mt-rainier-2014-suspension-bridge.jpg', caption: 'The suspension bridge over the Ohanapecosh River' },
+      { src: 'photos/the-64/mt-rainier-2014-nisqually-gate.jpg', caption: 'Arms up under the Nisqually Entrance arch' },
+      { src: 'photos/the-64/mt-rainier-2014-forest-trail.jpg', caption: 'Sunlight slanting through the old-growth' },
+      { src: 'photos/the-64/mt-rainier-2014-tunnel.jpg', caption: 'A stone tunnel on the cliffs of Stevens Canyon Road' },
+    ] },
+  { park: 'isle-royale', date: '2015', when: 'Early summer 2015',
+    title: 'The first real',
+    with: ['Keith', 'Mike', 'Ryan'],
+    notes: [
+      'The first backpacking-centered Mancation, with Keith, Mike and Ryan. We flew into Houghton, Michigan, and took a floatplane out to the island, landing in Tobin Harbor.',
+      'From there it was all backpacking and all camping: out to Daisy Farm, up onto the Greenstone Ridge and down into Lane Cove, with one last night near the landing for the final day.',
+      'Lane Cove was one of our favorite spots, with loons calling across the water, though the mosquitoes on the way down to it were insane.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/isle-royale-2015-rock-harbor.jpg', caption: 'Me at the Rock Harbor map sign' },
+      { src: 'photos/the-64/isle-royale-2015-sunset.jpg', caption: 'Sunset on the water at Isle Royale' },
+      { src: 'photos/the-64/isle-royale-2015-island.jpg', caption: 'A little spruce island off the shore' },
+      { src: 'photos/the-64/isle-royale-2015-packs.jpg', caption: 'Our four packs, ready to go' },
+      { src: 'photos/the-64/isle-royale-2015-selfie.jpg', caption: 'Me, Keith, Mike and Ryan by the water' },
+      { src: 'photos/the-64/isle-royale-2015-floatplane.jpg', caption: 'The four of us with our floatplane in Houghton' },
+      { src: 'photos/the-64/isle-royale-2015-from-the-air.jpg', caption: 'Flying in over the island toward Tobin Harbor' },
+      { src: 'photos/the-64/isle-royale-2015-trail-steps.jpg', caption: 'Log steps on the trail through the spruce' },
+      { src: 'photos/the-64/isle-royale-2015-three-above-harbor.jpg', caption: 'Keith, Mike and Ryan on the rocks above the harbor' },
+      { src: 'photos/the-64/isle-royale-2015-cave.jpg', caption: 'Me at the mouth of a little cave along the trail' },
+      { src: 'photos/the-64/isle-royale-2015-boardwalk.jpg', caption: 'Single-plank boardwalk through the wet meadow' },
+      { src: 'photos/the-64/isle-royale-2015-forest-trail.jpg', caption: 'Sun and shadow on the trail' },
+      { src: 'photos/the-64/isle-royale-2015-greenstone-view.jpg', caption: 'Looking out over the island from the Greenstone Ridge' },
+      { src: 'photos/the-64/isle-royale-2015-swamp-boardwalk.jpg', caption: 'Balancing along the boardwalk through the swamp' },
+      { src: 'photos/the-64/isle-royale-2015-lake-sunset.jpg', caption: 'The sun going down over the water' },
+      { src: 'photos/the-64/isle-royale-2015-overgrown-trail.jpg', caption: 'Pushing through the overgrown trail down to Lane Cove' },
+      { src: 'photos/the-64/isle-royale-2015-boat-ride.jpg', caption: 'Ryan kicking back in the bow on the boat ride across the water' },
+      { src: 'photos/the-64/isle-royale-2015-eagle.jpg', caption: 'A bald eagle perched on top of a spruce' },
+      { src: 'photos/the-64/isle-royale-2015-floatplane-dock.jpg', caption: 'Our floatplane pulling up to the dock' },
+    ] },
+  { park: 'denali', date: '2015', when: 'August 2015',
+    title: 'The mountain came out',
+    with: ['Jillian'],
+    notes: [
+      'Jillian and I went to Alaska so I could reach my 50th state before X was born. She was five months pregnant. We flew into Fairbanks, I had my final state, and we drove down toward Talkeetna.',
+      'We took the long bus ride into Denali and saw the mountain peek out from behind the clouds. Caribou, grizzlies, a porcupine, Dall sheep, coyotes, maybe even a wolf. It was epic. We also did a short hike near the entrance with a view.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/denali-2015-sign.jpg', caption: 'Jillian and me at the Denali sign' },
+      { src: 'photos/the-64/denali-2015-mountain.jpg', caption: 'Denali coming out of the clouds' },
+      { src: 'photos/the-64/denali-2015-moose.jpg', caption: 'A cow moose and her calf in the willows' },
+      { src: 'photos/the-64/denali-2015-fall-tundra.jpg', caption: 'Denali above the tundra turning red and gold' },
+      { src: 'photos/the-64/denali-2015-savage-selfie.jpg', caption: 'Me on the Savage Alpine Trail, with Jillian out ahead' },
+      { src: 'photos/the-64/denali-2015-savage-trailhead.jpg', caption: 'Jillian at the start of the Savage Alpine Trail' },
+      { src: 'photos/the-64/denali-2015-savage-view.jpg', caption: 'Jillian above the Savage River and the park road' },
+      { src: 'photos/the-64/denali-2015-grizzly.jpg', caption: 'A grizzly grazing on the tundra' },
+      { src: 'photos/the-64/denali-2015-porcupine.jpg', caption: 'A porcupine at the edge of the road' },
+      { src: 'photos/the-64/denali-2015-jillian-fireweed.jpg', caption: 'Jillian, five months along, among the fireweed below the Alaska Range' },
+      { src: 'photos/the-64/denali-2015-toklat-selfie.jpg', caption: 'Jillian and me by the braided Toklat River' },
+      { src: 'photos/the-64/denali-2015-clouds-peaks.jpg', caption: 'Snowy peaks breaking through the clouds' },
+      { src: 'photos/the-64/denali-2015-bus.jpg', caption: 'The green park bus that carried us into Denali' },
+      { src: 'photos/the-64/denali-2015-fireweed-valley.jpg', caption: 'Fireweed above a wide river valley' },
+      { src: 'photos/the-64/denali-2015-bus-toklat-bridge.jpg', caption: 'A park bus crossing the Toklat River bridge' },
+      { src: 'photos/the-64/denali-2015-toklat-river.jpg', caption: 'The Toklat River below the snowy peaks' },
+    ] },
+  { park: 'kenai-fjords', date: '2015', when: 'August 2015',
+    title: 'Kayaks in the rain',
+    with: ['Jillian'],
+    notes: [
+      'After a stop in Anchorage we drove the Seward Highway down to Kenai Fjords, where we went sea kayaking and took a boat tour.',
+    ],
+    photos: [
+      { src: 'photos/the-64/kenai-fjords-2015-exit-glacier.jpg', caption: 'Me with a chunk of ice below Exit Glacier' },
+    ] },
+  { park: 'glacier', date: '2015', when: 'August 2015',
+    title: 'Going to the smoke road',
+    with: ['Jillian'],
+    notes: [
+      'From Alaska we came back to Anchorage and flew to Whitefish, rented a car and did Glacier, with all the major stops along Going-to-the-Sun Road.',
+      'We went up over the border to Waterton Lakes National Park in Canada, stayed on the east side of Glacier, then spent some time back in Whitefish before flying out the next day.',
+    ],
+    photos: [
+      { src: 'photos/the-64/glacier-2015-dusk.jpg', caption: 'Dusk and a half moon along Going-to-the-Sun Road' },
+      { src: 'photos/the-64/glacier-2015-me.jpg', caption: 'Me in front of the peaks along Going-to-the-Sun Road' },
+      { src: 'photos/the-64/glacier-2015-camaro.jpg', caption: 'Our rental convertible on a smoky day in the park' },
+    ] },
+  { park: 'great-sand', date: '2016', when: 'May 2016',
+    title: 'Dune...s',
+    with: ['Keith', 'Mike', 'Ryan'],
+    notes: [
+      'That year’s Mancation, with Keith, Mike and Ryan. We flew into Denver, drove down to Great Sand Dunes and camped there.',
+      'We hiked up onto the dunes to a good viewpoint, and ran into some people from a town right next to ours back home.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/great-sand-2016-sign.jpg', caption: 'The four of us at the Great Sand Dunes sign, with the Sangre de Cristos behind' },
+      { src: 'photos/the-64/great-sand-2016-dunes.jpg', caption: 'Footprints across the dunes' },
+      { src: 'photos/the-64/great-sand-2016-hiking.jpg', caption: 'Heading up into the dunes' },
+      { src: 'photos/the-64/great-sand-2016-medano-creek.jpg', caption: 'Medano Creek braiding across the sand below the Sangre de Cristos' },
+    ] },
+  { park: 'canyonlands', date: '2016', when: 'May 2016',
+    title: 'Dry Canyonlands',
+    with: ['Keith', 'Mike', 'Ryan'],
+    notes: [
+      'From the dunes we went back up across Colorado to Colorado National Monument, then over into Utah.',
+      'We got to all three districts of Canyonlands, but the heart of it was three nights backpacking in the Needles, including a night in Elephant Canyon and, the next, Devils Kitchen.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/canyonlands-2016-sign.jpg', caption: 'The Canyonlands sign under a clear blue sky' },
+      { src: 'photos/the-64/canyonlands-2016-needles.jpg', caption: 'Sandstone spires and slickrock in the Needles' },
+      { src: 'photos/the-64/canyonlands-2016-druid-arch.jpg', caption: 'Me below Druid Arch in the Needles' },
+      { src: 'photos/the-64/canyonlands-2016-island-overlook.jpg', caption: 'Canyons and mesas at dusk from Island in the Sky' },
+      { src: 'photos/the-64/canyonlands-2016-sunrise-arch.jpg', caption: 'The sun bursting through a rock window' },
+      { src: 'photos/the-64/canyonlands-2016-packs.jpg', caption: 'Our four packs against the slickrock' },
+      { src: 'photos/the-64/canyonlands-2016-needles-glow.jpg', caption: 'The Needles glowing under a storm' },
+    ] },
+  { park: 'arches', date: '2016', when: 'May 2016',
+    title: 'Red rocks',
+    with: ['Keith', 'Mike', 'Ryan'],
+    notes: [
+      'Arches was right next door. We saw Delicate Arch and Landscape Arch again and camped in the park, then flew home out of Grand Junction.',
+    ],
+    photos: [
+      { src: 'photos/the-64/arches-2016-sign.jpg', caption: 'The four of us at the Arches entrance sign' },
+      { src: 'photos/the-64/arches-2016-delicate-arch.jpg', caption: 'Delicate Arch, with snow on the La Sals' },
+    ] },
+  { park: 'mammoth-cave', date: '2016', when: 'September 2016', trip: 'nashville-2016',
+    title: 'X’s first park',
+    with: ['Jillian', 'X'],
+    notes: [
+      'Part of our Nashville trip with Jillian and little X. We left Nashville and drove up to Mammoth Cave in Kentucky.',
+      'We did the main tour, with X along for the ride. His first park!',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/mammoth-cave-2016-sign.jpg', caption: 'X at the Mammoth Cave sign' },
+      { src: 'photos/the-64/mammoth-cave-2016-dripstone.jpg', caption: 'Dripstone formations underground' },
+      { src: 'photos/the-64/mammoth-cave-2016-bus.jpg', caption: 'Me with X in front of the Mammoth Cave tour bus' },
+      { src: 'photos/nashville-2016/31-cave-family.jpg', caption: 'Jillian, X and me underground' },
+      { src: 'photos/nashville-2016/28-dripstones.jpg', caption: 'Stalactites hanging in the cave' },
+    ] },
+  { park: 'voyageurs', date: '2017', when: 'June 2017',
+    title: 'Canoes to Loiten Lake',
+    with: ['Keith', 'Mike', 'Ryan', 'Harper', 'Korn', 'Bub', 'Frank'],
+    notes: [
+      'A big crew: Keith, Mike, Ryan, Harper, Korn, Bub and Frank. We flew into Minneapolis and drove up to Voyageurs, and slept on an island the first night.',
+      'Then we paddled canoes across Kabetogama Lake, left them chained up on the far shore, and hiked about a mile to a second set of canoes for the interior lakes.',
+      'We crossed the first lake, portaged to the second, followed a canoe trail between lakes and made one more short portage to Loiten Lake, where we set up camp and took the canoes out for a sunset paddle.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/voyageurs-2017-sign.jpg', caption: 'Me at the Ash River Visitor Center sign' },
+      { src: 'photos/the-64/voyageurs-2017-loiten.jpg', caption: 'From the canoe on a glassy Loiten Lake' },
+      { src: 'photos/the-64/voyageurs-2017-dock.jpg', caption: 'Unloading gear on the dock at the start of the trip' },
+      { src: 'photos/the-64/voyageurs-2017-canoe.jpg', caption: 'A canoe gliding across Loiten Lake under the clouds' },
+      { src: 'photos/the-64/voyageurs-2017-reflection.jpg', caption: 'Pines mirrored in Loiten Lake' },
+      { src: 'photos/the-64/voyageurs-2017-portage.jpg', caption: 'Carrying a canoe across a portage' },
+      { src: 'photos/the-64/voyageurs-2017-boardwalk.jpg', caption: 'A boardwalk through the woods on the portage' },
+      { src: 'photos/the-64/voyageurs-2017-campfire.jpg', caption: 'Our campsite by the water, with the canoes pulled up' },
+      { src: 'photos/the-64/voyageurs-2017-canoes-shore.jpg', caption: 'Canoes pulled up on the shore' },
+      { src: 'photos/the-64/voyageurs-2017-pink-sunset.jpg', caption: 'A pink sunset over Loiten Lake' },
+      { src: 'photos/the-64/voyageurs-2017-loaded-canoes.jpg', caption: 'The canoes loaded up and ready to go' },
+    ] },
+  { park: 'gateway-arch', date: '2017', when: 'Summer 2017',
+    title: 'A work trip stop',
+    with: ['Solo'],
+    notes: [
+      'Solo, in St. Louis for work. I stopped by the Arch, saw some of downtown and spent some time around the grounds, a few months before it officially became a national park.',
+    ] },
+  { park: 'congaree', date: '2017', when: 'August 2017', trip: 'eclipse-2017',
+    title: 'Eclipse week in the swamp',
+    with: ['Jillian', 'X', 'Mike', 'Keith'],
+    notes: [
+      'Part of our 2017 total solar eclipse trip, with Jillian, X, Mike and Keith.',
+      'We did the main loop from the visitor center out into the park, among the old-growth trees in the swamp.',
+    ],
+    photos: [
+      { src: 'photos/the-64/congaree-2017-cypress-knees.jpg', caption: 'Cypress knees in the old-growth forest' },
+    ] },
+  { park: 'zion', date: '2018', when: 'March 2018', trip: 'grand-circle-2018',
+    title: 'Our first RV',
+    with: ['Jillian', 'X'],
+    notes: [
+      'The Grand Circle, our first RV trip, with Jillian and X. We picked up the RV in Las Vegas and drove to Zion with a look at Kolob Canyon on the way, then camped at Watchman Campground, the same campground I stayed in back in 2001.',
+      'We spent a full day in Zion Canyon on the Emerald Pools trail, at Weeping Rock and on a walk up into the Narrows. The next morning we hiked the Canyon Overlook Trail before heading through the tunnel toward Bryce.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/zion-2018-sign-x.jpg', caption: 'Me with X on my back at the Zion entrance sign' },
+      { src: 'photos/grand-circle-2018/01-first-rv-springdale.jpg', caption: 'Our very first RV, parked under the Watchman' },
+      { src: 'photos/grand-circle-2018/02-narrows.jpg', caption: 'Wading the Virgin River at the start of the Narrows' },
+      { src: 'photos/grand-circle-2018/05-mom-in-the-crack.jpg', caption: 'Jillian (and V, on the way) in a crack in the rock on the Emerald Pools trail' },
+      { src: 'photos/grand-circle-2018/09-watchman.jpg', caption: 'The Watchman under a clear blue sky' },
+      { src: 'photos/the-64/zion-2018-sign-family.jpg', caption: 'Jillian (and V, on the way), me and X at the entrance sign' },
+      { src: 'photos/the-64/zion-2018-virgin-river.jpg', caption: 'Jillian, X and me by the Virgin River' },
+      { src: 'photos/the-64/zion-2018-overhang.jpg', caption: 'X and me under the dripping overhang at Weeping Rock' },
+      { src: 'photos/the-64/zion-2018-x-campground.jpg', caption: 'X checking out our RV at Watchman Campground' },
+      { src: 'photos/the-64/zion-2018-x-at-the-wheel.jpg', caption: 'X taking the wheel of the RV' },
+      { src: 'photos/the-64/zion-2018-x-rv-window.jpg', caption: 'X in his pajamas at the RV window' },
+      { src: 'photos/the-64/zion-2018-rv-wave.jpg', caption: 'Me waving from inside the RV (photo credit: X)' },
+    ] },
+  { park: 'bryce', date: '2018', when: 'March 2018', trip: 'grand-circle-2018',
+    title: 'Snow on the hoodoos',
+    with: ['Jillian', 'X'],
+    notes: [
+      'Two hours from Zion to Bryce, with a night at the Cannonville KOA.',
+      'In the morning a fresh dusting of snow covered the hoodoos. We took it in from Inspiration Point before heading on toward Coral Pink Sand Dunes, Horseshoe Bend and Page.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/bryce-2018-sign.jpg', caption: 'X and me at the Bryce Canyon sign' },
+      { src: 'photos/grand-circle-2018/16-bryce-amphitheater.jpg', caption: 'The Bryce Amphitheater dusted with snow' },
+      { src: 'photos/grand-circle-2018/11-bryce-mom-and-x.jpg', caption: 'Jillian and X at Inspiration Point' },
+      { src: 'photos/grand-circle-2018/15-x-bryce-snow.jpg', caption: 'X at the railing after a fresh snowfall' },
+      { src: 'photos/grand-circle-2018/12-bryce-hoodoos.jpg', caption: 'Snow among the hoodoos' },
+      { src: 'photos/the-64/bryce-2018-x-and-me.jpg', caption: 'X and me looking out over the amphitheater' },
+      { src: 'photos/the-64/bryce-2018-fog.jpg', caption: 'Fog drifting over the snowy amphitheater' },
+      { src: 'photos/the-64/bryce-2018-sign-x.jpg', caption: 'X at the Bryce Canyon sign' },
+      { src: 'photos/the-64/bryce-2018-hoodoos-storm.jpg', caption: 'Hoodoos under a gathering snowstorm' },
+      { src: 'photos/the-64/bryce-2018-amphitheater-snow.jpg', caption: 'The amphitheater with fresh snow among the hoodoos' },
+    ] },
+  { park: 'grand-canyon', date: '2018', when: 'March 2018', trip: 'grand-circle-2018',
+    title: 'X at the rim',
+    with: ['Jillian', 'X'],
+    notes: [
+      'After Antelope Canyon and Monument Valley we drove to the Grand Canyon and camped at Trailer Village on the South Rim.',
+      'We spent a day along the South Rim, out to the Desert View Watchtower and looking down into the inner gorge, then drove west to camp near Kingman before returning the RV in Vegas.',
+    ],
+    photos: [
+      { src: 'photos/grand-circle-2018/38-blue-sky-canyon.jpg', caption: 'The Grand Canyon under a cloudless sky' },
+      { src: 'photos/grand-circle-2018/37-x-at-the-rim.jpg', caption: 'X taking in the Grand Canyon' },
+      { src: 'photos/grand-circle-2018/34-desert-view-watchtower.jpg', caption: 'The Desert View Watchtower' },
+      { src: 'photos/grand-circle-2018/39-inner-gorge.jpg', caption: 'Looking down into the inner gorge from the South Rim' },
+      { src: 'photos/the-64/grand-canyon-2018-x-carrier.jpg', caption: 'X riding on my back at the South Rim' },
+      { src: 'photos/the-64/grand-canyon-2018-colorado-river.jpg', caption: 'The Colorado River winding through the canyon below Desert View' },
+      { src: 'photos/grand-circle-2018/35-desert-view.jpg', caption: 'Snow on the rim above the Colorado River at Desert View' },
+      { src: 'photos/the-64/grand-canyon-2018-x-looking-out.jpg', caption: 'Jillian and X on the South Rim' },
+    ] },
+  { park: 'big-bend', date: '2018', when: 'April 2018',
+    title: 'SW3 in the Chisos',
+    with: ['Keith', 'Mike', 'Ryan'],
+    notes: [
+      'That year’s Mancation, with Keith, Mike and Ryan. We flew into Midland–Odessa and drove south, stopping for some amazing brisket tacos at Tacos OG on the way to Big Bend.',
+      'We front-country camped the first night, then crossed the Rio Grande on the little international ferry and rode burros into Boquillas, Mexico.',
+      'Then came two nights in the backcountry, including SW3 up in the Chisos, one of our favorite campsites of all time. We finished at Santa Elena Canyon before heading back to Midland.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/big-bend-2018-sign.jpg', caption: 'The Big Bend sign, with the Chisos in the distance' },
+      { src: 'photos/the-64/big-bend-2018-south-rim-agave.jpg', caption: 'An agave on the South Rim of the Chisos' },
+      { src: 'photos/the-64/big-bend-2018-chisos-sunset.jpg', caption: 'Sunset from high in the Chisos' },
+      { src: 'photos/the-64/big-bend-2018-santa-elena-inside.jpg', caption: 'Inside Santa Elena Canyon' },
+      { src: 'photos/the-64/big-bend-2018-santa-elena.jpg', caption: 'The mouth of Santa Elena Canyon' },
+      { src: 'photos/the-64/big-bend-2018-boquillas-canyon.jpg', caption: 'The Rio Grande in Boquillas Canyon' },
+      { src: 'photos/the-64/big-bend-2018-rio-grande.jpg', caption: 'A rock spire over the Rio Grande' },
+      { src: 'photos/the-64/big-bend-2018-ferry.jpg', caption: 'Boarding the little ferry across the Rio Grande' },
+      { src: 'photos/the-64/big-bend-2018-ferry-crossing.jpg', caption: 'Rowing across the Rio Grande on the Boquillas ferry' },
+      { src: 'photos/the-64/big-bend-2018-burros.jpg', caption: 'On the burros into Boquillas' },
+      { src: 'photos/the-64/big-bend-2018-boquillas-bar.jpg', caption: 'The four of us with a shot at the bar in Boquillas' },
+      { src: 'photos/the-64/big-bend-2018-boquillas-street.jpg', caption: 'The four of us on the main street of Boquillas' },
+      { src: 'photos/the-64/big-bend-2018-bienvenidos.jpg', caption: 'Bienvenidos: the Boquillas crossing' },
+      { src: 'photos/the-64/big-bend-2018-dirt-road.jpg', caption: 'A long dirt road across the desert' },
+      { src: 'photos/the-64/big-bend-2018-canyon-selfie.jpg', caption: 'The four of us below a rock spire on the Rio Grande' },
+      { src: 'photos/the-64/big-bend-2018-horses-river.jpg', caption: 'Horses wading the Rio Grande' },
+      { src: 'photos/the-64/big-bend-2018-packs.jpg', caption: 'Our packs below the spires of the Chisos' },
+      { src: 'photos/the-64/big-bend-2018-south-rim-me.jpg', caption: 'Me looking out from the South Rim' },
+      { src: 'photos/the-64/big-bend-2018-sunset-chairs.jpg', caption: 'Watching the sunset from camp high in the Chisos' },
+    ] },
+  { park: 'cuyahoga', date: '2018', when: 'August 2018',
+    title: 'Dawkins weekend',
+    with: ['Keith', 'Bean'],
+    notes: [
+      'Keith, Bean and I went out to Canton for Brian Dawkins’ Pro Football Hall of Fame induction.',
+      'The day after the ceremony we spent at Cuyahoga Valley: Brandywine Falls, the Ledges, the Towpath Trail, the scenic railroad and Boston Mill. We headed home the following day.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/cuyahoga-2018-sign.jpg', caption: 'Welcome to Cuyahoga Valley National Park' },
+      { src: 'photos/the-64/cuyahoga-2018-brandywine-falls.jpg', caption: 'Brandywine Falls' },
+      { src: 'photos/the-64/cuyahoga-2018-brandywine-selfie.jpg', caption: 'Me at Brandywine Falls' },
+      { src: 'photos/the-64/cuyahoga-2018-ledges.jpg', caption: 'A tree gripping the sandstone at the Ledges' },
+    ] },
+  { park: 'shenandoah', date: '2019', when: 'May 2019',
+    title: 'Plan B',
+    with: ['Keith'],
+    notes: [
+      'Keith and I had planned to head up to Cherry Springs for the stars, but it was going to be cloudy, so we pivoted south: Antietam, then Shenandoah.',
+      'We drove Skyline Drive, hiked the Appalachian Trail and camped right on it. A quick jaunt, but good hiking.',
+    ],
+    photos: [
+      { src: 'photos/the-64/shenandoah-2019-keith-at.jpg', caption: 'Keith heading down the Appalachian Trail' },
+      { src: 'photos/the-64/shenandoah-2019-at-post.jpg', caption: 'An AT marker post pointing back to Skyline Drive' },
+      { src: 'photos/the-64/shenandoah-2019-trail.jpg', caption: 'The Appalachian Trail through the spring green' },
+      { src: 'photos/the-64/shenandoah-2019-valley-light.jpg', caption: 'Light breaking through over the Shenandoah Valley from Skyline Drive' },
+    ] },
+  { park: 'olympic', date: '2019', when: 'July 2019', trip: 'olympic-quest-2019',
+    title: 'The Olympic Quest',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'The Olympic Quest: twelve days around Washington with Jillian, X and V. After two days in Seattle we picked up an RV, took the ferry across Puget Sound, walked the lavender fields in Sequim and camped at Port Angeles.',
+      'Then the mountains: Hurricane Ridge, Lake Crescent and Marymere Falls, and Sol Duc Falls, nineteen years after I first saw it. Out on the coast we did Rialto, Second and First Beach from La Push.',
+      'Last came the rainforest: the Hall of Mosses in the Hoh, Ruby Beach, and the World’s Largest Sitka Spruce at Lake Quinault.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/olympic-2019-sign.jpg', caption: 'Welcome to Olympic National Park' },
+      { src: 'photos/olympic-quest-2019/11-hurricane-ridge.jpg', caption: 'The Olympic Mountains under storm clouds from Hurricane Ridge' },
+      { src: 'photos/olympic-quest-2019/10-lake-crescent.jpg', caption: 'The four of us at Lake Crescent' },
+      { src: 'photos/olympic-quest-2019/17-v-on-second-beach.jpg', caption: 'V cheering in the sand at Second Beach' },
+      { src: 'photos/olympic-quest-2019/20-first-beach-sunset.jpg', caption: 'Sunset over First Beach and James Island, La Push' },
+      { src: 'photos/olympic-quest-2019/23-hall-of-mosses.jpg', caption: 'The Hall of Mosses, Hoh Rain Forest' },
+      { src: 'photos/olympic-quest-2019/13-sol-duc-falls.jpg', caption: 'Sol Duc Falls' },
+      { src: 'photos/olympic-quest-2019/24-hoh-family.jpg', caption: 'Jillian, X, me and V in the Hoh Rain Forest' },
+      { src: 'photos/the-64/olympic-2019-mossy-roots.jpg', caption: 'Moss-covered roots in the Hoh Rain Forest' },
+      { src: 'photos/the-64/olympic-2019-sol-duc-close.jpg', caption: 'The channels of Sol Duc Falls' },
+      { src: 'photos/the-64/olympic-2019-sol-duc-river.jpg', caption: 'The Sol Duc River tumbling through the forest' },
+      { src: 'photos/the-64/olympic-2019-silhouette.jpg', caption: 'Jillian and X at sunset, La Push' },
+      { src: 'photos/the-64/olympic-2019-driftwood-root.jpg', caption: 'V and me under a giant driftwood root at Rialto Beach' },
+      { src: 'photos/the-64/olympic-2019-second-beach.jpg', caption: 'V and me watching the waves at Second Beach' },
+      { src: 'photos/the-64/olympic-2019-v-driftwood.jpg', caption: 'V all smiles on the driftwood at sunset' },
+      { src: 'photos/the-64/olympic-2019-x-driftwood.jpg', caption: 'X on top of a driftwood stump at sunset' },
+      { src: 'photos/the-64/olympic-2019-driftwood-log.jpg', caption: 'X, V and me on a driftwood log at La Push' },
+      { src: 'photos/the-64/olympic-2019-x-big-tree.jpg', caption: 'X at the foot of a giant in the Hoh Rain Forest' },
+      { src: 'photos/the-64/olympic-2019-hoh-log.jpg', caption: 'X peering over a log, with V on my back, in the Hoh' },
+      { src: 'photos/the-64/olympic-2019-x-hoh-log.jpg', caption: 'X exploring a fallen log in the Hoh' },
+    ] },
+  { park: 'n-cascades', date: '2019', when: 'July 2019', trip: 'olympic-quest-2019',
+    title: 'Back to Diablo Lake',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'After a ferry out to San Juan Island to look for orcas, we came back to the mainland and drove east on the North Cascades Highway to Marblemount.',
+      'We hiked in the park, spent a night inside it at Newhalem, and stood above Diablo Lake: twenty years after I first passed through with Spence, Schweizer and Ed, this time with Jillian and the kids.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/n-cascades-2019-sign.jpg', caption: 'Back at the North Cascades sign, 20 years on' },
+      { src: 'photos/olympic-quest-2019/43-diablo-lake.jpg', caption: 'Diablo Lake, glacier-fed and impossibly turquoise' },
+      { src: 'photos/olympic-quest-2019/40-dad-and-v-diablo.jpg', caption: 'V and me at the Diablo Lake Overlook' },
+      { src: 'photos/olympic-quest-2019/50-trail-selfie.jpg', caption: 'X, Jillian, V and me on the trail' },
+      { src: 'photos/olympic-quest-2019/39-colonial-pyramid.jpg', caption: 'Colonial and Pyramid Peaks above Diablo Lake' },
+      { src: 'photos/the-64/n-cascades-2019-sign-family.jpg', caption: 'Jillian, X, V and me at the North Cascades sign' },
+      { src: 'photos/the-64/n-cascades-2019-selfie.jpg', caption: 'Jillian and me above Diablo Lake' },
+      { src: 'photos/the-64/n-cascades-2019-wildflowers.jpg', caption: 'Wildflowers above Diablo Lake' },
+      { src: 'photos/the-64/n-cascades-2019-v-carrier.jpg', caption: 'V on my back above Diablo Lake' },
+    ] },
+  { park: 'pinnacles', date: '2019', when: 'September 2019',
+    title: 'The pinnacle',
+    with: ['Keith', 'Mike', 'Ryan'],
+    notes: [
+      'I flew into San Francisco and met up with Keith, Mike and Ryan, who had already been out to Lassen before I arrived. Our first stop together was Pinnacles.',
+      'We hiked up to Bear Gulch Reservoir and through the Bear Gulch Caves, scrambling under the giant boulders.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/pinnacles-2019-welcome-me.jpg', caption: 'Me at the Pinnacles National Park sign' },
+      { src: 'photos/the-64/pinnacles-2019-reservoir.jpg', caption: 'Bear Gulch Reservoir among the rock spires' },
+      { src: 'photos/the-64/pinnacles-2019-spires.jpg', caption: 'Volcanic spires against a blue sky' },
+      { src: 'photos/the-64/pinnacles-2019-cave-entrance.jpg', caption: 'Heading into the Bear Gulch Caves: flashlights required' },
+      { src: 'photos/the-64/pinnacles-2019-in-the-cave.jpg', caption: 'Inside the Bear Gulch Caves' },
+      { src: 'photos/the-64/pinnacles-2019-cave-light.jpg', caption: 'Light through the boulders overhead' },
+      { src: 'photos/the-64/pinnacles-2019-boulders.jpg', caption: 'A canyon choked with giant boulders' },
+      { src: 'photos/the-64/pinnacles-2019-reservoir-morning.jpg', caption: 'Bear Gulch Reservoir in the morning light' },
+    ] },
+  { park: 'channel-isl', date: '2019', when: 'September 2019',
+    title: 'Windswept island',
+    with: ['Keith', 'Mike', 'Ryan'],
+    notes: [
+      'From Pinnacles we went down the coast to McWay Falls in Julia Pfeiffer Burns State Park and the Big Sur area, then on to Santa Barbara before heading out to Santa Rosa Island in the Channel Islands.',
+      'We camped in a shelter on the island and hiked down to the water. On the boat we went into a sea cave and saw sea lions.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/channel-isl-2019-sign.jpg', caption: 'Channel Islands National Park, at the harbor in Ventura' },
+      { src: 'photos/the-64/channel-isl-2019-beach.jpg', caption: 'A wild beach on Santa Rosa Island' },
+      { src: 'photos/the-64/channel-isl-2019-sea-cave.jpg', caption: 'A sea cave on Santa Rosa Island' },
+    ] },
+  { park: 'indiana-dunes', date: '2019-10', when: 'October 2019',
+    title: 'Alcoa’s old dunes',
+    with: ['Solo'],
+    notes: [
+      'I was in Chicago for work, so I rented a car and stretched my last day to drive out to the Indiana Dunes.',
+      'I spent most of it out on Mount Baldy, checked out the beach on Lake Michigan with the Chicago skyline across the water, and may even have done a bit of the Dune Succession Trail.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/indiana-dunes-2019-sign.jpg', caption: 'Indiana Dunes National Park' },
+      { src: 'photos/the-64/indiana-dunes-2019-dune-pond.jpg', caption: 'A pond below the dunes' },
+      { src: 'photos/the-64/indiana-dunes-2019-beach.jpg', caption: 'The Lake Michigan beach, with Chicago in the distance' },
+      { src: 'photos/the-64/indiana-dunes-2019-tree-path.jpg', caption: 'A sandy path through the dunes to the lake' },
+    ] },
+  { park: 'everglades', date: '2020', when: 'January 2020', trip: 'keys-2020',
+    title: 'Glades and Keys',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'A quick winter escape at the end of January. Jillian and the kids met me in Miami, and we headed straight for the Everglades, starting at the Ernest F. Coe Visitor Center again, before driving down to Key Largo.',
+      'The kids eyed an alligator by the water and we walked the boardwalks among the lily pads. The rest of the trip was all water and food in the Keys: Pennekamp, key lime pie, and the giant tarpon at Robbie’s.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/everglades-2020-sign.jpg', caption: 'X, V and me at the Everglades sign at dusk' },
+      { src: 'photos/keys-2020/01-alligator.jpg', caption: 'X and V eye an alligator by the water near the Ernest Coe Visitor Center' },
+      { src: 'photos/keys-2020/03-everglades-selfie.jpg', caption: 'The four of us by the lily pads' },
+      { src: 'photos/keys-2020/02-boardwalk.jpg', caption: 'Jillian and V on a boardwalk through the Everglades' },
+      { src: 'photos/the-64/everglades-2020-v-shoulders.jpg', caption: 'V on my shoulders on the boardwalk' },
+      { src: 'photos/the-64/everglades-2020-gator.jpg', caption: 'An alligator sunning on the bank' },
+    ] },
+  { park: 'rocky-mtn', date: '2020', when: 'September 2020', trip: 'rockies-yellowstone-2020',
+    title: 'Back over Trail Ridge Road',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'Peaks and Geysers: in the strange autumn of 2020 we flew into Denver with Jillian and the kids, picked up an RV, and spent ten days on three great national parks before the snow arrived.',
+      'In Rocky Mountain we hiked to Dream Lake and the Alpine Ridge Trail, then drove Trail Ridge Road over the Continental Divide, nineteen years after Dallas and I first drove it, and camped near Granby.',
+    ],
+    photos: [
+      { src: 'photos/rockies-yellowstone-2020/12-dream-lake.jpg', caption: 'Dream Lake and Hallett Peak' },
+      { src: 'photos/rockies-yellowstone-2020/11-dream-lake-selfie.jpg', caption: 'The four of us at Dream Lake' },
+      { src: 'photos/rockies-yellowstone-2020/15-trail-ridge-longs.jpg', caption: 'Longs Peak in the distance from Trail Ridge Road' },
+      { src: 'photos/rockies-yellowstone-2020/16-mom-at-sunset.jpg', caption: 'Jillian at sunset at the top of Trail Ridge Road' },
+      { src: 'photos/the-64/rocky-mtn-2020-dream-lake-carriers.jpg', caption: 'Jillian and me at Dream Lake, with V and X riding along' },
+    ] },
+  { park: 'grand-teton', date: '2020', when: 'September 2020', trip: 'rockies-yellowstone-2020',
+    title: 'Jenny Lake by boat',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'North across Wyoming by way of Sinks Canyon to the Tetons. We took the boat across Jenny Lake to Hidden Falls and Inspiration Point, and spent a night in Jackson Hole.',
+      'The next morning we stopped at the barns of Mormon Row, where Duffy and I had taken a picture in 2009, with a bison herd grazing under the peaks.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/grand-teton-2020-sign.jpg', caption: 'The Grand Teton sign among the aspens' },
+      { src: 'photos/rockies-yellowstone-2020/17-tetons-sagebrush.jpg', caption: 'The Cathedral Group rising over the sagebrush' },
+      { src: 'photos/rockies-yellowstone-2020/19-hidden-falls.jpg', caption: 'Hidden Falls' },
+      { src: 'photos/rockies-yellowstone-2020/22-x-skipping-stones.jpg', caption: 'X skipping stones on Jenny Lake' },
+      { src: 'photos/rockies-yellowstone-2020/25-mormon-row-family.jpg', caption: 'Jillian, X and V at Mormon Row' },
+      { src: 'photos/rockies-yellowstone-2020/26-bison-herd.jpg', caption: 'A bison herd under the Tetons' },
+      { src: 'photos/the-64/grand-teton-2020-jenny-lake-family.jpg', caption: 'Jillian, X, V and me on the shore of Jenny Lake' },
+      { src: 'photos/the-64/grand-teton-2020-mormon-row.jpg', caption: 'X, V and me at Mormon Row' },
+      { src: 'photos/the-64/grand-teton-2020-mormon-row-jillian.jpg', caption: 'Jillian, X and V in the sagebrush at Mormon Row' },
+    ] },
+  { park: 'yellowstone', date: '2020', when: 'September 2020', trip: 'rockies-yellowstone-2020',
+    title: 'Geysers with the kids',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'Into Yellowstone, with frost on the RV most mornings: West Thumb, Old Faithful at sunset and Grand Prismatic on the first day.',
+      'Then the Fountain Paint Pots and the geyser basins, north to Mammoth Hot Springs and the Roosevelt Arch, an evening soak at Yellowstone Hot Springs, and finally Tower Fall and the Grand Canyon of the Yellowstone before heading south to Thermopolis.',
+    ],
+    photos: [
+      { src: 'photos/rockies-yellowstone-2020/30-old-faithful-sunset.jpg', caption: 'Old Faithful erupting at sunset' },
+      { src: 'photos/rockies-yellowstone-2020/31-old-faithful-selfie.jpg', caption: 'The four of us watching Old Faithful at sunset' },
+      { src: 'photos/rockies-yellowstone-2020/32-grand-prismatic.jpg', caption: 'Grand Prismatic Spring from the Fairy Falls overlook' },
+      { src: 'photos/rockies-yellowstone-2020/36-mammoth-terraces.jpg', caption: 'The terraces of Mammoth Hot Springs' },
+      { src: 'photos/rockies-yellowstone-2020/40-artist-point.jpg', caption: 'Lower Falls from Artist Point' },
+      { src: 'photos/the-64/yellowstone-2020-bison.jpg', caption: 'A bison bedded down in the grass' },
+      { src: 'photos/the-64/yellowstone-2020-old-faithful.jpg', caption: 'Old Faithful against the evening sky' },
+      { src: 'photos/the-64/yellowstone-2020-grand-prismatic.jpg', caption: 'Grand Prismatic Spring steaming below the overlook' },
+      { src: 'photos/the-64/yellowstone-2020-boardwalk-silhouette.jpg', caption: 'Me with V on my back, crossing the boardwalk through the steam' },
+      { src: 'photos/the-64/yellowstone-2020-canyon.jpg', caption: 'The Yellowstone River winding through its Grand Canyon' },
+      { src: 'photos/the-64/yellowstone-2020-mammoth.jpg', caption: 'Travertine terraces at Mammoth Hot Springs' },
+      { src: 'photos/the-64/yellowstone-2020-x-canyon.jpg', caption: 'X and me above the Grand Canyon of the Yellowstone' },
+      { src: 'photos/the-64/yellowstone-2020-lower-falls.jpg', caption: 'Lower Falls in the evening haze' },
+    ] },
+  { park: 'white-sands', date: '2020-11', when: 'November 2020',
+    title: 'Out on the white sand',
+    with: ['Keith', 'Ryan'],
+    notes: [
+      'Keith, Ryan and I flew into El Paso, and White Sands was the first stop. We walked around out on the dunes and stopped at the visitor center.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/white-sands-2020-sign.jpg', caption: 'The White Sands National Park sign' },
+      { src: 'photos/the-64/white-sands-2020-dunes.jpg', caption: 'White dunes under a gray sky' },
+      { src: 'photos/the-64/white-sands-2020-storm.jpg', caption: 'Storm clouds over the dunes and the San Andres Mountains' },
+      { src: 'photos/the-64/white-sands-2020-ripples.jpg', caption: 'Ripples glittering in the gypsum sand' },
+      { src: 'photos/the-64/white-sands-2020-black-white.jpg', caption: 'The dunes in black and white' },
+    ] },
+  { park: 'chiricahua', date: '2020-11', when: 'November 2020',
+    title: 'A wonderland of rocks',
+    with: ['Keith', 'Ryan'],
+    notes: [
+      'From White Sands we carried on to Chiricahua and got there the first night. We camped, and the stars were amazing.',
+      'The next day we hiked around among the rock spires, which were pretty incredible.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/chiricahua-2020-sign.jpg', caption: 'Still a national monument when I visited' },
+      { src: 'photos/the-64/chiricahua-2020-wonderland.jpg', caption: 'A wonderland of rock spires, with the desert beyond' },
+      { src: 'photos/the-64/chiricahua-2020-selfie.jpg', caption: 'Keith, Ryan and me by a balanced rock' },
+      { src: 'photos/the-64/chiricahua-2020-balanced-rock.jpg', caption: 'A balanced rock under a rippled sky' },
+      { src: 'photos/the-64/chiricahua-2020-perched-rock.jpg', caption: 'A boulder perched on a narrow neck of rock' },
+      { src: 'photos/the-64/chiricahua-2020-mushroom-rock.jpg', caption: 'A mushroom of lichen-covered rock' },
+      { src: 'photos/the-64/chiricahua-2020-spire-and-snag.jpg', caption: 'A spire and a weathered snag' },
+    ] },
+  { park: 'saguaro', date: '2020-11', when: 'November 2020',
+    title: 'Up Tanque Verde',
+    with: ['Keith', 'Ryan'],
+    notes: [
+      'We left Chiricahua the next morning for the east side of Saguaro and the climb up Tanque Verde. It was a tough hike that took a real long time, and we were hiking into the dark before we camped near the top.',
+      'The next day we made the rest of the climb to the peak, all the way up. Coming down the following day, Ryan got hit with heat exhaustion, and that was rough. Once we were back in the car we carried on to Scottsdale for our last night.',
+    ],
+    photos: [
+      { src: 'photos/the-64/saguaro-2020-sign.jpg', caption: 'Me at the Saguaro sign on the east side' },
+      { src: 'photos/the-64/saguaro-2020-sign-selfie.jpg', caption: 'The three of us at the Saguaro sign' },
+      { src: 'photos/the-64/saguaro-2020-climb.jpg', caption: 'Climbing through the saguaros on the way up Tanque Verde' },
+      { src: 'photos/the-64/saguaro-2020-two-saguaros.jpg', caption: 'Two saguaros under a sky full of cirrus' },
+      { src: 'photos/the-64/saguaro-2020-break.jpg', caption: 'A break beside a big saguaro on the way up' },
+      { src: 'photos/the-64/saguaro-2020-camp.jpg', caption: 'Our packs at camp near the top' },
+      { src: 'photos/the-64/saguaro-2020-campfire.jpg', caption: 'The campfire at our camp near the top' },
+      { src: 'photos/the-64/saguaro-2020-summit-sign.jpg', caption: 'The Tanque Verde Peak sign, 7,049 feet' },
+      { src: 'photos/the-64/saguaro-2020-summit-cheer.jpg', caption: 'Arms up on top of Tanque Verde Peak' },
+      { src: 'photos/the-64/saguaro-2020-summit-view.jpg', caption: 'Taking in Tucson and the Santa Catalinas from the top' },
+      { src: 'photos/the-64/saguaro-2020-boulders.jpg', caption: 'Granite boulders on the summit ridge above Tucson' },
+    ] },
+  { park: 'virgin-isl', date: '2021', when: 'January 2021', trip: 'virgin-islands-2021',
+    title: 'Island time on St. John',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'Island Time: a week in January with Jillian and the kids. We landed on St. Thomas, picked up a Jeep, stocked up on groceries and caught the evening ferry across Pirates Pass to St. John, where two-thirds of the island is Virgin Islands National Park.',
+      'Five days there of beach, snorkel, hike, repeat: Trunk Bay from the overlook, sea turtles grazing the seagrass at Maho Bay, trails to old sugar-mill ruins in the forest, and the boardwalk stairs down to Leinster Bay and the Annaberg ruins. One day we rented a boat of our own and the kids took turns at the wheel, stopping to snorkel wherever the water looked good.',
+      'Then the car ferry back to St. Thomas for the 99 Steps, kayaks on Magens Bay and the view from Mountain Top before the flight home.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/virgin-islands-2021/13-park-sign.jpg', caption: 'Virgin Islands National Park' },
+      { src: 'photos/virgin-islands-2021/01-trunk-bay-overlook.jpg', caption: 'Trunk Bay from the overlook, St. John' },
+      { src: 'photos/virgin-islands-2021/20-sea-turtle.jpg', caption: 'A green sea turtle grazing on the seagrass, Maho Bay' },
+      { src: 'photos/virgin-islands-2021/16-ruins-window.jpg', caption: 'X and V framed in an old ruin window, Annaberg' },
+      { src: 'photos/virgin-islands-2021/11-captain-v.jpg', caption: 'Captain V takes the wheel on boat day' },
+      { src: 'photos/virgin-islands-2021/18-boardwalk-stairs.jpg', caption: 'Jillian, X and V on the boardwalk stairs down to Leinster Bay' },
+      { src: 'photos/the-64/virgin-isl-2021-trunk-bay.jpg', caption: 'Trunk Bay from above' },
+      { src: 'photos/the-64/virgin-islands-2021-sign-family.jpg', caption: 'X, V and me at the Virgin Islands National Park sign' },
+      { src: 'photos/the-64/virgin-islands-2021-trunk-bay-selfie.jpg', caption: 'Jillian and me above Trunk Bay' },
+      { src: 'photos/the-64/virgin-islands-2021-family-water.jpg', caption: 'Jillian, V, X and me in the clear water' },
+      { src: 'photos/the-64/virgin-islands-2021-v-sand.jpg', caption: 'V playing in the sand at Trunk Bay' },
+      { src: 'photos/the-64/virgin-islands-2021-boat.jpg', caption: 'V riding shotgun while I drive the boat' },
+      { src: 'photos/the-64/virgin-islands-2021-leinster-bay.jpg', caption: 'Leinster Bay and Waterlemon Cay from the overlook' },
+    ] },
+  { park: 'lassen', date: '2021', when: 'June 2021', trip: 'redwoods-2021',
+    title: 'Back to the volcano',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'Journey Through Cascadia: eleven days by RV with Jillian and the kids, on a loop north from Sacramento through the Cascade volcanoes and back down the redwood coast.',
+      'Lassen was the first stop, 21 years after I first camped there. We picked up the RV in Sacramento and drove three hours north to Sulphur Works, the Devastated Area, Hot Rock and Chaos Crags, then camped at Manzanita Lake. The next morning we walked around Reflection Lake before heading on to Mount Shasta.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/lassen-2021-sign.jpg', caption: 'The Lassen Volcanic sign at dusk' },
+      { src: 'photos/redwoods-2021/05-manzanita-lake.jpg', caption: 'X at Manzanita Lake, with Lassen Peak and Chaos Crags' },
+      { src: 'photos/redwoods-2021/06-lassen-peak.jpg', caption: 'Snow streaks on Lassen Peak' },
+      { src: 'photos/the-64/lassen-2021-bumpass.jpg', caption: 'X, V and me by a steaming vent at Bumpass Hell' },
+    ] },
+  { park: 'crater-lake', date: '2021', when: 'June 2021', trip: 'redwoods-2021',
+    title: 'Crater Lake, take two',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'After Mount Shasta and the lava tubes at Lava Beds, we crossed into Oregon and drove up to Crater Lake, which was completely socked in with fog. We camped down the road at Union Creek, by the Rogue River Gorge.',
+      'The next morning the weather cleared, so we went back up: viewpoints around the rim, Watchman Peak and Wizard Island in the sun, and the lake as blue as I remembered it from 2001. Then on to the Oregon coast.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/crater-lake-2021-sign.jpg', caption: 'The Crater Lake south entrance sign' },
+      { src: 'photos/redwoods-2021/15-crater-lake.jpg', caption: 'Crater Lake on the clear second day' },
+      { src: 'photos/redwoods-2021/13-crater-lake-fog.jpg', caption: 'Jillian on a snowbank on the fogged-in first day' },
+      { src: 'photos/redwoods-2021/16-wizard-island-selfie.jpg', caption: 'X and me above Wizard Island' },
+      { src: 'photos/the-64/crater-lake-2021-rim.jpg', caption: 'Crater Lake under the clouds' },
+      { src: 'photos/the-64/crater-lake-2021-family.jpg', caption: 'V, Jillian, X and me above Wizard Island' },
+    ] },
+  { park: 'redwood', date: '2021', when: 'June 2021', trip: 'redwoods-2021',
+    title: 'The tallest trees, with the kids',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'Down the southern Oregon coast past Cape Sebastian and Secret Beach to Crescent City, and back into the redwoods for the first time since 2001.',
+      'We drove Howland Hill Road to Stout Memorial Grove and the Simpson-Reed Trail, camped on the Klamath River, and the next day took the Newton B. Drury Parkway through Prairie Creek to Big Tree and the Trillium Falls trail.',
+    ],
+    photos: [
+      { src: 'photos/redwoods-2021/25-family-on-a-log.jpg', caption: 'The four of us on a fallen redwood' },
+      { src: 'photos/redwoods-2021/24-big-tree.jpg', caption: 'V at Big Tree, Prairie Creek Redwoods' },
+      { src: 'photos/redwoods-2021/23-mom-and-v-giants.jpg', caption: 'Jillian and V among the giants' },
+      { src: 'photos/redwoods-2021/22-redwood-footbridge.jpg', caption: 'A footbridge through the redwoods' },
+      { src: 'photos/the-64/redwood-2021-x-and-v-carrier.jpg', caption: 'X on a fallen log, with V on my back' },
+      { src: 'photos/the-64/redwood-2021-stump.jpg', caption: 'X and V on a giant redwood stump' },
+      { src: 'photos/the-64/redwood-2021-root-ball.jpg', caption: 'Me at the root ball of a fallen redwood' },
+      { src: 'photos/the-64/redwood-2021-x-mossy-trunk.jpg', caption: 'X at the base of a moss-covered giant' },
+      { src: 'photos/the-64/redwood-2021-ferns.jpg', caption: 'V, me and X below the redwoods' },
+      { src: 'photos/the-64/redwood-2021-road.jpg', caption: 'The road through the old-growth' },
+      { src: 'photos/the-64/redwood-2021-fallen-giants.jpg', caption: 'Walking between fallen giants' },
+      { src: 'photos/the-64/redwood-2021-carrying-x.jpg', caption: 'Me carrying X under the redwoods' },
+      { src: 'photos/the-64/redwood-2021-big-tree-family.jpg', caption: 'The four of us at Big Tree' },
+      { src: 'photos/the-64/redwood-2021-tree-hug.jpg', caption: 'X and me hugging a redwood while V looks on' },
+      { src: 'photos/the-64/redwood-2021-between-trunks.jpg', caption: 'V, X and me between two giant trunks' },
+      { src: 'photos/the-64/redwood-2021-v-fern.jpg', caption: 'V hiding behind a giant fern' },
+      { src: 'photos/the-64/redwood-2021-v-log.jpg', caption: 'V balancing on a fallen log' },
+      { src: 'photos/the-64/redwood-2021-v-kiss.jpg', caption: 'A kiss for V on a fallen log, while X explores' },
+      { src: 'photos/the-64/redwood-2021-family-log.jpg', caption: 'The four of us at the end of a fallen log' },
+      { src: 'photos/the-64/redwood-2021-coast-overlook.jpg', caption: 'Me at an overlook on the southern Oregon coast, on the way to the redwoods' },
+    ] },
+  { park: 'theo-roosevelt', date: '2021-07', when: 'July 2021',
+    title: 'Bison, wild horses and prairie dogs',
+    with: ['Mike', 'Keith', 'Ryan'],
+    notes: [
+      'Mike, Keith, Ryan and I flew into Bismarck and started with the South Unit of Theodore Roosevelt, then went up to the North Unit. We saw pretty much everything you could in both: Roosevelt’s Maltese Cross Cabin, the cannonball concretions, and all the other major sites they highlight.',
+      'The wildlife was the best part. We saw a bunch of bison, wild horses, and a whole bunch of prairie dog towns. It was awesome.',
+      'From there we stopped at Fort Union Trading Post on the North Dakota–Montana line, then started the long drive across eastern Montana to Glacier.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/theo-roosevelt-2021-sign.jpg', caption: 'Me at the Theodore Roosevelt sign' },
+      { src: 'photos/the-64/theo-roosevelt-2021-bison.jpg', caption: 'A bison resting in its wallow' },
+      { src: 'photos/the-64/theo-roosevelt-2021-maltese-cross.jpg', caption: 'Roosevelt’s Maltese Cross Cabin' },
+      { src: 'photos/the-64/theo-roosevelt-2021-cannonballs.jpg', caption: 'The cannonball concretions in the North Unit' },
+      { src: 'photos/the-64/theo-roosevelt-2021-bison-calf.jpg', caption: 'A bison and her calf wandering the road' },
+      { src: 'photos/the-64/theo-roosevelt-2021-wild-horse.jpg', caption: 'A wild horse in the sagebrush' },
+    ] },
+  { park: 'glacier', date: '2021-07', when: 'July 2021',
+    title: 'A bear in camp',
+    with: ['Mike', 'Keith', 'Ryan'],
+    notes: [
+      'After the long drive across eastern Montana, we came into Glacier from the east side and camped near the entrance the first night. A bear got into the campsite.',
+      'The next two nights we camped in the backcountry, down by one of the park’s lakes.',
+      'Then we drove across to Whitefish and spent the last night hanging out there before flying home out of Kalispell. Six years after Jillian and I drove Going-to-the-Sun Road, this was a very different way to see the park.',
+    ],
+    photos: [
+      { src: 'photos/the-64/glacier-2021-sign.jpg', caption: 'Me at the Glacier sign by St. Mary' },
+      { src: 'photos/the-64/glacier-2021-moose-camp.jpg', caption: 'A moose wandering through camp at dusk' },
+      { src: 'photos/the-64/glacier-2021-milky-way.jpg', caption: 'The Milky Way over camp, with a shooting star' },
+      { src: 'photos/the-64/glacier-2021-wild-goose-island.jpg', caption: 'Wild Goose Island on St. Mary Lake' },
+      { src: 'photos/the-64/glacier-2021-selfie.jpg', caption: 'The four of us above St. Mary Lake' },
+      { src: 'photos/the-64/glacier-2021-jackson-glacier.jpg', caption: 'Jackson Glacier from Going-to-the-Sun Road' },
+      { src: 'photos/the-64/glacier-2021-logan-valley.jpg', caption: 'Waterfalls pouring off the cliffs below Reynolds Mountain' },
+      { src: 'photos/the-64/glacier-2021-reynolds.jpg', caption: 'Reynolds Mountain up close, with snowmelt streaming down' },
+      { src: 'photos/the-64/glacier-2021-wildflowers.jpg', caption: 'Wildflowers in the meadows at Logan Pass' },
+      { src: 'photos/the-64/glacier-2021-clements.jpg', caption: 'Clements Mountain above the snowfields at Logan Pass' },
+      { src: 'photos/the-64/glacier-2021-heavens-peak.jpg', caption: 'Looking west down the McDonald Valley from Going-to-the-Sun Road' },
+      { src: 'photos/the-64/glacier-2021-road-ledge.jpg', caption: 'Going-to-the-Sun Road clinging to the mountainside' },
+      { src: 'photos/the-64/glacier-2021-bird-woman-falls.jpg', caption: 'Bird Woman Falls below the snowfields' },
+      { src: 'photos/the-64/glacier-2021-bird-woman-wide.jpg', caption: 'Bird Woman Falls dropping from its hanging valley' },
+      { src: 'photos/the-64/glacier-2021-haystack-falls.jpg', caption: 'A waterfall pouring under Going-to-the-Sun Road' },
+      { src: 'photos/the-64/glacier-2021-trail-selfie.jpg', caption: 'Heading into the backcountry' },
+      { src: 'photos/the-64/glacier-2021-burn.jpg', caption: 'Hiking in through the old burn' },
+      { src: 'photos/the-64/glacier-2021-packs-lake.jpg', caption: 'Our four packs at the lake' },
+      { src: 'photos/the-64/glacier-2021-lake-above.jpg', caption: 'The lake from the trail above' },
+      { src: 'photos/the-64/glacier-2021-lake.jpg', caption: 'Our backcountry lake below the cliffs' },
+      { src: 'photos/the-64/glacier-2021-tents-alpenglow.jpg', caption: 'Alpenglow on the ridge above our tents' },
+      { src: 'photos/the-64/glacier-2021-bear-hang.jpg', caption: 'Our food hanging on the bear pole' },
+    ] },
+  { park: 'biscayne', date: '2022', when: 'April 2022', trip: 'florida-2022',
+    title: 'A boat to ourselves',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'Sails & Sabers: Jillian and the kids had been visiting Justine in Deerfield Beach, and they met me in Miami for South Beach and the Cape Florida Lighthouse on Key Biscayne before we headed south to Homestead for the night.',
+      'The next morning we set sail across Biscayne Bay into the park on an all-day trip with the Biscayne National Park Institute, with the boat to ourselves. We snorkeled and kayaked by the mangroves, and found Cassiopea, the upside-down jellyfish that rest on the sea floor.',
+      'Then it was up to Orlando with Justine and Oma for Galaxy’s Edge, Epcot and the Magic Kingdom.',
+    ],
+    photos: [
+      { src: 'photos/florida-2022/01-biscayne-sign.jpg', caption: 'Biscayne National Park' },
+      { src: 'photos/florida-2022/02-mom-and-dad-sailing.jpg', caption: 'Jillian and me under sail on Biscayne Bay' },
+      { src: 'photos/florida-2022/02b-cassiopea.jpg', caption: 'Cassiopea, the upside-down jellyfish' },
+      { src: 'photos/florida-2022/03-sailboat-mangroves.jpg', caption: 'Our sailboat at anchor by the mangroves, from the kayak' },
+      { src: 'photos/the-64/biscayne-2022-sign-selfie.jpg', caption: 'Jillian, X, me and V at the Biscayne sign' },
+      { src: 'photos/the-64/biscayne-2022-cassiopea-v.jpg', caption: 'Our guide showing V an upside-down jellyfish on the paddleboard' },
+      { src: 'photos/the-64/biscayne-2022-junior-rangers.jpg', caption: 'X and V with their new Junior Ranger badges' },
+      { src: 'photos/the-64/biscayne-2022-sea-hare.jpg', caption: 'Mike with a sea hare he found while snorkeling' },
+      { src: 'photos/the-64/biscayne-2022-kayak-x.jpg', caption: 'X and me kayaking by the mangroves' },
+      { src: 'photos/the-64/biscayne-2022-sign.jpg', caption: 'The Biscayne National Park sign at Convoy Point' },
+    ] },
+  { park: 'badlands', date: '2022', when: 'June 2022', trip: 'black-hills',
+    title: 'Back where it all started',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'The Black Hills: ten days and three states by RV with Jillian and the kids. We flew into Rapid City, picked up the RV and headed east on I-90 to Wall Drug and the Minuteman Missile silo, then camped by the White River.',
+      'The next day was a full day in the Badlands, 23 years after it became my first national park: the Ben Reifel Visitor Center, the Door Trail, the log ladder on the Notch Trail, Big Badlands Overlook, the Fossil Exhibit Trail, Panorama Point, the Yellow Mounds and Roberts Prairie Dog Town.',
+    ],
+    photos: [
+      { src: 'photos/black-hills-2022/06-badlands-selfie.jpg', caption: 'The four of us above the Badlands' },
+      { src: 'photos/black-hills-2022/04-badlands-evening.jpg', caption: 'Evening light on the Badlands' },
+      { src: 'photos/black-hills-2022/07-notch-trail-ladder.jpg', caption: 'Jillian and X climbing the log ladder on the Notch Trail' },
+      { src: 'photos/black-hills-2022/08-yellow-mounds.jpg', caption: 'The Yellow Mounds' },
+      { src: 'photos/the-64/badlands-2022-family-wall.jpg', caption: 'Jillian, X and me, with V on my back, below the Badlands walls' },
+      { src: 'photos/the-64/badlands-2022-ladder-v.jpg', caption: 'Climbing the Notch Trail ladder with V on my back' },
+      { src: 'photos/the-64/badlands-2022-ladder-x.jpg', caption: 'X heading up the log ladder' },
+      { src: 'photos/the-64/badlands-2022-notch-trail.jpg', caption: 'X and V scrambling ahead on the Notch Trail' },
+      { src: 'photos/the-64/badlands-2022-fossil-snail.jpg', caption: 'X holding a fossil snail shell along the trail' },
+    ] },
+  { park: 'wind-cave', date: '2022', when: 'June 2022', trip: 'black-hills',
+    title: 'Under the Black Hills',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'After Mount Rushmore, Crazy Horse and a tour of Jewel Cave, we camped at Stockade Lake in Custer State Park. The next morning we took a tour of Wind Cave.',
+      'From there it was on to the Mammoth Site in Hot Springs and south into Nebraska to Toadstool Geologic Park, and later in the trip Devils Tower and Deadwood.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/wind-cave-2022-sign.jpg', caption: 'X and me at the Wind Cave sign' },
+      { src: 'photos/the-64/wind-cave-2022-natural-entrance.jpg', caption: 'The natural entrance, sacred to the Lakota' },
+      { src: 'photos/the-64/wind-cave-2022-overlook.jpg', caption: 'V on my back and X at my side, above the Wind Cave hills' },
+    ] },
+  { park: 'wrangell', date: '2022-09', when: 'September 2022',
+    title: 'Peaks and Prom',
+    with: ['Mike', 'Keith', 'Ryan'],
+    notes: [
+      'Mike, Keith and Ryan had already been up to Denali, so they met me when I flew into Anchorage. We stayed the night, then got up the next morning and drove all the way out to the end of the McCarthy Road, crossed the footbridge into McCarthy, and camped near the bridge the first night.',
+      'The next two nights we camped in the backcountry along the Root Glacier. We did a flightseeing tour, toured the old Kennecott mine, and hiked a long way out onto the Root Glacier.',
+      'It happened to be the last day of the season, and McCarthy throws a prom to close it out, so we went. It was wild. Then it was the long drive all the way back to Anchorage.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/wrangell-2022-sign.jpg', caption: 'Me at the Wrangell–St. Elias sign by the visitor center' },
+      { src: 'photos/the-64/wrangell-2022-flightseeing.jpg', caption: 'A glacial lake from the flightseeing plane' },
+      { src: 'photos/the-64/wrangell-2022-mccarthy-airstrip.jpg', caption: 'Our bush plane on the McCarthy airstrip, in full fall color' },
+      { src: 'photos/the-64/wrangell-2022-fall-ridges.jpg', caption: 'Fall colors on the ridges from the flightseeing plane' },
+      { src: 'photos/the-64/wrangell-2022-braided-valley.jpg', caption: 'A braided river running down a valley below the clouds' },
+      { src: 'photos/the-64/wrangell-2022-waterfalls-air.jpg', caption: 'Waterfalls threading down a fresh-snowed mountainside, from the plane' },
+      { src: 'photos/the-64/wrangell-2022-kennecott-mill.jpg', caption: 'The Kennecott concentration mill above the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-camp-stove.jpg', caption: 'Dinner on the stove at our backcountry camp above the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-root-glacier-arms.jpg', caption: 'Me with my arms up out on the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-blue-pool.jpg', caption: 'A deep blue meltwater pool on the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-glacier-selfie.jpg', caption: 'Me out on the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-glacier-group.jpg', caption: 'The four of us on the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-footbridge.jpg', caption: 'Me, Mike and Keith on the footbridge at the end of the McCarthy Road' },
+      { src: 'photos/the-64/wrangell-2022-fall-tundra.jpg', caption: 'Fall tundra in full color, from the flightseeing plane' },
+      { src: 'photos/the-64/wrangell-2022-snow-peak.jpg', caption: 'Fresh snow on the peaks above the fall colors' },
+      { src: 'photos/the-64/wrangell-2022-hanging-glacier.jpg', caption: 'A hanging glacier feeding the creeks below' },
+      { src: 'photos/the-64/wrangell-2022-glacier-wing.jpg', caption: 'Glaciers merging below the wing of the plane' },
+      { src: 'photos/the-64/wrangell-2022-valley-wing.jpg', caption: 'A braided river leading up toward the ice' },
+      { src: 'photos/the-64/wrangell-2022-icebergs.jpg', caption: 'Icebergs in a glacial lake, from the air' },
+      { src: 'photos/the-64/wrangell-2022-packs.jpg', caption: 'Our four packs on the trail above the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-camp-group.jpg', caption: 'The four of us at camp above the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-moulin.jpg', caption: 'Looking down into a moulin on the Root Glacier' },
+      { src: 'photos/the-64/wrangell-2022-matanuska.jpg', caption: 'Matanuska Glacier on the long drive out toward McCarthy' },
+    ] },
+  { park: 'kenai-fjords', date: '2022-09', when: 'September 2022',
+    title: 'Back to Seward',
+    with: ['Mike', 'Keith', 'Ryan'],
+    notes: [
+      'After a night in Anchorage we drove down to Seward for a night and stopped at Exit Glacier on the way to the boat. Then we took a boat tour out into the fjords, where we saw a few of the glaciers that run down to the sea. It had been seven years since Jillian and I kayaked there.',
+      'Then back up to Anchorage for one last night before flying home.',
+    ],
+    photos: [
+      { src: 'photos/the-64/kenai-fjords-2022-sign.jpg', caption: 'Me at the Exit Glacier sign, with the glacier behind' },
+      { src: 'photos/the-64/kenai-fjords-2022-exit-glacier.jpg', caption: 'Exit Glacier' },
+      { src: 'photos/the-64/kenai-fjords-2022-fjord.jpg', caption: 'Hanging glaciers above the fjord, from the boat' },
+      { src: 'photos/the-64/kenai-fjords-2022-tidewater.jpg', caption: 'Holgate Glacier, the first big tidewater glacier out from Seward' },
+      { src: 'photos/the-64/kenai-fjords-2022-waterfall.jpg', caption: 'A waterfall with a little rainbow, from the boat' },
+      { src: 'photos/the-64/kenai-fjords-2022-bear-glacier.jpg', caption: 'Bear Glacier from the boat' },
+      { src: 'photos/the-64/kenai-fjords-2022-eagle.jpg', caption: 'A bald eagle perched by the harbor in Seward' },
+    ] },
+  { park: 'shenandoah', date: '2023', when: 'April 2023', trip: 'virginias-2023',
+    title: 'Redbuds on Skyline Drive',
+    with: ['Jillian', 'X', 'V', 'Keith', 'Emma'],
+    notes: [
+      'Almost Heaven: a spring break road trip through the mountains of Virginia and West Virginia with Jillian and the kids. We started with two nights at Harpers Ferry, where the Potomac meets the Shenandoah.',
+      'Then we headed south through Shenandoah on Skyline Drive with the redbuds in bloom, with a stop at Dark Hollow Falls. We carried on down the Blue Ridge Parkway for a night in Buena Vista.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/shenandoah-2023-north-entrance.jpg', caption: 'Jillian, X, V, me, Keith and Emma at the North Entrance sign' },
+      { src: 'photos/virginias-2023/02-redbud-overlook.jpg', caption: 'Redbuds in bloom along Skyline Drive' },
+      { src: 'photos/virginias-2023/03-dark-hollow-falls.jpg', caption: 'Dark Hollow Falls' },
+      { src: 'photos/virginias-2023/04-blue-ridge-sunset.jpg', caption: 'Sunset over the Blue Ridge' },
+      { src: 'photos/the-64/shenandoah-2023-stump.jpg', caption: 'X and me on a stump, looking out over the Shenandoah Valley' },
+      { src: 'photos/the-64/shenandoah-2023-dark-hollow-group.jpg', caption: 'All of us, with Keith and Emma, at Dark Hollow Falls' },
+      { src: 'photos/the-64/shenandoah-2023-north-entrance-sign.jpg', caption: 'The North Entrance sign, with redbuds blooming behind' },
+      { src: 'photos/the-64/shenandoah-2023-blue-ridge.jpg', caption: 'Ridge after ridge of the Blue Ridge from Skyline Drive' },
+    ] },
+  { park: 'new-river', date: '2023', when: 'April 2023', trip: 'virginias-2023',
+    title: 'The newest park',
+    with: ['Jillian', 'X', 'V', 'Keith', 'Emma'],
+    notes: [
+      'From the Parkway we drove three hours west into West Virginia, stopping at Sandstone Falls on the New River, to a house in the woods at Gatewood on the edge of New River Gorge, at the time America’s newest national park.',
+      'We spent a full day in the gorge: the horseshoe bend from Grandview, the old coal conveyor at Nuttallburg, the bridge from the Canyon Rim overlook and then from the river 876 feet below it, trails along the rim at Long Point and the Endless Wall, and the old railroad town of Thurmond.',
+      'On the way home we stopped at Glade Creek Grist Mill, the water park at Massanutten and Gettysburg.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/new-river-2023-sign-friend.jpg', caption: 'Keith and me at the Canyon Rim Visitor Center sign' },
+      { src: 'photos/virginias-2023/10-bridge-selfie.jpg', caption: 'The four of us at the New River Gorge Bridge' },
+      { src: 'photos/virginias-2023/09-bridge-from-below.jpg', caption: 'The New River Gorge Bridge from the river' },
+      { src: 'photos/virginias-2023/06-grandview.jpg', caption: 'The horseshoe bend of the New River from Grandview' },
+      { src: 'photos/virginias-2023/05-sandstone-falls.jpg', caption: 'Sandstone Falls on the New River' },
+      { src: 'photos/virginias-2023/07-nuttallburg-conveyor.jpg', caption: 'The old coal conveyor at Nuttallburg' },
+      { src: 'photos/the-64/new-river-2023-sandstone-falls.jpg', caption: 'Sandstone Falls stretching across the New River' },
+      { src: 'photos/the-64/new-river-2023-sign-me.jpg', caption: 'Me at the Canyon Rim Visitor Center sign, holding up nine for park 59' },
+      { src: 'photos/the-64/new-river-2023-sign-family.jpg', caption: 'X, me, V and Jillian at the Canyon Rim sign' },
+      { src: 'photos/the-64/new-river-2023-log.jpg', caption: 'V and X on a fallen log in the spring woods' },
+      { src: 'photos/the-64/new-river-2023-river-rock.jpg', caption: 'X, me and V on a rock in the river below the bridge' },
+    ] },
+  { park: 'great-basin', date: '2023-09', when: 'September 2023',
+    title: 'A new moon over Nevada',
+    with: ['Keith', 'Mike', 'Ryan'],
+    notes: [
+      'The mancation for the year: Keith, Mike, Ryan and me, out to Great Basin in the middle of Nevada.',
+      'We hiked up to Baker Lake, below Pyramid Peak, walked out onto the rock glacier, and saw the ancient bristlecone pines. We never made it to Lehman Caves.',
+      'We purposely picked the dates for a new moon, and the night sky was incredible.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/great-basin-2023-sign.jpg', caption: 'Me at the Great Basin sign, with Wheeler Peak behind' },
+      { src: 'photos/the-64/great-basin-2023-milky-way.jpg', caption: 'The Milky Way on the new moon' },
+      { src: 'photos/the-64/great-basin-2023-bristlecone.jpg', caption: 'An ancient bristlecone pine' },
+      { src: 'photos/the-64/great-basin-2023-packs.jpg', caption: 'Our four packs below the cliffs at Baker Lake' },
+      { src: 'photos/the-64/great-basin-2023-pyramid-reflection.jpg', caption: 'Pyramid Peak reflected in Baker Lake' },
+      { src: 'photos/the-64/great-basin-2023-baker-sunset.jpg', caption: 'Sunset over Baker Lake' },
+      { src: 'photos/the-64/great-basin-2023-rock-glacier.jpg', caption: 'Me on the snowfield below the cliffs, on the rock glacier hike' },
+      { src: 'photos/the-64/great-basin-2023-milky-way-trees.jpg', caption: 'The Milky Way over the pines, with a shooting star' },
+    ] },
+  { park: 'hawaii-volc', date: '2024', when: 'February 2024', trip: 'hawaii-2024',
+    title: 'Back to Kīlauea, with the kids',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'Huakaʻi ʻohana, a family journey: two days in Southern California and Disneyland, then out to the Big Island with Jillian and the kids for Kona’s beaches and a luau.',
+      'Then a long day to the volcanoes: Puʻuhonua o Hōnaunau and the black sand at Punaluʻu on the way, then Kīlauea crater steaming away and the Hōlei Sea Arch, eleven years after Jillian and I first came here on the trip we got engaged. We finished with sunset over the lava fields from the Mauna Loa overlook.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/hawaii-volc-2024-sign.jpg', caption: 'X, V and me at the Hawaiʻi Volcanoes sign' },
+      { src: 'photos/hawaii-2024/30-kilauea-caldera.jpg', caption: 'Steam rising from Kīlauea’s summit caldera' },
+      { src: 'photos/hawaii-2024/31-chain-of-craters-sunset.jpg', caption: 'Sunset over the lava fields, Chain of Craters Road' },
+      { src: 'photos/hawaii-2024/28-punaluu-kids.jpg', caption: 'V and X at Punaluʻu Black Sand Beach on the way in' },
+      { src: 'photos/the-64/hawaii-volc-2024-steam-vents.jpg', caption: 'Steam vents along the rim of Kīlauea' },
+      { src: 'photos/the-64/hawaii-volc-2024-selfie.jpg', caption: 'Jillian and me by the steam vents' },
+      { src: 'photos/the-64/hawaii-volc-2024-lava-tube.jpg', caption: 'Jillian, X, V and me at the mouth of the Thurston Lava Tube' },
+      { src: 'photos/the-64/hawaii-volc-2024-puuhonua.jpg', caption: 'X hopping across the lava rock at Puʻuhonua o Hōnaunau on the way' },
+    ] },
+  { park: 'haleakala', date: '2024', when: 'February 2024', trip: 'hawaii-2024',
+    title: 'Sunset above the clouds',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'From the Big Island we hopped over to Maui and a rental house in Haʻikū. The next day was the Road to Hāna: waterfalls, the black sand beach at Waiʻānapanapa, and around to the Pools of ʻOheʻo in the Kīpahulu district of Haleakalā.',
+      'The day after, we went up to the Haleakalā viewpoints, hiked down into the crater, and watched the sunset from the summit, high above the clouds.',
+      'We finished the trip with a morning boat to snorkel Molokini Crater, watching for whales on the way.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/haleakala-2024-sign.jpg', caption: 'Me at the Haleakalā sign in the fog' },
+      { src: 'photos/hawaii-2024/39-haleakala-sunset.jpg', caption: 'Sunset above the clouds from Haleakalā' },
+      { src: 'photos/hawaii-2024/38-silversword.jpg', caption: 'A Haleakalā silversword' },
+      { src: 'photos/hawaii-2024/37-pools-of-oheo.jpg', caption: 'The Pools of ʻOheʻo, Kīpahulu' },
+      { src: 'photos/the-64/haleakala-2024-jillian-and-me.jpg', caption: 'Jillian and me on the summit, above the clouds' },
+      { src: 'photos/the-64/haleakala-2024-silhouette.jpg', caption: 'Walking hand in hand with X and V above the clouds' },
+      { src: 'photos/the-64/haleakala-2024-summit-selfie.jpg', caption: 'The four of us bundled up on the summit' },
+      { src: 'photos/the-64/haleakala-2024-crater-clouds.jpg', caption: 'Clouds pouring into the crater' },
+      { src: 'photos/the-64/haleakala-2024-sunset-photo.jpg', caption: 'Catching the sunset from the summit' },
+      { src: 'photos/the-64/haleakala-2024-valley-lights.jpg', caption: 'The lights of the Central Valley after sunset' },
+      { src: 'photos/the-64/haleakala-2024-sign-me.jpg', caption: 'Me at the Haleakalā National Park sign' },
+      { src: 'photos/the-64/haleakala-2024-crater-cones.jpg', caption: 'Cinder cones on the crater floor, with clouds spilling over the rim' },
+    ] },
+  { park: 'lake-clark', date: '2024-09', when: 'September 2024',
+    title: 'Canoes on Kontrashibuna',
+    with: ['Ryan', 'Mike'],
+    notes: [
+      'Ryan, Mike and I flew into Anchorage and went out to Lake Clark first. Keith was supposed to come too, but a back injury knocked him out at the last minute.',
+      'From Port Alsworth we hiked back past Tanalian Falls to Kontrashibuna Lake, where we camped on the lake and took canoes out on the water.',
+      'Then we hiked back out to Port Alsworth to catch our flight to Katmai.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/lake-clark-2024-sign.jpg', caption: 'Me, Mike and Ryan at the Lake Clark sign in Port Alsworth' },
+      { src: 'photos/the-64/lake-clark-2024-kontrashibuna.jpg', caption: 'Our camp on Kontrashibuna Lake, from the canoe' },
+      { src: 'photos/the-64/lake-clark-2024-packs.jpg', caption: 'Our packs on the shore of Kontrashibuna Lake' },
+      { src: 'photos/the-64/lake-clark-2024-morning-light.jpg', caption: 'Morning light breaking through over Kontrashibuna Lake' },
+      { src: 'photos/the-64/lake-clark-2024-reflection.jpg', caption: 'A perfect reflection on Kontrashibuna Lake at dusk' },
+    ] },
+  { park: 'katmai', date: '2024-09', when: 'September 2024',
+    title: 'Bears: Up close',
+    with: ['Ryan', 'Mike'],
+    notes: [
+      'From Port Alsworth we flew over to Brooks Camp in Katmai for the day.',
+      'We spent four hours watching the bears before eventually making our way back to Anchorage.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/katmai-2024-brooks-sign.jpg', caption: 'Me at the Brooks Camp sign' },
+      { src: 'photos/the-64/katmai-2024-brooks-falls.jpg', caption: 'A brown bear fishing at Brooks Falls' },
+      { src: 'photos/the-64/katmai-2024-floatplane.jpg', caption: 'The floatplane that flew us to Brooks Camp' },
+      { src: 'photos/the-64/katmai-2024-brooks-river-air.jpg', caption: 'The Brooks River from the air on the way in' },
+      { src: 'photos/the-64/katmai-2024-three-bears.jpg', caption: 'Three brown bears walking the beach on Naknek Lake' },
+    ] },
+  { park: 'everglades', date: '2025-05', when: 'May 2025',
+    title: 'Three parks in South Florida',
+    with: ['Ryan', 'Mike', 'Keith'],
+    notes: [
+      'The Florida trip with Ryan, Mike and Keith: three national parks in South Florida. We flew into Miami and started in the Everglades, at the Ernest F. Coe Visitor Center by the main entrance, staying near Homestead.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/everglades-2025-sign.jpg', caption: 'The Everglades National Park sign' },
+      { src: 'photos/the-64/everglades-2025-lightning.jpg', caption: 'Lightning over the Anhinga Trail boardwalk' },
+      { src: 'photos/the-64/everglades-2025-gator.jpg', caption: 'An alligator in the canal along the Anhinga Trail' },
+    ] },
+  { park: 'biscayne', date: '2025-05', when: 'May 2025',
+    title: 'Boca Chita and Elliott Key',
+    with: ['Ryan', 'Mike', 'Keith'],
+    notes: [
+      'From Homestead we rented a boat and went out across Biscayne Bay to Boca Chita Key, then stayed the night on Elliott Key.',
+      'Then back to the mainland and the drive down the Overseas Highway to Key West.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/biscayne-2025-sign.jpg', caption: 'The Biscayne National Park sign at Convoy Point' },
+      { src: 'photos/the-64/biscayne-2025-boca-chita-lighthouse.jpg', caption: 'The lighthouse on Boca Chita Key, with Miami on the horizon' },
+      { src: 'photos/the-64/biscayne-2025-sunset.jpg', caption: 'Watching the sunset from Elliott Key' },
+    ] },
+  { park: 'dry-tortugas', date: '2025-05', when: 'May 2025',
+    title: 'A night at Fort Jefferson',
+    with: ['Ryan', 'Mike', 'Keith'],
+    notes: [
+      'From Key West we took the ferry 70 miles out to Dry Tortugas and stayed the night on Garden Key, next to Fort Jefferson, before taking the ferry back.',
+      'We spent a final night in Key West, then drove back up to Miami and flew home.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/dry-tortugas-2025-sign.jpg', caption: 'Ryan, Mike, Keith and me at the Fort Jefferson sign' },
+      { src: 'photos/the-64/dry-tortugas-2025-fort-jefferson.jpg', caption: 'Fort Jefferson and its moat at sunset' },
+      { src: 'photos/the-64/dry-tortugas-2025-southernmost.jpg', caption: 'The Southernmost Point in Key West, the night before the ferry' },
+      { src: 'photos/the-64/dry-tortugas-2025-campsite.jpg', caption: 'Our packs at the campground next to the fort' },
+      { src: 'photos/the-64/dry-tortugas-2025-snorkel.jpg', caption: 'Mike snorkeling over the reef by the fort' },
+      { src: 'photos/the-64/dry-tortugas-2025-stars.jpg', caption: 'Stars over the gate of Fort Jefferson' },
+      { src: 'photos/the-64/dry-tortugas-2025-bush-key.jpg', caption: 'Bush Key from the top of the fort' },
+      { src: 'photos/the-64/dry-tortugas-2025-arches.jpg', caption: 'Looking down the arched casemates of Fort Jefferson' },
+    ] },
+  { park: 'acadia', date: '2026', when: 'June 2026', trip: 'maine-rv',
+    title: 'Maine Family',
+    with: ['Jillian', 'X', 'V'],
+    notes: [
+      'Maine Land: lobsters, lighthouses and lakes, by RV with Jillian and the kids. We started with Boston, picked up the RV in Lawrence, and spent a night at Ogunquit before heading up to Acadia.',
+      'We set up camp at Blackwoods, the same campground where I had camped on my own 22 years earlier. The next day we walked to Thunder Hole and Otter Cliff, took the Loop Road to Jordan Pond for lunch at the Jordan Pond House, stopped at Sand Beach, and rode the shuttle up Cadillac Mountain for sunset.',
+      'After that came Sieur de Monts, LuLu’s lobster boat out of Bar Harbor, and a night on the quiet side at Seawall Campground. We finished with Bass Harbor Head Light before heading inland to Moosehead Lake.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/acadia-2026-sign.jpg', caption: 'Me, X, V and Jillian at the Acadia sign' },
+      { src: 'photos/maine-rv/04-cadillac-sunset.jpg', caption: 'Sunset from Cadillac Mountain' },
+      { src: 'photos/maine-rv/05-otter-point.jpg', caption: 'Otter Point' },
+      { src: 'photos/maine-rv/06-jordan-pond.jpg', caption: 'Jordan Pond' },
+      { src: 'photos/maine-rv/09-acadia-tide-pool.jpg', caption: 'Tide pools on the Acadia shore' },
+      { src: 'photos/maine-rv/08-lulus-lobster-boat.jpg', caption: 'LuLu’s lobster boat, Bar Harbor' },
+      { src: 'photos/the-64/acadia-2026-cadillac-family.jpg', caption: 'Me, V, Jillian and X on top of Cadillac Mountain' },
+      { src: 'photos/the-64/acadia-2026-cadillac-sun.jpg', caption: 'The sun going down over Eagle Lake from Cadillac Mountain' },
+      { src: 'photos/the-64/acadia-2026-cadillac-selfie.jpg', caption: 'Jillian and me at sunset on Cadillac Mountain' },
+      { src: 'photos/the-64/acadia-2026-cadillac-kids.jpg', caption: 'V and X on the granite at sunset' },
+      { src: 'photos/the-64/acadia-2026-jordan-pond-family.jpg', caption: 'X, Jillian, V and me at Jordan Pond, with the Bubbles behind' },
+      { src: 'photos/the-64/acadia-2026-sand-beach-gull.jpg', caption: 'A gull on Sand Beach' },
+    ] },
+  { park: 'glacier-bay', date: '2026-08', when: 'August 2026',
+    title: 'Whales, orcas and ice',
+    with: ['Mike', 'Ryan', 'Keith'],
+    notes: [
+      'The big Alaska trip with Mike, Ryan and Keith, to knock out the last three parks in the state. We flew to Juneau and then on into Gustavus, the gateway to Glacier Bay.',
+      'We took a boat tour up the bay that was amazing: humpback whales, orcas, sea lions, sea otters and a whole bunch of glaciers. We camped two nights in the park.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/glacier-bay-2026-sign.jpg', caption: 'Me at the Glacier Bay sign on the dock at Bartlett Cove' },
+      { src: 'photos/the-64/glacier-bay-2026-tidewater-glacier.jpg', caption: 'A tidewater glacier at the head of an inlet, with ice in the water' },
+      { src: 'photos/the-64/glacier-bay-2026-mossy-forest.jpg', caption: 'Evening sun through the mossy spruce at Bartlett Cove' },
+      { src: 'photos/the-64/glacier-bay-2026-forest-trail.jpg', caption: 'The trail through the rainforest at Bartlett Cove' },
+      { src: 'photos/the-64/glacier-bay-2026-whale-breach.jpg', caption: 'A humpback breaching in front of the mountains' },
+      { src: 'photos/the-64/glacier-bay-2026-sea-lions.jpg', caption: 'Steller sea lions hauled out on the rocks' },
+      { src: 'photos/the-64/glacier-bay-2026-glacier-face.jpg', caption: 'The blue, crevassed face of a glacier' },
+      { src: 'photos/the-64/glacier-bay-2026-hanging-glacier.jpg', caption: 'A hanging glacier above an inlet full of ice' },
+    ] },
+  { park: 'gates-arctic', date: '2026-08', when: 'August 2026',
+    title: 'An hour above the Arctic Circle',
+    with: ['Mike', 'Ryan', 'Keith'],
+    notes: [
+      'From Glacier Bay we flew up to Kotzebue, on the coast above the Arctic Circle, and then got stuck there for a night.',
+      'When we finally got out, we flew into Gates of the Arctic and spent about an hour on the ground before flying on to Kobuk Valley.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/gates-arctic-2026-plane-group.jpg', caption: 'The four of us with our bush plane and a Gates of the Arctic sign on the gravel bar' },
+      { src: 'photos/the-64/gates-arctic-2026-river-valley.jpg', caption: 'A braided river under the clouds in the Brooks Range' },
+      { src: 'photos/the-64/gates-arctic-2026-plane-takeoff.jpg', caption: 'A bush plane lifting off the gravel bar' },
+      { src: 'photos/the-64/gates-arctic-2026-from-the-air.jpg', caption: 'A river valley in the Brooks Range from the plane' },
+    ] },
+  { park: 'kobuk', date: '2026-08', when: 'August 2026',
+    title: 'Sixty-three',
+    with: ['Mike', 'Ryan', 'Keith'],
+    notes: [
+      'From Gates of the Arctic we landed in Kobuk Valley and stayed overnight. Park 63, with just one left to go.',
+      'Then it was the long way home: back to Kotzebue, on to Anchorage and up to Fairbanks before flying home.',
+    ],
+    cover: 1,
+    photos: [
+      { src: 'photos/the-64/kobuk-2026-sign.jpg', caption: 'Me with a Kobuk Valley sign out on the dunes in the fog' },
+      { src: 'photos/the-64/kobuk-2026-sand-dunes.jpg', caption: 'The Great Kobuk Sand Dunes, with the mountains beyond' },
+      { src: 'photos/the-64/kobuk-2026-dune-ridge.jpg', caption: 'Three of us on the dune ridge above the creek' },
+      { src: 'photos/the-64/kobuk-2026-walking-dunes.jpg', caption: 'Heading down across the dunes' },
+      { src: 'photos/the-64/kobuk-2026-camp.jpg', caption: 'Our tents on the dunes beside the creek' },
+    ] },
+  { park: 'amer-samoa', date: '2027-03', planned: true, title: 'The quest for Park 64', with: ['Family'], trip: 'nz-samoas-2027' },
+];
+
+/* Hero photo at the top of the page. */
+const HERO = { src: 'photos/grand-circle-2018/36-south-rim-clouds.jpg', pos: '50% 45%', alt: 'Grand Canyon from the South Rim' };
+
+/* All 64, A to Z. */
+const PARKS = [
+  { id: 'acadia',         name: 'Acadia', state: 'ME' },
+  { id: 'amer-samoa',     name: 'National Park of American Samoa', state: 'Am. Samoa' },
+  { id: 'arches',         name: 'Arches', state: 'UT' },
+  { id: 'badlands',       name: 'Badlands', state: 'SD' },
+  { id: 'big-bend',       name: 'Big Bend', state: 'TX' },
+  { id: 'biscayne',       name: 'Biscayne', state: 'FL' },
+  { id: 'black-canyon',   name: 'Black Canyon of the Gunnison', state: 'CO' },
+  { id: 'bryce',          name: 'Bryce Canyon', state: 'UT' },
+  { id: 'canyonlands',    name: 'Canyonlands', state: 'UT' },
+  { id: 'capitol-reef',   name: 'Capitol Reef', state: 'UT' },
+  { id: 'carlsbad',       name: 'Carlsbad Caverns', state: 'NM' },
+  { id: 'channel-isl',    name: 'Channel Islands', state: 'CA' },
+  { id: 'chiricahua',     name: 'Chiricahua', state: 'AZ' },
+  { id: 'congaree',       name: 'Congaree', state: 'SC' },
+  { id: 'crater-lake',    name: 'Crater Lake', state: 'OR' },
+  { id: 'cuyahoga',       name: 'Cuyahoga Valley', state: 'OH' },
+  { id: 'death-valley',   name: 'Death Valley', state: 'CA / NV' },
+  { id: 'denali',         name: 'Denali', state: 'AK' },
+  { id: 'dry-tortugas',   name: 'Dry Tortugas', state: 'FL' },
+  { id: 'everglades',     name: 'Everglades', state: 'FL' },
+  { id: 'gates-arctic',   name: 'Gates of the Arctic', state: 'AK' },
+  { id: 'gateway-arch',   name: 'Gateway Arch', state: 'MO' },
+  { id: 'glacier',        name: 'Glacier', state: 'MT' },
+  { id: 'glacier-bay',    name: 'Glacier Bay', state: 'AK' },
+  { id: 'grand-canyon',   name: 'Grand Canyon', state: 'AZ' },
+  { id: 'grand-teton',    name: 'Grand Teton', state: 'WY' },
+  { id: 'great-basin',    name: 'Great Basin', state: 'NV' },
+  { id: 'great-sand',     name: 'Great Sand Dunes', state: 'CO' },
+  { id: 'great-smoky',    name: 'Great Smoky Mountains', state: 'TN / NC' },
+  { id: 'guadalupe',      name: 'Guadalupe Mountains', state: 'TX' },
+  { id: 'haleakala',      name: 'Haleakalā', state: 'HI' },
+  { id: 'hawaii-volc',    name: 'Hawaiʻi Volcanoes', state: 'HI' },
+  { id: 'hot-springs',    name: 'Hot Springs', state: 'AR' },
+  { id: 'indiana-dunes',  name: 'Indiana Dunes', state: 'IN' },
+  { id: 'isle-royale',    name: 'Isle Royale', state: 'MI' },
+  { id: 'joshua-tree',    name: 'Joshua Tree', state: 'CA' },
+  { id: 'katmai',         name: 'Katmai', state: 'AK' },
+  { id: 'kenai-fjords',   name: 'Kenai Fjords', state: 'AK' },
+  { id: 'kings-canyon',   name: 'Kings Canyon', state: 'CA' },
+  { id: 'kobuk',          name: 'Kobuk Valley', state: 'AK' },
+  { id: 'lake-clark',     name: 'Lake Clark', state: 'AK' },
+  { id: 'lassen',         name: 'Lassen Volcanic', state: 'CA' },
+  { id: 'mammoth-cave',   name: 'Mammoth Cave', state: 'KY' },
+  { id: 'mesa-verde',     name: 'Mesa Verde', state: 'CO' },
+  { id: 'mt-rainier',     name: 'Mount Rainier', state: 'WA' },
+  { id: 'new-river',      name: 'New River Gorge', state: 'WV' },
+  { id: 'n-cascades',     name: 'North Cascades', state: 'WA' },
+  { id: 'olympic',        name: 'Olympic', state: 'WA' },
+  { id: 'petrified',      name: 'Petrified Forest', state: 'AZ' },
+  { id: 'pinnacles',      name: 'Pinnacles', state: 'CA' },
+  { id: 'redwood',        name: 'Redwood', state: 'CA' },
+  { id: 'rocky-mtn',      name: 'Rocky Mountain', state: 'CO' },
+  { id: 'saguaro',        name: 'Saguaro', state: 'AZ' },
+  { id: 'sequoia',        name: 'Sequoia', state: 'CA' },
+  { id: 'shenandoah',     name: 'Shenandoah', state: 'VA' },
+  { id: 'theo-roosevelt', name: 'Theodore Roosevelt', state: 'ND' },
+  { id: 'virgin-isl',     name: 'Virgin Islands', state: 'U.S.V.I.' },
+  { id: 'voyageurs',      name: 'Voyageurs', state: 'MN' },
+  { id: 'white-sands',    name: 'White Sands', state: 'NM' },
+  { id: 'wind-cave',      name: 'Wind Cave', state: 'SD' },
+  { id: 'wrangell',       name: 'Wrangell–St. Elias', state: 'AK' },
+  { id: 'yellowstone',    name: 'Yellowstone', state: 'WY / MT / ID' },
+  { id: 'yosemite',       name: 'Yosemite', state: 'CA' },
+  { id: 'zion',           name: 'Zion', state: 'UT' },
+];
+
+/* When each park became a national park, for the ones added since 1999.
+   Every other park already was one by then (54 at the start of 1999). */
+const ADDED = {
+  'black-canyon':  '1999-10-21',
+  'cuyahoga':      '2000-10-11',
+  'congaree':      '2003-11-10',
+  'great-sand':    '2004-09-13',
+  'pinnacles':     '2013-01-10',
+  'gateway-arch':  '2018-02-22',
+  'indiana-dunes': '2019-02-15',
+  'white-sands':   '2019-12-20',
+  'new-river':     '2020-12-27',
+  'chiricahua':    '2026-10-20',
+};
+
+/* ---------- Helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const parkById = Object.fromEntries(PARKS.map(p => [p.id, p]));
+const shortName = p => p.name.replace(/^National Park of /, '');
+const photoOf = p => typeof p === 'string' ? { src: p, caption: '' } : p;
+const thumbOf = src => /^photos\/.+\.jpg$/.test(src) && !/-sm\.jpg$/.test(src) ? src.replace(/\.jpg$/, '-sm.jpg') : src;
+const imgTag = (src, alt) => `<img src="${esc(thumbOf(src))}" alt="${esc(alt)}" loading="lazy" onerror="if(this.src.indexOf('-sm.jpg')>-1&&!this.dataset.f){this.dataset.f=1;this.src='${esc(src)}'}">`;
+function fmtDate(d) {
+  const [y, m, day] = String(d || '').split('-').map(Number);
+  if (!y) return 'Date to come';
+  if (!m) return String(y);
+  return day ? `${MONTHS[m - 1]} ${day}, ${y}` : `${MONTHS[m - 1]} ${y}`;
+}
+const whenOf = v => v.when || fmtDate(v.date);
+$('#year').textContent = new Date().getFullYear();
+if (HERO.src) $('#heroArt').innerHTML = `<img src="${esc(HERO.src)}" alt="${esc(HERO.alt)}" style="object-position:${esc(HERO.pos || '50% 50%')}">`;
+
+/* ---------- Work out the order ---------- */
+const unknown = VISITS.filter(v => !parkById[v.park]);
+if (unknown.length) console.warn('The 64: unknown park ids', unknown.map(v => v.park));
+const entries = VISITS
+  .map((v, i) => ({ ...v, i, p: parkById[v.park], photos: (v.photos || []).map(photoOf), with: v.with || [], notes: [].concat(v.notes || []) }))
+  .filter(v => v.p)
+  .sort((a, b) => (!!a.planned - !!b.planned) || String(a.date || '9999').localeCompare(String(b.date || '9999')) || a.i - b.i);
+
+const seen = new Set();
+let n = 0;
+entries.forEach(v => {
+  if (v.planned) { v.kind = seen.has(v.park) ? 'skip' : 'planned'; return; }
+  if (seen.has(v.park)) { v.kind = 'repeat'; return; }
+  seen.add(v.park); v.kind = 'first'; v.n = ++n;
+});
+// A planned trip to a park already visited is just a return trip; drop it from the count views.
+const firsts = entries.filter(v => v.kind === 'first');
+const planned = entries.filter(v => v.kind === 'planned');
+const plannedIds = new Set(planned.map(v => v.park));
+// How many national parks existed by the end of the visit's year (or month, or day, if given).
+function parksAsOf(d) {
+  const [y, m = 12, day = 31] = String(d || '9999').split('-');
+  const end = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return PARKS.filter(p => !ADDED[p.id] || ADDED[p.id] <= end).length;
+}
+const ORD = k => k + (k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th');
+const visitCount = {};
+entries.forEach(v => { if (v.kind !== 'skip') v.nth = visitCount[v.park] = (visitCount[v.park] || 0) + 1; });
+const hrefOf = v => `#/visit/${v.park}/${v.nth}`;
+const allPhotos = park => entries.filter(v => v.park === park).flatMap(v => v.photos);
+
+/* ---------- Stats ---------- */
+const years = firsts.map(v => parseInt(v.date, 10)).filter(Boolean);
+const states = new Set(firsts.flatMap(v => v.p.state.split(' / ')));
+const stats = [
+  [`${firsts.length}<small>/64</small>`, 'Parks visited'],
+  [64 - firsts.length, 'Still to go'],
+  [states.size, 'States & territories'],
+  [years.length ? Math.min(...years) : '—', 'The first one'],
+];
+$('#stats').innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+requestAnimationFrame(() => { $('#progressBar').style.width = (firsts.length / 64 * 100) + '%'; });
+
+/* ---------- Board ---------- */
+const coverOf = v => {
+  const list = allPhotos(v.park);
+  return list.length ? list[Math.min(v.cover || 0, list.length - 1)].src : '';
+};
+const rest = PARKS.filter(p => !seen.has(p.id) && !plannedIds.has(p.id));
+let slot = firsts.length;
+$('#boardGrid').innerHTML = [
+  ...firsts.map(v => {
+    const c = coverOf(v);
+    return `<a class="tile done${c ? ' has-img' : ''}" href="${hrefOf(v)}"${c ? ` style="background-image:url('${esc(thumbOf(c))}'), url('${esc(c)}')"` : ''} title="${esc(v.p.name)} · ${esc(whenOf(v))}">
+      <span class="tn">${v.n}</span><span><span class="tname">${esc(shortName(v.p))}</span><span class="tst">${esc(v.p.state)}</span></span></a>`;
+  }),
+  ...planned.map(v => `<a class="tile planned" href="${hrefOf(v)}" title="${esc(v.p.name)} · planned ${esc(whenOf(v))}">
+      <span class="tn">${++slot}</span><span><span class="tname">${esc(shortName(v.p))}</span><span class="tst">Planned</span></span></a>`),
+  ...rest.map(p => `<div class="tile" title="${esc(p.name)}"><span class="tn">${++slot}</span><span><span class="tname">${esc(shortName(p))}</span><span class="tst">${esc(p.state)}</span></span></div>`),
+].join('');
+
+/* ---------- Timeline ---------- */
+let newestFirst = false;
+function visitHtml(v) {
+  const label = v.kind === 'first' ? `<small>Park</small><b>${v.n}</b>` : v.kind === 'planned' ? `<small>Next</small><b>${firsts.length + 1}</b>` : `<small>Visit</small><b>${ORD(v.nth)}</b>`;
+  const ph = v.photos;
+  return `<li class="visit ${v.kind}"${v.kind !== 'repeat' ? ` id="park-${v.park}"` : ''}>
+    <div class="vnum">${label}</div>
+    <article class="vcard">
+      <div class="vcard-body">
+        <div class="vmeta"><span class="vdate">${v.kind === 'planned' ? 'Planned · ' : ''}${esc(whenOf(v))}</span><span class="vstate">${esc(v.p.state)}</span></div>
+        <div class="vmeta" style="margin-top:8px">${v.kind !== 'repeat' ? `<span class="vtag vof">Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}</span>` : ''}<span class="vtag">${ORD(v.nth)} visit</span></div>
+        <h3><a href="${hrefOf(v)}">${esc(v.p.name)}</a></h3>
+        ${v.title ? `<p class="vtitle">${esc(v.title)}</p>` : ''}
+        ${v.notes.length ? `<p class="teaser">${esc(v.notes[0])}</p>` : ''}
+        ${v.with.length ? `<div class="with"><span>With</span>${v.with.map(w => `<span class="who${w === whoFilter ? ' on' : ''}">${esc(w)}</span>`).join('')}</div>` : ''}
+        <span class="vopen">Open the visit${ph.length ? ` · ${ph.length} photo${ph.length > 1 ? 's' : ''}` : ''} →</span>
+      </div>
+      ${ph.length ? `<div class="vstrip" aria-hidden="true">${ph.slice(0, 4).map(p => imgTag(p.src, '')).join('')}</div>` : ''}
+    </article>
+  </li>`;
+}
+let whoFilter = '';
+function renderTimeline() {
+  const list = entries.filter(v => v.kind !== 'skip' && (!whoFilter || v.with.includes(whoFilter)));
+  const note = $('#filterNote');
+  if (whoFilter) {
+    const parks = new Set(list.map(v => v.park)).size;
+    note.innerHTML = `${list.length} visit${list.length === 1 ? '' : 's'} with <b>${esc(whoFilter)}</b>, to ${parks} park${parks === 1 ? '' : 's'}.<button type="button" id="clearWho">Show everyone</button>`;
+    note.hidden = false;
+    $('#clearWho').addEventListener('click', () => { $('#whoSel').value = ''; setWho(''); });
+  } else note.hidden = true;
+  $('#whoWrap').classList.toggle('active', !!whoFilter);
+  if (newestFirst) list.reverse();
+  if (!firsts.length && !list.length) {
+    $('#tl').innerHTML = '<div class="tl-empty"><h3>Park one goes here.</h3><p>The timeline fills in as visits are added.</p></div>';
+    return;
+  }
+  let lastYear = null, out = '';
+  list.forEach(v => {
+    const y = v.date ? String(v.date).slice(0, 4) : '';
+    if (y && y !== lastYear) { out += `<li class="year-mark">${y}</li>`; lastYear = y; }
+    out += visitHtml(v);
+  });
+  $('#tl').innerHTML = out;
+}
+{
+  const counts = {};
+  entries.filter(v => v.kind !== 'skip').forEach(v => v.with.forEach(w => { counts[w] = (counts[w] || 0) + 1; }));
+  const people = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  $('#whoSel').insertAdjacentHTML('beforeend', people.map(w => `<option value="${esc(w)}">${esc(w)} (${counts[w]})</option>`).join(''));
+}
+function setWho(w) { whoFilter = w; renderTimeline(); }
+$('#whoSel').addEventListener('change', e => setWho(e.target.value));
+renderTimeline();
+$('#sortBtn').addEventListener('click', () => {
+  newestFirst = !newestFirst;
+  $('#sortLbl').textContent = newestFirst ? 'Most recent first' : 'First visit first';
+  renderTimeline();
+});
+
+/* ---------- Still to go ---------- */
+const togo = [...planned.map(v => ({ p: v.p, planned: v })), ...rest.map(p => ({ p }))];
+$('#togoHead').textContent = togo.length ? (togo.length === 1 ? 'The last one' : `The ${togo.length} that are left`) : 'All 64';
+$('#togoList').innerHTML = togo.length
+  ? `<div class="togo">${togo.map(({ p, planned: pl }) => pl
+      ? `<a class="togo-item planned" href="${hrefOf(pl)}"><b>${esc(shortName(p))}</b><span>Planned · ${esc(whenOf(pl))}</span></a>`
+      : `<div class="togo-item"><b>${esc(shortName(p))}</b><span>${esc(p.state)}</span></div>`).join('')}</div>`
+  : '<div class="togo-done"><b>All 64. Every one.</b>Every national park in the United States, done.</div>';
+
+/* ---------- Visit detail ---------- */
+const shown = entries.filter(v => v.kind !== 'skip');
+const detail = $('#detail'), closeBtn = $('#closeBtn');
+let current = null;
+const questLabel = v => `Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}`;
+function renderDetail(v) {
+  const k = shown.indexOf(v), prev = shown[k - 1], next = shown[k + 1];
+  const mine = shown.filter(x => x.park === v.park);
+  const ph = v.photos, cover = ph.length ? ph[Math.min(v.cover || 0, ph.length - 1)] : null;
+  const eyebrow = v.kind === 'repeat' ? `${ORD(v.nth)} visit · ${esc(v.p.state)}`
+    : `${questLabel(v)} · ${v.kind === 'planned' ? 'Planned' : '1st visit'} · ${esc(v.p.state)}`;
+  const navLink = (x, dir, cls) => x ? `<a class="${cls}" href="${hrefOf(x)}"><small>${dir}</small><b>${esc(shortName(x.p))}</b><span>${esc(whenOf(x))}</span></a>` : '';
+  detail.innerHTML = `
+    <div class="d-hero">
+      ${cover ? `<div class="art"><img src="${esc(cover.src)}" alt="${esc(cover.caption || v.p.name)}"></div>` : `<div class="big-n" aria-hidden="true">${v.kind === 'repeat' ? ORD(v.nth) : (v.n || firsts.length + 1)}</div>`}
+      <div class="wrap">
+        <div class="eyebrow">${eyebrow}</div>
+        <h1 id="dTitle">${esc(v.p.name)}</h1>
+        ${v.title ? `<p>${esc(v.title)}</p>` : ''}
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="d-facts">
+        <div class="d-fact"><span>${v.kind === 'planned' ? 'Planned for' : 'When'}</span><b>${esc(whenOf(v))}</b></div>
+        <div class="d-fact"><span>Where</span><b>${esc(v.p.state)}</b></div>
+        <div class="d-fact"><span>Visit</span><b>${ORD(v.nth)} of ${mine.length}</b></div>
+        <div class="d-fact"><span>The quest</span><b>${v.kind === 'repeat' ? 'Return trip' : questLabel(v)}</b></div>
+      </div>
+      <div class="d-body">
+        <div>
+          <section>
+            <div class="eyebrow">When &amp; how</div>
+            <h2>The visit</h2>
+            ${v.notes.length ? `<div class="d-prose">${v.notes.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : `<p class="d-empty">The story of this visit is still to be written: when and how I got there, and what I saw.</p>`}
+          </section>
+          <section>
+            <div class="eyebrow">Who came along</div>
+            <h2>Who I was with</h2>
+            ${v.with.length ? `<div class="d-who">${v.with.map(w => `<span><i>${esc(String(w).trim()[0] || '?')}</i>${esc(w)}</span>`).join('')}</div>` : '<p class="d-empty">Still to be added.</p>'}
+          </section>
+          <section>
+            <div class="eyebrow">Gallery</div>
+            <h2>Photos</h2>
+            ${ph.length
+              ? `<div class="d-gallery n${Math.min(ph.length, 3)}">${ph.map((p, j) => `<button type="button" class="shot" data-k="${j}" aria-label="Open photo: ${esc(p.caption || v.p.name)}">${imgTag(p.src, p.caption || v.p.name)}${p.caption ? `<span class="cap">${esc(p.caption)}</span>` : ''}</button>`).join('')}</div>`
+              : `<div class="d-gallery"><div class="ph">Photos coming soon</div><div class="ph"></div><div class="ph"></div></div>`}
+          </section>
+        </div>
+        <aside>
+          <div class="d-card">
+            <h3>${mine.length > 1 ? `My ${mine.length} visits to ${esc(shortName(v.p))}` : `My visit to ${esc(shortName(v.p))}`}</h3>
+            <ul class="d-visits">${mine.map(x => `<li><a href="${hrefOf(x)}"${x === v ? ' class="on" aria-current="page"' : ''}><b>${esc(whenOf(x))}</b><small>${x.kind === 'planned' ? 'Planned' : ORD(x.nth) + ' visit'}</small></a></li>`).join('')}</ul>
+          </div>
+          <div class="d-card">
+            ${v.trip ? `<a class="btn btn-primary" href="sharp-discovery-tours.html#/trip/${esc(v.trip)}">See the whole journey →</a>` : ''}
+            <a class="btn btn-dark" href="#/" data-back="${esc(v.park)}">← Back to the timeline</a>
+          </div>
+          <div class="d-card d-nav">${navLink(prev, '← Previous', 'pv')}${navLink(next, 'Next →', 'nx')}</div>
+        </aside>
+      </div>
+    </div>`;
+}
+let lastScroll = 0;
+function route() {
+  const m = location.hash.match(/^#\/visit\/([\w-]+)\/(\d+)/);
+  const v = m && shown.find(x => x.park === m[1] && x.nth === +m[2]);
+  if (v) {
+    if (!detail.classList.contains('open')) lastScroll = scrollY;
+    current = v; renderDetail(v);
+    detail.classList.add('open'); detail.scrollTop = 0;
+    closeBtn.hidden = false; document.body.classList.add('locked');
+    document.title = `${v.p.name} · The 64 · Sharp Discovery Tours`;
+  } else {
+    current = null;
+    if (detail.classList.contains('open')) {
+      detail.classList.remove('open'); closeBtn.hidden = true; document.body.classList.remove('locked');
+      document.title = 'The 64 · Sharp Discovery Tours';
+      scrollTo(0, lastScroll);
+    }
+  }
+}
+closeBtn.addEventListener('click', () => { location.hash = '#/'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && detail.classList.contains('open')) location.hash = '#/'; });
+addEventListener('hashchange', route);
+
+/* ---------- Photo viewer ---------- */
+const lb = { el: $('#lightbox'), list: [], i: 0, from: null };
+function lbShow(i) {
+  lb.i = (i + lb.list.length) % lb.list.length;
+  const ph = lb.list[lb.i];
+  $('#lbImg').src = ph.src; $('#lbImg').alt = ph.caption || '';
+  $('#lbCap').textContent = ph.caption || '';
+  $('#lbCount').textContent = `${lb.i + 1} / ${lb.list.length}`;
+  [lb.i + 1, lb.i - 1].forEach(k => { const nx = lb.list[(k + lb.list.length) % lb.list.length]; if (nx) new Image().src = nx.src; });
+}
+function lbClose() { lb.el.hidden = true; $('#lbImg').removeAttribute('src'); lb.from && lb.from.focus(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.d-gallery .shot'); if (!b || !current) return;
+  lb.list = current.photos; lb.from = b; lb.el.hidden = false; lbShow(+b.dataset.k); $('.lb-close').focus();
+});
+lb.el.addEventListener('click', e => {
+  if (e.target.closest('.lb-prev')) lbShow(lb.i - 1);
+  else if (e.target.closest('.lb-next')) lbShow(lb.i + 1);
+  else if (e.target.closest('.lb-close') || !e.target.closest('figure img')) lbClose();
+});
+document.addEventListener('keydown', e => {
+  if (lb.el.hidden) return;
+  if (e.key === 'Escape') lbClose();
+  else if (e.key === 'ArrowRight') lbShow(lb.i + 1);
+  else if (e.key === 'ArrowLeft') lbShow(lb.i - 1);
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+let lbX = null;
+lb.el.addEventListener('touchstart', e => { lbX = e.touches[0].clientX; }, { passive: true });
+lb.el.addEventListener('touchend', e => {
+  if (lbX == null) return; const dx = e.changedTouches[0].clientX - lbX; lbX = null;
+  if (Math.abs(dx) > 40) lbShow(lb.i + (dx < 0 ? 1 : -1));
+});
+
+/* ---------- Nav ---------- */
+const nav = $('#nav');
+const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+$('#menuBtn').addEventListener('click', () => {
+  const open = $('#navLinks').classList.toggle('open');
+  $('#menuBtn').setAttribute('aria-expanded', open);
+  if (open) nav.classList.add('solid'); else onScroll();
+});
+$('#navLinks').addEventListener('click', () => { $('#navLinks').classList.remove('open'); onScroll(); });
+route();
+</script>
+<!-- razors-edge-home: floating link back to the Razor's Edge hub. Identical in every app; update them together. -->
+<a id="re-home" href="index.html" aria-label="Back to Razor's Edge" title="Razor's Edge">
+  <img src="razor-icon-180.png" alt="" width="26" height="26" onerror="this.onerror=null;this.src='https://razors-edge.xyz/razor-icon-180.png'">
+  <span>Razor's Edge</span>
+</a>
+<style>
+  #re-home {
+    position: fixed; z-index: 2147483000;
+    top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px));
+    display: flex; align-items: center; gap: 0; box-sizing: border-box;
+    height: 38px; margin: 0; padding: 5px;
+    border-radius: 11px; border: 1px solid rgba(216,227,238,.18);
+    background: rgba(11,13,16,.72);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: 0 4px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+    color: #d8e3ee; text-decoration: none;
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em;
+    opacity: .85; -webkit-tap-highlight-color: transparent;
+    transition: opacity .2s, transform .25s ease, gap .25s ease, padding .25s ease, background .2s;
+  }
+  #re-home img { display: block; flex: none; width: 26px; height: 26px; margin: 0; border-radius: 7px; }
+  #re-home span { display: block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .25s ease, opacity .2s; }
+  @media (hover: hover) {
+    #re-home:hover { opacity: 1; gap: 8px; padding-right: 12px; background: rgba(11,13,16,.9); }
+    #re-home:hover span { max-width: 120px; opacity: 1; }
+  }
+  #re-home:focus-visible { opacity: 1; gap: 8px; padding-right: 12px; outline: 2px solid #9fb3c6; outline-offset: 2px; }
+  #re-home:focus-visible span { max-width: 120px; opacity: 1; }
+  #re-home:active { transform: scale(.94); }
+  /* Tucks away while scrolling down, returns on scroll up. */
+  #re-home.re-tuck { transform: translateY(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { #re-home, #re-home span { transition: none; } }
+  @media print { #re-home { display: none; } }
+</style>
+<script>
+  (function () {
+    var a = document.getElementById('re-home'), y = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var n = window.scrollY;
+      if (Math.abs(n - y) < 8) return;
+      a.classList.toggle('re-tuck', n > y && n > 80);
+      y = n;
+    }, { passive: true });
+  })();
+</script>
+<!-- /razors-edge-home -->
+</body>
+</html>
