@@ -1,3 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="razor-icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="razor-icon-180.png">
 <title>Lake Owassa in 3D</title>
 <meta name="claude:search" content="An interactive 3D relief model of Lake Owassa in Sussex County, New Jersey, with Kittatinny Ridge behind it in autumn colors. Turn and zoom the land, drain the lake with a slider to see the bottom, tap anywhere for depth or elevation, and jump to the cove, the deep trough or the ridge. Also a lake map, depth map, bathymetry and terrain viewer.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -36,12 +42,13 @@ button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:va
 #msg{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;pointer-events:none;text-align:center;padding:16px}
 @media(max-width:640px){header{padding-top:12px}#dock{gap:8px}#views{order:-1;width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto}#views button{flex:none}.card{padding:8px 14px}input[type=range]{height:28px}#sub{display:none}.lb{font-size:13px;padding:2px 6px}}
 @media(max-height:560px){#sub{display:none}}
-</style>
+.home{pointer-events:auto;display:inline-block;padding:4px 0;font-size:15px;font-weight:600;color:inherit;text-underline-offset:3px}
+</style></head><body>
 <div id="app">
 <canvas id="c" tabindex="0" role="img" aria-label="3D model of Lake Owassa and Kittatinny Ridge. Drag to turn, scroll or pinch to zoom."></canvas>
 <div id="labels" aria-hidden="true"></div>
 <div id="msg">Building the terrain…</div>
-<header><div class="card" id="hd"><h1>Lake Owassa</h1><p id="sub">Drag to turn, scroll or pinch to zoom, and tap anywhere for depth or elevation.</p><p id="read" aria-live="polite">Lake surface about 865 ft above sea level</p></div></header>
+<header><div class="card" id="hd"><a class="home" href="https://razors-edge.xyz/lake-owassa.html">← All lake tools</a><h1>Lake Owassa</h1><p id="sub">Drag to turn, scroll or pinch to zoom, and tap anywhere for depth or elevation.</p><p id="read" aria-live="polite">Lake surface about 865 ft above sea level</p></div></header>
 <div id="dock">
 <div class="card" id="ctl">
 <label for="drain">Drain the lake <output id="drainO" for="drain"></output></label><input id="drain" type="range" min="0" max="20" step="0.5" value="0">
@@ -168,7 +175,7 @@ function run(){
   let level=0,dirty=1;
   const shape=()=>{for(let i=0;i<src.length;i++)pos[i*3+1]=Y(src[i]);lg.attributes.position.needsUpdate=true;edge.forEach((e,i)=>sp[i*6+1]=pos[e*3+1]);sg.attributes.position.needsUpdate=true;
     T.forEach((t,c)=>{spot[c].forEach(([x,y,z],i)=>{mt.makeScale(z,z*(.7+hx*.2),z);mt.setPosition(wx(x),yAt(x,y)-1,wz(y));t.setMatrixAt(i,mt)});t.instanceMatrix.needsUpdate=true});dirty=1};
-  const LB=[["Cottage Ave & Pond Lily cove","me",...G(905,770)],["Deep trough, about 20 ft","w",350,281],["Kittatinny Ridge","",215,212],["Outlet to Culver’s Lake","w",436,140],["Culver’s Lake","w",582,22],["Lake Owassa Dam (per chart)","",...G(318,1332)],["W Owassa Turnpike","",...G(560,505)],["E Shore Lake Owassa Rd","",...G(600,980)]].map(([t,c,x,y])=>{const e=document.createElement('div');e.className='lb '+c;e.textContent=t;$('labels').append(e);return{e,x,y,w:0}});
+  const LB=[["Our cove","me",...G(905,770)],["Deep trough, about 20 ft","w",350,281],["Kittatinny Ridge","",215,212],["Outlet to Culver’s Lake","w",436,140],["Culver’s Lake","w",582,22],["Lake Owassa Dam (per chart)","",...G(318,1332)],["W Owassa Turnpike","",...G(560,505)],["E Shore Lake Owassa Rd","",...G(600,980)]].map(([t,c,x,y])=>{const e=document.createElement('div');e.className='lb '+c;e.textContent=t;$('labels').append(e);return{e,x,y,w:0}});
   const p=new THREE.Vector3(),q=new THREE.Vector3();let vw=1,vh=1;
   const top=(x,y)=>K[at(x+.5,y+.5)]?Math.max(-level/FT*DEPTH,yAt(x,y)):yAt(x,y);
   function place(){const used=[];const on=$('names').getAttribute('aria-pressed')==='true';
@@ -204,3 +211,4 @@ function run(){
 load().then(run).catch(e=>{console.error(e);$('msg').textContent='The 3D view could not start in this browser. Try a current version of Chrome, Safari or Firefox.'});
 }
 </script>
+</body></html>

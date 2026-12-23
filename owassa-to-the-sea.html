@@ -4,6 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rokkitt:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="razor-icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="razor-icon-180.png">
 <style>
 :root{color-scheme:light dark;--sky1:light-dark(#8fc3d4,#08131f);--sky2:light-dark(#fbe3bd,#27435a);--ink:light-dark(#14282f,#f3ead9);--soft:light-dark(#475c62,#b9c4c6);--card:light-dark(#fffaf0,#10222e);--line:light-dark(#d9cdb6,#2f4757);--red:light-dark(#b52a18,#ff8a6b);--onred:light-dark(#fff,#1d0a05);--wat:light-dark(#0b6fae,#53c4f5);--land:light-dark(#dcb98a,#5a4a3a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -41,11 +44,12 @@ button:hover{border-color:var(--wat)}button[aria-pressed=true]{border-color:var(
 @media(max-width:700px){#story{padding:10px 14px}h1{font-size:26px;margin-bottom:4px}#name{font-size:20px}#text{font-size:15px;line-height:1.3;margin:2px 0 6px}dd{font-size:17px}dl{padding-top:5px}
 #side{left:0;justify-content:flex-start}#dock{padding:8px 12px;gap:4px 12px}#prof{height:58px}#play{min-width:104px;min-height:48px;font-size:16px}.lb{font-size:13px;padding:2px 6px}}
 @media(max-height:620px){#text{display:none}}
+.home{pointer-events:auto;display:inline-block;padding:4px 0;font-size:15px;font-weight:600;color:inherit;text-underline-offset:3px}
 </style></head><body>
 <div id="app">
 <canvas id="c" tabindex="0" role="img" aria-label="3D map of New Jersey with the route of a drop of water from Lake Owassa to the Atlantic. Drag to turn, scroll or pinch to zoom."></canvas>
 <div id="labels" aria-hidden="true"></div><div id="msg">Building the terrain…</div>
-<section class="card" id="story"><h1>Owassa to the sea</h1><p id="name" aria-live="polite"></p><p id="text"></p>
+<section class="card" id="story"><a class="home" href="https://razors-edge.xyz/lake-owassa.html">← All lake tools</a><h1>Owassa to the sea</h1><p id="name" aria-live="polite"></p><p id="text"></p>
 <dl><dt>from Owassa</dt><dd id="mi"></dd><dt>elevation</dt><dd id="el"></dd><dt>time moving</dt><dd id="tm"></dd></dl></section>
 <div class="card" id="dock">
 <div id="side"><button id="follow" aria-pressed="true">Follow drop</button><button id="all">Whole route</button><button id="info">Sources</button></div>
