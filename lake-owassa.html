@@ -73,6 +73,7 @@ details{margin-top:28px;border-top:1px solid #56705f}summary{cursor:pointer;font
 .menus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 44px;margin:30px 0 26px}
 .menus ul{list-style:none;margin:10px 0 0;padding:0}.menus li{border-top:1px solid #dcc3a4;padding:14px 0 12px}
 .menus h4{margin:0;font:700 21px/1.2 Rokkitt,Rockwell,serif}.menus h4 a,.where a{display:inline-block;padding:6px 0;margin:-6px 0}.menus li p{margin:5px 0 0;line-height:1.45}.where{font-size:15px;color:#6b3f22}
+.menus .wide{grid-column:span 2}.wide ul{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}.second{margin-top:56px}.past{margin-top:26px}
 .motto{font:700 clamp(24px,3vw,34px)/1.2 Rokkitt,Rockwell,serif;color:#1b5e69;margin:14px 0 0}.motto span{display:block;font:400 16px/1.5 "Source Sans 3",sans-serif;color:#33484f;margin-top:4px}
 .county{background:#dbe6e8;color:#15262d}.county :focus-visible{outline-color:#15262d}
 .eras{list-style:none;margin:30px 0 0;padding:0}
@@ -94,7 +95,7 @@ dialog img{width:100%;height:100%;object-fit:contain}
 dialog form{display:flex;gap:10px;align-items:center;padding:12px 16px max(12px,env(safe-area-inset-bottom,0px));flex-wrap:wrap}
 dialog p{flex:1 1 240px;margin:0}
 dialog button{font:600 16px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #6b5148;background:none;color:inherit;cursor:pointer}
-@media(max-width:760px){.two,.split,.nut .split{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.menus{grid-template-columns:minmax(0,1fr);gap:30px}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.pics button:last-child{grid-column:span 2}.pics button:last-child img{aspect-ratio:2/1}}
+@media(max-width:760px){.two,.split,.nut .split{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.menus,.wide ul{grid-template-columns:minmax(0,1fr)}.menus{gap:30px}.menus .wide{grid-column:auto}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.pics button:last-child{grid-column:span 2}.pics button:last-child img{aspect-ratio:2/1}}
 @media(max-width:620px){.facts,.pair,.eras li{grid-template-columns:minmax(0,1fr)}.plot{height:230px}.plot,.xs{gap:1px}.grid{grid-template-columns:minmax(0,1fr)}.hero{min-height:62vh;padding-bottom:28px;background:linear-gradient(#1a0f0c00 25%,#1a0f0cb0 60%,#1a0f0c 100%),url(photos/lake-owassa/04-sky-on-fire.jpg) 50% 100%/cover}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -116,7 +117,7 @@ dialog button{font:600 16px "Source Sans 3",system-ui,sans-serif;min-height:44px
 
 <section class="eat band" id="eat"><div class="in">
 <h2>Food and drink near the lake</h2>
-<p>Everything here is within about 5 miles of our cove, in a straight line. The drive is a little longer. Tap a name for directions. Hours change with the season, so call first.</p>
+<p>Most of these are in and around Branchville, and all are within about 5 miles of our cove. Miles are in a straight line, so the drive is a little longer. Tap a name for directions. Hours change with the season, so call first.</p>
 <div class="menus">
 <div><h3>Bars and taverns</h3><ul>
 <li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Lakeside%20Tavern%20436%20US-206%2C%20Branchville%20NJ">Lakeside Tavern</a></h4><p>Laid-back bar near Culver’s Lake. Burgers, and breakfast on Sundays.</p><p class="where">436 US-206, Branchville · about 1 mile · <a href="tel:+19739483334">973-948-3334</a></p></li>
@@ -129,6 +130,7 @@ dialog button{font:600 16px "Source Sans 3",system-ui,sans-serif;min-height:44px
 <div><h3>Restaurants and pizza</h3><ul>
 <li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Riviera%20Maya%20340%20US-206%2C%20Branchville%20NJ">Riviera Maya</a></h4><p>Mexican restaurant with a bar.</p><p class="where">340 US-206, Branchville · about 2 miles · <a href="tel:+19739486292">973-948-6292</a></p></li>
 <li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=AG%20Pizza%20%26%20Restaurant%203%20Mill%20St%2C%20Branchville%20NJ">AG Pizza &amp; Restaurant</a></h4><p>Pizza and Italian in the middle of town.</p><p class="where">3 Mill St, Branchville · about 2½ miles · <a href="tel:+19739482875">973-948-2875</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=The%20Barnyard%2094%20Championship%20Pl%2C%20Augusta%20NJ">The Barnyard</a></h4><p>Burgers, barbecue and a sports bar at Skylands Stadium.</p><p class="where">94 Championship Pl, Augusta · about 5 miles · <a href="tel:+19739480780">973-948-0780</a></p></li>
 </ul></div>
 <div><h3>Breakfast, delis and ice cream</h3><ul>
 <li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Jumboland%20Diner%20438%20US-206%2C%20Branchville%20NJ">Jumboland Diner</a></h4><p>Breakfast all day, homemade pies and a summer ice cream stand.</p><p class="where">438 US-206, Branchville · about 1 mile · <a href="tel:+19739486802">973-948-6802</a></p></li>
@@ -137,9 +139,32 @@ dialog button{font:600 16px "Source Sans 3",system-ui,sans-serif;min-height:44px
 <li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Yellow%20Cottage%20Deli%20%26%20Bakery%20345%20US-206%2C%20Branchville%20NJ">Yellow Cottage Deli &amp; Bakery</a></h4><p>Sandwiches on bread they bake themselves.</p><p class="where">345 US-206, Branchville · about 2 miles · <a href="tel:+19739485149">973-948-5149</a></p></li>
 <li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Firehouse%20Bagel%20Company%20332%20US-206%2C%20Branchville%20NJ">Firehouse Bagel Company</a></h4><p>Bagels, coffee and breakfast, from very early.</p><p class="where">332 US-206, Branchville · about 2 miles · <a href="tel:+19739487077">973-948-7077</a></p></li>
 <li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Victoria%20Diner%20250%20US-206%2C%20Branchville%20NJ">Victoria Diner</a></h4><p>Breakfast and lunch.</p><p class="where">250 US-206, Branchville · about 2½ miles · <a href="tel:+19739480322">973-948-0322</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=George%27s%20Wine%20%26%20Fran%27s%20Farmhouse%20Kitchen%2012%20Morris%20Ave%2C%20Branchville%20NJ">George’s Wine &amp; Fran’s Farmhouse Kitchen</a></h4><p>Wine shop with coffee, fresh bread, and local meat and cheese.</p><p class="where">12 Morris Ave, Branchville · about 3 miles · <a href="tel:+19739489950">973-948-9950</a></p></li>
 </ul></div>
 </div>
-<p>The Carriage House on Culver’s Lake was listed as temporarily closed when we checked in December 2026. Just past the 5-mile line is <a href="https://www.thebarnyardnj.com/">The Barnyard</a>, a restaurant and sports bar at Skylands Stadium.</p>
+<p>The Carriage House on Culver’s Lake was listed as temporarily closed when we checked in December 2026.</p>
+<h2 class="second">Breweries and distilleries</h2>
+<p>These are within about 20 miles, nearest first. Many taprooms only open Thursday to Sunday, so check before you go. With a mountain and a river in the way, some drives are a lot longer than the miles look.</p>
+<div class="menus">
+<div class="wide"><h3>Breweries</h3><ul>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Angry%20Erik%20Brewing%202%20Camre%20Dr%2C%20Newton%20NJ">Angry Erik Brewing</a></h4><p>Right off the Paulinskill Valley Trail.</p><p class="where">2 Camre Dr, Newton · about 5 miles · <a href="tel:+18624329003">862-432-9003</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Twin%20Soles%20Brewing%20555%20County%20Road%20565%2C%20Frankford%20NJ">Twin Soles Brewing</a></h4><p>Across from Skylands Stadium.</p><p class="where">555 County Road 565, Frankford · about 5 miles · <a href="tel:+19733542104">973-354-2104</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Log%20Tavern%20Brewing%20309%20E%20Harford%20St%2C%20Milford%2C%20PA%20">Log Tavern Brewing</a></h4><p>Taproom in Milford, over the Delaware.</p><p class="where">309 E Harford St, Milford, PA · about 12 miles · <a href="tel:+15702129642">570-212-9642</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Krogh%27s%20Restaurant%20%26%20Brew%20Pub%2023%20White%20Deer%20Plaza%2C%20Sparta%20NJ">Krogh’s Restaurant &amp; Brew Pub</a></h4><p>Full restaurant by Lake Mohawk. The county’s first brew pub, since 1998.</p><p class="where">23 White Deer Plaza, Sparta · about 12 miles · <a href="tel:+19737298428">973-729-8428</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Vernon%20Brewing%2017%20Old%20Rudetown%20Rd%2C%20Vernon%20NJ">Vernon Brewing</a></h4><p>Used to be Alias Brew Works. Live music some nights.</p><p class="where">17 Old Rudetown Rd, Vernon · about 14 miles · <a href="tel:+19738624066">973-862-4066</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Buck%20Hill%20Brewery%20%26%20Restaurant%2045%20Route%2094%2C%20Blairstown%20NJ">Buck Hill Brewery &amp; Restaurant</a></h4><p>Lunch, dinner and house beer.</p><p class="where">45 Route 94, Blairstown · about 14 miles · <a href="tel:+19088545300">908-854-5300</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Fox%20N%20Hare%20Brewing%2046%20Front%20St%2C%20Port%20Jervis%2C%20NY%20">Fox N Hare Brewing</a></h4><p>Beer and a kitchen in downtown Port Jervis.</p><p class="where">46 Front St, Port Jervis, NY · about 16 miles · <a href="tel:+18456720100">845-672-0100</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Westtown%20Brew%20Works%20236%20Schefflers%20Rd%2C%20Westtown%2C%20NY%20">Westtown Brew Works</a></h4><p>Farm brewery that grows its own hops, with a valley view.</p><p class="where">236 Schefflers Rd, Westtown, NY · about 18 miles · <a href="tel:+18453044152">845-304-4152</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=ShawneeCraft%20Brewing%20100%20Shawnee%20Inn%20Dr%2C%20Shawnee%20on%20Delaware%2C%20PA%20">ShawneeCraft Brewing</a></h4><p>Taproom on the Shawnee Inn grounds.</p><p class="where">100 Shawnee Inn Dr, Shawnee on Delaware, PA · about 19 miles · <a href="tel:+15702135151">570-213-5151</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Pine%20Island%20Tap%20House%20682%20County%20Route%201%2C%20Pine%20Island%2C%20NY%20">Pine Island Tap House</a></h4><p>Banished Brewing beer in an old firehouse.</p><p class="where">682 County Route 1, Pine Island, NY · about 20 miles · <a href="tel:+18459817070">845-981-7070</a></p></li>
+</ul></div>
+<div><h3>Distilleries</h3><ul>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Milk%20Street%20Distillery%201%20Milk%20St%2C%20Branchville%20NJ">Milk Street Distillery</a></h4><p>Grain-to-glass spirits in a 125-year-old building in town. Tasting room Friday to Sunday.</p><p class="where">1 Milk St, Branchville · about 3 miles · <a href="tel:+19739480178">973-948-0178</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Claremont%20Distillery%203619%20Route%2094%2C%20Hamburg%20NJ">Claremont Distillery</a></h4><p>Tasting room and bourbon tastings near Crystal Springs.</p><p class="where">3619 Route 94, Hamburg · about 12 miles · <a href="tel:+19735661334">973-566-1334</a></p></li>
+</ul>
+<h3 class="past">Just past 20 miles</h3>
+<p>Hackettstown has four in one town: Man Skirt, Czig Meister and Jersey Girl for beer, and Living Spirits for cocktails. Warwick Valley Winery &amp; Distillery is just over the New York line.</p></div>
+</div>
 </div></section>
 
 <section class="story band" id="story"><div class="in two">
