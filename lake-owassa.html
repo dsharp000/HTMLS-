@@ -69,6 +69,11 @@ figure{margin:0}figcaption{font-size:15px;line-height:1.4;margin-top:8px;opacity
 details{margin-top:28px;border-top:1px solid #56705f}summary{cursor:pointer;font-weight:600;min-height:52px;display:flex;align-items:center;gap:10px}summary::before{content:"+";font:700 26px/1 Rokkitt,serif;width:18px}details[open]>summary::before{content:"–"}
 .full{columns:3 260px;column-gap:40px;font-size:16px;line-height:1.5}.full p{break-inside:avoid;margin:0 0 1em}
 .nut{background:#5a2a1a}.nut .split{grid-template-columns:1.2fr 1fr}.nut h3{margin-top:28px}.nut h3+p{margin-top:8px}
+.eat{background:var(--cream);color:#23110a}.eat :focus-visible{outline-color:#23110a}
+.menus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 44px;margin:30px 0 26px}
+.menus ul{list-style:none;margin:10px 0 0;padding:0}.menus li{border-top:1px solid #dcc3a4;padding:14px 0 12px}
+.menus h4{margin:0;font:700 21px/1.2 Rokkitt,Rockwell,serif}.menus h4 a,.where a{display:inline-block;padding:6px 0;margin:-6px 0}.menus li p{margin:5px 0 0;line-height:1.45}.where{font-size:15px;color:#6b3f22}
+.motto{font:700 clamp(24px,3vw,34px)/1.2 Rokkitt,Rockwell,serif;color:#1b5e69;margin:14px 0 0}.motto span{display:block;font:400 16px/1.5 "Source Sans 3",sans-serif;color:#33484f;margin-top:4px}
 .county{background:#dbe6e8;color:#15262d}.county :focus-visible{outline-color:#15262d}
 .eras{list-style:none;margin:30px 0 0;padding:0}
 .eras li{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 32px;padding:20px 0;border-top:1px solid #a9bfc4}
@@ -89,14 +94,14 @@ dialog img{width:100%;height:100%;object-fit:contain}
 dialog form{display:flex;gap:10px;align-items:center;padding:12px 16px max(12px,env(safe-area-inset-bottom,0px));flex-wrap:wrap}
 dialog p{flex:1 1 240px;margin:0}
 dialog button{font:600 16px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #6b5148;background:none;color:inherit;cursor:pointer}
-@media(max-width:760px){.two,.split,.nut .split{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.pics button:last-child{grid-column:span 2}.pics button:last-child img{aspect-ratio:2/1}}
+@media(max-width:760px){.two,.split,.nut .split{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.menus{grid-template-columns:minmax(0,1fr);gap:30px}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.pics button:last-child{grid-column:span 2}.pics button:last-child img{aspect-ratio:2/1}}
 @media(max-width:620px){.facts,.pair,.eras li{grid-template-columns:minmax(0,1fr)}.plot{height:230px}.plot,.xs{gap:1px}.grid{grid-template-columns:minmax(0,1fr)}.hero{min-height:62vh;padding-bottom:28px;background:linear-gradient(#1a0f0c00 25%,#1a0f0cb0 60%,#1a0f0c 100%),url(photos/lake-owassa/04-sky-on-fire.jpg) 50% 100%/cover}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <header class="hero band"><div class="in"><h1>Lake Owassa</h1><p>Mornings on the dock, afternoons on the water, and evenings that end with the sun going down behind Kittatinny Mountain.</p></div></header>
-<nav class="jump band" aria-label="On this page"><a href="#tools">Maps and trails</a><a href="#story">The lake</a><a href="#poem">The poem</a><a href="#chestnut">Chestnut cabins</a><a href="#county">Sussex County</a><a href="#photos">Our photos</a></nav>
+<nav class="jump band" aria-label="On this page"><a href="#tools">Maps and trails</a><a href="#eat">Food and drink</a><a href="#story">The lake</a><a href="#poem">The poem</a><a href="#chestnut">Chestnut cabins</a><a href="#county">Sussex County</a><a href="#photos">Our photos</a></nav>
 
 <main>
 <section class="tools band" id="tools"><div class="in">
@@ -108,6 +113,34 @@ dialog button{font:600 16px "Source Sans 3",system-ui,sans-serif;min-height:44px
 <a class="tool" href="stokes-trails.html"><img src="photos/lake-owassa/tool-stokes.jpg" alt="" width="960" height="540"><div><h3>Stokes State Forest trails</h3><p>All 22 marked trails on one map. Check off hikes, grade them and keep notes.</p></div></a>
 <a class="tool" href="parks-checklist-newton-nj.html"><img src="photos/lake-owassa/01-from-the-ridge.jpg" alt="" width="960" height="540"><div><h3>Parks around Newton</h3><p>Parks, preserves and hikes within about 90 minutes, with a map and dog-friendly filters.</p></div></a>
 </div></div></section>
+
+<section class="eat band" id="eat"><div class="in">
+<h2>Food and drink near the lake</h2>
+<p>Everything here is within about 5 miles of our cove, in a straight line. The drive is a little longer. Tap a name for directions. Hours change with the season, so call first.</p>
+<div class="menus">
+<div><h3>Bars and taverns</h3><ul>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Lakeside%20Tavern%20436%20US-206%2C%20Branchville%20NJ">Lakeside Tavern</a></h4><p>Laid-back bar near Culver’s Lake. Burgers, and breakfast on Sundays.</p><p class="where">436 US-206, Branchville · about 1 mile · <a href="tel:+19739483334">973-948-3334</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Culver%20Liquor%20and%20Bar%20364%20US-206%2C%20Branchville%20NJ">Culver Liquor and Bar</a></h4><p>Beer, wine and spirits, with a package store attached. Mostly drinks.</p><p class="where">364 US-206, Branchville · about 1½ miles · <a href="tel:+19739482010">973-948-2010</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Mountain%20House%20Tavern%20%26%20Grill%2019%20US-206%2C%20Branchville%20NJ">Mountain House Tavern &amp; Grill</a></h4><p>Up by the gap. Wood-fired pizza, burgers and fish and chips.</p><p class="where">19 US-206, Branchville · about 2 miles · <a href="tel:+19732503300">973-250-3300</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Gyp%27s%20Tavern%2025%20US-206%2C%20Kittatinny%20Lake%20NJ">Gyp’s Tavern</a></h4><p>Goulash and burgers on Kittatinny Lake. Bring cash in case.</p><p class="where">25 US-206, Kittatinny Lake · about 2 miles · <a href="tel:+19739485013">973-948-5013</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Layton%20Hotel%20Tavern%20124%20County%20Road%20560%2C%20Layton%20NJ">Layton Hotel Tavern</a></h4><p>American food and a bar, on the far side of the mountain.</p><p class="where">124 County Road 560, Layton · about 4½ miles · <a href="tel:+19739485020">973-948-5020</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Flatbrook%20Tap%20House%20180%20US-206%2C%20Sandyston%20NJ">Flatbrook Tap House</a></h4><p>Bar pies, fried calzones and wings.</p><p class="where">180 US-206, Sandyston · about 4½ miles · <a href="tel:+19739484785">973-948-4785</a></p></li>
+</ul></div>
+<div><h3>Restaurants and pizza</h3><ul>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Riviera%20Maya%20340%20US-206%2C%20Branchville%20NJ">Riviera Maya</a></h4><p>Mexican restaurant with a bar.</p><p class="where">340 US-206, Branchville · about 2 miles · <a href="tel:+19739486292">973-948-6292</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=AG%20Pizza%20%26%20Restaurant%203%20Mill%20St%2C%20Branchville%20NJ">AG Pizza &amp; Restaurant</a></h4><p>Pizza and Italian in the middle of town.</p><p class="where">3 Mill St, Branchville · about 2½ miles · <a href="tel:+19739482875">973-948-2875</a></p></li>
+</ul></div>
+<div><h3>Breakfast, delis and ice cream</h3><ul>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Jumboland%20Diner%20438%20US-206%2C%20Branchville%20NJ">Jumboland Diner</a></h4><p>Breakfast all day, homemade pies and a summer ice cream stand.</p><p class="where">438 US-206, Branchville · about 1 mile · <a href="tel:+19739486802">973-948-6802</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Dairy%20Queen%20407%20US-206%2C%20Branchville%20NJ">Dairy Queen</a></h4><p>Soft serve. Closes for the winter.</p><p class="where">407 US-206, Branchville · about 1 mile · <a href="tel:+19739484008">973-948-4008</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Dale%27s%20Market%20396%20US-206%2C%20Branchville%20NJ">Dale’s Market</a></h4><p>Hometown grocery with a butcher and a deli.</p><p class="where">396 US-206, Branchville · about 1 mile · <a href="tel:+19739483078">973-948-3078</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Yellow%20Cottage%20Deli%20%26%20Bakery%20345%20US-206%2C%20Branchville%20NJ">Yellow Cottage Deli &amp; Bakery</a></h4><p>Sandwiches on bread they bake themselves.</p><p class="where">345 US-206, Branchville · about 2 miles · <a href="tel:+19739485149">973-948-5149</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Firehouse%20Bagel%20Company%20332%20US-206%2C%20Branchville%20NJ">Firehouse Bagel Company</a></h4><p>Bagels, coffee and breakfast, from very early.</p><p class="where">332 US-206, Branchville · about 2 miles · <a href="tel:+19739487077">973-948-7077</a></p></li>
+<li><h4><a href="https://www.google.com/maps/search/?api=1&amp;query=Victoria%20Diner%20250%20US-206%2C%20Branchville%20NJ">Victoria Diner</a></h4><p>Breakfast and lunch.</p><p class="where">250 US-206, Branchville · about 2½ miles · <a href="tel:+19739480322">973-948-0322</a></p></li>
+</ul></div>
+</div>
+<p>The Carriage House on Culver’s Lake was listed as temporarily closed when we checked in December 2026. Just past the 5-mile line is <a href="https://www.thebarnyardnj.com/">The Barnyard</a>, a restaurant and sports bar at Skylands Stadium.</p>
+</div></section>
 
 <section class="story band" id="story"><div class="in two">
 <div><h2>Our little slice of heaven</h2>
@@ -157,6 +190,7 @@ dialog button{font:600 16px "Source Sans 3",system-ui,sans-serif;min-height:44px
 
 <section class="county band" id="county"><div class="in">
 <h2>Sussex County, from the ice to today</h2>
+<p class="motto">“People &amp; Nature Together”<span>The county’s motto</span></p>
 <ol class="eras">
 <li><time>The ice</time><div><h3>A glacier digs the lakes</h3><p>Ice hundreds of feet thick covered the whole county, and Lake Owassa fills a hollow it left behind. People followed the melting ice north, around 13,000 years ago. Culver Gap has been a way through the mountain for about 10,000 years.</p></div></li>
 <li><time>Before 1700</time><div><h3>Munsee country</h3><p>The Munsee, the northern Lenape, hunted, fished and grew corn, beans and squash here. Disease, war and land deals pushed most of them out by the late 1700s.</p></div></li>
