@@ -174,6 +174,7 @@ button.btn { font-family: inherit; cursor: pointer; }
 .post.new::after { border-color: var(--live); }
 .post-meta { font-size: 13px; color: var(--ink-3); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .post-meta .trip-link { color: var(--brass-ink); font-weight: 600; text-decoration: none; }
+.post-author { color: var(--ink-2); font-weight: 600; }
 .post h4 { font-size: 21px; margin: 6px 0 8px; }
 .post p { margin: 0; color: var(--ink-2); }
 .post img { margin-top: 14px; border-radius: 10px; }
@@ -670,7 +671,8 @@ body.locked { overflow: hidden; }
      story:   paragraphs for the "Field notes" section.
 
    DISPATCHES: live updates. Newest first is not required; they're sorted.
-     time is ISO with timezone offset, trip is the trip id, lat/lng optional.
+     time is ISO with timezone offset, trip is the trip id, lat/lng optional,
+     author is who wrote it (shown as "by …"), for guest posts.
    ===================================================================== */
 
 const TRIPS = [
@@ -3200,7 +3202,7 @@ const TRIPS = [
 
 const DISPATCHES = [
   // { trip: 'nz-samoas-2027', time: '2027-03-13T08:30:00-05:00', place: 'Newark', title: '...', text: '...' },
-  { trip: 'dc-holiday-2026', time: '2026-12-28T21:00:00-05:00', place: 'Washington, DC', title: 'DC Day 1', text: 'Easy train ride this morning from Philly. Got to the InterContinental at the Wharf and checked in early. Lunch at Shake Shack, then up to the Spy Museum. Dinner at Makers Union, then an early night back at the hotel after ZooLights was cancelled for bad weather.', photo: 'photos/dc-holiday-2026/01-spy-museum.jpg' },
+  { trip: 'dc-holiday-2026', time: '2026-12-28T21:00:00-05:00', place: 'Washington, DC', author: 'Dave', title: 'DC Day 1', text: 'Easy train ride this morning from Philly. Got to the InterContinental at the Wharf and checked in early. Lunch at Shake Shack, then up to the Spy Museum. Dinner at Makers Union, then an early night back at the hotel after ZooLights was cancelled for bad weather.', photo: 'photos/dc-holiday-2026/01-spy-museum.jpg' },
 ];
 
 /* ===================================================================== */
@@ -3634,7 +3636,7 @@ function fmtPost(at) {
 function postHtml(p, showTrip = true) {
   const t = byId[p.trip], fresh = now - p.at < 2 * DAY;
   return `<article class="post${fresh ? ' new' : ''}">
-    <div class="post-meta">${fresh ? '<span class="new-pill">NEW</span>' : ''}<span>${fmtPost(p.at)}</span>${p.place ? `<span>· ${esc(p.place)}</span>` : ''}${showTrip && t ? `<a class="trip-link" href="#/trip/${t.id}">${esc(t.title)}</a>` : ''}</div>
+    <div class="post-meta">${fresh ? '<span class="new-pill">NEW</span>' : ''}<span>${fmtPost(p.at)}</span>${p.place ? `<span>· ${esc(p.place)}</span>` : ''}${p.author ? `<span class="post-author">· by ${esc(p.author)}</span>` : ''}${showTrip && t ? `<a class="trip-link" href="#/trip/${t.id}">${esc(t.title)}</a>` : ''}</div>
     <h4>${esc(p.title)}</h4>
     <p>${esc(p.text)}</p>
     ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : ''}
