@@ -175,6 +175,10 @@ button.btn { font-family: inherit; cursor: pointer; }
 .post-meta { font-size: 13px; color: var(--ink-3); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .post-meta .trip-link { color: var(--brass-ink); font-weight: 600; text-decoration: none; }
 .post-author { color: var(--ink-2); font-weight: 600; }
+.post-author button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.author-filters { margin-bottom: 28px; align-items: center; }
+.author-filters .lbl { font-size: 13px; color: var(--ink-3); margin-right: 4px; }
+.author-filters .chip { cursor: pointer; }
 .post h4 { font-size: 21px; margin: 6px 0 8px; }
 .post p { margin: 0; color: var(--ink-2); }
 .post img { margin-top: 14px; border-radius: 10px; }
@@ -596,7 +600,10 @@ body.locked { overflow: hidden; }
         <p>Short updates posted while we travel: where we are, what we saw, what we ate.</p>
       </div>
       <div class="dispatch-layout">
-        <div class="feed" id="feed"></div>
+        <div>
+          <div class="filters author-filters" id="authorFilters" hidden></div>
+          <div class="feed" id="feed"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -3636,13 +3643,33 @@ function fmtPost(at) {
 function postHtml(p, showTrip = true) {
   const t = byId[p.trip], fresh = now - p.at < 2 * DAY;
   return `<article class="post${fresh ? ' new' : ''}">
-    <div class="post-meta">${fresh ? '<span class="new-pill">NEW</span>' : ''}<span>${fmtPost(p.at)}</span>${p.place ? `<span>· ${esc(p.place)}</span>` : ''}${p.author ? `<span class="post-author">· by ${esc(p.author)}</span>` : ''}${showTrip && t ? `<a class="trip-link" href="#/trip/${t.id}">${esc(t.title)}</a>` : ''}</div>
+    <div class="post-meta">${fresh ? '<span class="new-pill">NEW</span>' : ''}<span>${fmtPost(p.at)}</span>${p.place ? `<span>· ${esc(p.place)}</span>` : ''}${p.author ? `<span class="post-author">· by <button type="button" data-author="${esc(p.author)}">${esc(p.author)}</button></span>` : ''}${showTrip && t ? `<a class="trip-link" href="#/trip/${t.id}">${esc(t.title)}</a>` : ''}</div>
     <h4>${esc(p.title)}</h4>
     <p>${esc(p.text)}</p>
     ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : ''}
   </article>`;
 }
-$('#feed').innerHTML = posts.length ? posts.map(p => postHtml(p)).join('') : '<p style="color:var(--ink-2)">The first dispatches go live in March 2027, from New Zealand and the Samoas. Check back then.</p>';
+let authorFilter = null;
+function renderFeed() {
+  const shown = authorFilter ? posts.filter(p => p.author === authorFilter) : posts;
+  $('#feed').innerHTML = shown.length ? shown.map(p => postHtml(p)).join('') : '<p style="color:var(--ink-2)">The first dispatches go live in March 2027, from New Zealand and the Samoas. Check back then.</p>';
+  const counts = {};
+  posts.forEach(p => { if (p.author) counts[p.author] = (counts[p.author] || 0) + 1; });
+  const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  const box = $('#authorFilters');
+  box.hidden = !names.length;
+  const chip = (name, label, n) => `<button type="button" class="chip" data-author="${esc(name)}" aria-pressed="${(authorFilter || '') === name}">${esc(label)}<span class="n">${n}</span></button>`;
+  box.innerHTML = '<span class="lbl">Written by</span>' + chip('', 'Everyone', posts.length) + names.map(n => chip(n, n, counts[n])).join('');
+}
+renderFeed();
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-author]');
+  if (!b) return;
+  authorFilter = b.dataset.author || null;
+  renderFeed();
+  if (!b.closest('#authorFilters')) location.hash = '#dispatches';
+  $('#dispatches').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 /* ---------- Maps (static SVG, built by ~/sharp-discovery-tours/maps.py) ---------- */
 // <maps>
