@@ -12,6 +12,7 @@
     "family-dinner":              { ".read": "auth != null", ".write": "auth != null" },
     "lunch-picker":               { ".read": "auth != null", ".write": "auth != null" },
     "family-loan":                { ".read": "auth != null", ".write": "auth != null" },
+    "rutgers-nights":             { ".read": "auth != null", ".write": "auth != null" },
     "summer-planner-2026":        { ".read": "auth != null", ".write": "auth != null" },
     "summer-planner-2026-nokids": { ".read": "auth != null", ".write": "auth != null" },
     "national-parks":             { ".read": "auth != null", ".write": "auth != null" },

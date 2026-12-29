@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rutgers Nights</title>
+<meta name="description" content="Nights out with the college crew, halfway between Pennsylvania and New Jersey: where we've been and where to go next.">
+<meta name="theme-color" content="#a3082c">
+<meta property="og:title" content="Rutgers Nights">
+<meta property="og:description" content="Where we've been, and where to go next.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c4092f'/%3E%3Cpath d='M7 8h18l-9 10zM16 18v7M11 25h10' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#1b0b11);--ink:light-dark(#23090f,#fbeaec);--soft:light-dark(#6d4a52,#cfa8b0);
+  --line:light-dark(#ecd3d8,#4a2430);--tint:light-dark(#fdeef0,#2a121a);
+  --nj:light-dark(#c4092f,#ff5a74);--pa:light-dark(#2b3a67,#9fb2ef);--field:light-dark(#fff,#1b0b11);
+  --deep:#7d0523;--slab:"Alfa Slab One",Rockwell,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+h1,h2,h3{font-family:var(--slab);font-weight:400;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,68px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+.lead{max-width:62ch;color:var(--soft);margin-top:10px;font-size:17px}
+a{color:var(--nj)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--soft);border-radius:8px;background:var(--field)}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:1.5px solid var(--nj);border-radius:8px;background:none;color:var(--nj);font-weight:600;cursor:pointer;text-decoration:none}
+.btn.go{background:#c4092f;border-color:#c4092f;color:#fff}
+.btn:hover{background:var(--tint)}.btn.go:hover{background:#a3082c}
+.link{border:0;background:none;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--pa);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* hero */
+header{position:relative;background:#c4092f;color:#fff;overflow:hidden;display:grid;min-height:min(600px,86vh)}
+header>svg{position:absolute;inset:auto 0 0;width:100%;height:100%}
+.top{position:relative;padding:clamp(56px,7vw,76px) max(5vw,16px) 300px;width:100%}
+.top p{font-size:clamp(17px,2vw,20px);max-width:44ch;margin-top:12px}
+.bank{position:absolute;bottom:16px;font-weight:700;font-size:15px}
+.bank.l{left:max(5vw,16px)}.bank.r{right:max(5vw,16px);text-align:right}
+
+/* past */
+.nights{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 36px;margin-top:24px}
+.nights li{border-top:2px solid var(--ink);padding:16px 0 26px;display:flex;flex-direction:column;gap:6px}
+.nights .yr{font-family:var(--slab);color:var(--nj);font-size:18px;float:right}
+.nights .eat{font-weight:600}.nights .none{color:var(--soft)}
+.nights .memo{white-space:pre-wrap;overflow-wrap:anywhere}
+.nights form{display:grid;grid-template-columns:110px 1fr;gap:12px}.nights form>:not(.half){grid-column:1/-1}
+.nights .link{align-self:start;padding-left:0}
+
+/* score */
+.score{background:var(--deep);color:#fff}
+.score .in{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;align-items:center}
+.score .lead{color:#ffd9df}
+.tot{display:grid;gap:16px}
+.tot b{font:400 clamp(30px,4vw,42px)/1 var(--slab)}
+.tot span{display:block;height:20px;border-radius:3px;margin-top:6px;background:#fff}
+.tot div:last-child span{background:#ff8b9d}
+
+/* towns */
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0 8px;align-items:end}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:500;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:#c4092f}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;align-items:center}
+.town{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.4fr) 116px;gap:8px 28px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.town h3 small{font:600 13px Figtree,system-ui,sans-serif;color:var(--soft);margin-left:8px;white-space:nowrap}
+.town p{color:var(--soft);font-size:15px;margin-top:4px}
+.rate{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:7px;font-size:14px;font-weight:500}
+.rate span{display:inline-flex;align-items:center;gap:2px}
+.rate svg{width:18px;height:18px;fill:none;stroke:var(--soft);stroke-width:1.6;opacity:.45}
+.rate svg.on{fill:var(--nj);stroke:var(--nj);opacity:1}
+.see{display:grid;grid-template-columns:1fr 1fr;gap:3px;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
+.see .p{text-align:right;color:var(--pa)}.see .n{color:var(--nj)}
+.see i{display:block;height:16px;background:currentColor}
+.see .p i{margin-left:auto;border-radius:4px 0 0 4px}.see .n i{border-radius:0 4px 4px 0}
+.see em{grid-column:1/-1;text-align:center;font-style:normal;font-weight:500;color:var(--soft)}
+.town .side{display:grid;justify-items:stretch;text-align:center}
+.town .side a,.town .side .link{font-size:14px;min-height:36px;display:grid;place-items:center}
+details.add{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--nj)}
+summary::before{content:"+";font-size:22px;margin-right:8px}[open]>summary::before{content:"–"}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:12px 0 16px}
+.grid .w{grid-column:1/-1}
+
+/* plan */
+.plan{background:var(--tint)}
+.plan .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 56px}
+.plan .grid{grid-template-columns:1fr 1fr;margin-top:22px}
+.card{background:#c4092f;color:#fff;border-radius:14px;padding:clamp(22px,3vw,34px);align-self:start;display:grid;gap:14px}
+.card h3{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}
+.card pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 16px/1.55 Figtree,system-ui,sans-serif}
+.card .btn{border-color:#fff;color:#fff}.card .btn:hover{background:#a3082c}.card .btn.go{background:#fff;color:#a3082c}
+footer{color:var(--soft);font-size:14px}footer p{max-width:80ch}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50%;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:10px;display:flex;gap:10px;align-items:center;z-index:9;max-width:calc(100vw - 32px)}
+#toast[hidden]{display:none}#toast button{color:inherit}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:820px){.score .in,.plan .in{grid-template-columns:minmax(0,1fr)}
+  .town{grid-template-columns:minmax(0,1fr)}.town .side{grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+  .grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}header{min-height:540px}.top{padding-bottom:270px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <svg id="art" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="top"><div class="in"><h1>Rutgers Nights</h1><p id="sub"></p></div></div>
+  <div class="bank l">Pennsylvania</div>
+  <div class="bank r">New Jersey</div>
+</header>
+
+<main>
+<section class="band" id="past"><div class="in">
+  <h2 id="pastH">Where we've been</h2>
+  <p class="lead" id="pastP"></p>
+  <ul class="nights" id="nights"></ul>
+  <button class="btn" id="addNight">Add a past night</button>
+</div></section>
+
+<section class="band score"><div class="in">
+  <div><h2 id="scoreH"></h2><p class="lead" id="scoreP"></p></div>
+  <div class="tot" id="tot"></div>
+</div></section>
+
+<section class="band" id="next"><div class="in">
+  <h2>Where to next</h2>
+  <p class="lead" id="nextP"></p>
+  <div class="tools">
+    <label>Put first<select id="sort">
+      <option value="best">Cutest with the best nightlife</option>
+      <option value="fair">Most equal drive</option>
+      <option value="even">Evens up the driving so far</option>
+      <option value="near">Shortest drives overall</option>
+    </select></label>
+    <label>Nightlife<select id="minN"><option value="1">Any</option><option value="2">2 or more</option><option value="3">3 only</option></select></label>
+    <label>Longest drive<select id="maxD"><option value="999">Any</option><option value="60">1:00</option><option value="70">1:10</option><option value="75">1:15</option><option value="90">1:30</option></select></label>
+  </div>
+  <div class="meta"><label class="chk"><input type="checkbox" id="again">Include towns we've been to</label><span id="count" role="status"></span></div>
+  <div id="towns"></div>
+  <details class="add"><summary>Add a town</summary>
+    <form id="townForm">
+      <div class="grid">
+        <label class="w">Town<input id="tName" required maxlength="60"></label>
+        <label>PA drive (h:mm)<input id="tPa" required pattern="\d{1,2}:[0-5]\d" placeholder="1:05"></label>
+        <label>NJ drive (h:mm)<input id="tNj" required pattern="\d{1,2}:[0-5]\d" placeholder="1:05"></label>
+        <label>Cuteness<select id="tCute"><option>1</option><option selected>2</option><option>3</option></select></label>
+        <label>Nightlife<select id="tFun"><option>1</option><option selected>2</option><option>3</option></select></label>
+      </div><button class="btn go">Add town</button>
+    </form></details>
+</div></section>
+
+<section class="band plan" id="plan"><div class="in">
+  <div><h2>Plan the next night</h2>
+    <p class="lead">Pick a town above or here. The invitation updates as you type.</p>
+    <form id="planForm" class="grid">
+      <label class="w">Town<select id="pTown"></select></label>
+      <label>Date<input type="date" id="pDate"></label>
+      <label>Dinner time<input type="time" id="pTime"></label>
+      <label class="w">Restaurant<input id="pEat" maxlength="120"></label>
+      <label class="w">Notes for the group<textarea id="pNote" maxlength="1000"></textarea></label>
+    </form></div>
+  <div class="card"><h3 id="cTown"></h3><pre id="cText"></pre>
+    <div class="acts" id="cActs"><button class="btn go" id="copy">Copy invitation</button><a class="btn" id="cal" target="_blank" rel="noopener">Google Calendar</a><a class="btn" id="eat" target="_blank" rel="noopener">Find restaurants</a><button class="btn" id="went">We went!</button></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <p id="sync" role="status">Saved on this device.</p>
+  <p>Drive times and ratings are from our Rutgers Nights spreadsheet. Drives are one way. The town descriptions were added from general knowledge, so check hours and events before you go.</p>
+</div></footer>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mins=s=>{const[h,m]=s.split(':');return h*60+ +m};
+const hm=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const words=n=>[n>=60&&Math.floor(n/60)+(n<120?' hour':' hours'),n%60&&n%60+' minutes'].filter(Boolean).join(' ')||'0 minutes';
+const num=n=>['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][n]??String(n);
+
+// From Rutgers_Nights.xlsx: [id, town, state, PA drive, NJ drive, cuteness, nightlife, known for]
+const SHEET=[
+['princeton','Princeton','NJ','1:15','1:10',3,2,'University campus, Nassau Street and the shops of Palmer Square.'],
+['frenchtown','Frenchtown','NJ','1:10','1:00',3,1,'Small river town with a bridge, a towpath and independent shops.'],
+['lambertville','Lambertville','NJ','0:55','1:05',3,2,'Antiques and galleries, and a walkable bridge to New Hope.'],
+['bethlehem','Bethlehem','PA','1:00','1:10',3,3,'Historic Moravian downtown and SteelStacks under the old blast furnaces.'],
+['stockton','Stockton','NJ','1:00','1:10',2,1,'A tiny river town just upstream from Lambertville.'],
+['easton','Easton','PA','1:10','0:55',2,3,'Centre Square and the public market, where the Lehigh meets the Delaware.'],
+['flemington','Flemington','NJ','1:10','0:55',1,1,'Victorian Main Street and the old county courthouse.'],
+['newhope','New Hope','PA','0:55','1:15',3,3,'Riverside bars, live music and Bucks County Playhouse. Lambertville is a walk over the bridge.'],
+['clinton','Clinton','NJ','1:15','0:45',3,1,'The Red Mill and its waterfall, right beside Main Street.'],
+['lahaska','Lahaska','PA','0:50','1:20',2,1,"Peddler's Village: shops, gardens and seasonal light displays."],
+['newbrunswick','New Brunswick','NJ','1:25','0:50',1,3,'Rutgers itself, plus theaters and George Street.'],
+['somerville','Somerville','NJ','1:20','0:40',2,2,'A lively Main Street with a pedestrian block on Division Street.'],
+['doylestown','Doylestown','PA','0:45','1:30',3,2,'County Theater, the Mercer Museum castle and a compact downtown.'],
+['nyc','NYC','NY','1:55','0:55',0,3,'Fun, not cute.'],
+['montclair','Montclair','NJ','1:45','0:35',2,2,'Bloomfield Avenue restaurants and the Wellmont Theater.'],
+['fishtown','Fishtown','PA','0:45','1:40',2,3,"Philadelphia's Frankford Avenue: breweries, music rooms and restaurants."]
+].map(([id,name,st,pa,nj,cute,fun,about])=>({id,name,st,pa:mins(pa),nj:mins(nj),cute,fun,about}));
+const BEEN=['lambertville','easton','newbrunswick','nyc','montclair','fishtown'];
+
+// Every change is one record {k:'night'|'town'|'plan', t:time saved, ...}. The newest copy of a record wins,
+// so this device and the shared copy can be merged in either direction.
+const KEY='rutgers-nights-v1';
+let rec={};try{rec=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+let push=null,editing=null,undo=null,timer;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch{}};
+const save=(id,o)=>{rec[id]={...o,t:Math.max(Date.now(),(rec[id]?.t||0)+1)};keep();push?.(id,rec[id])};
+
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||a));
+const towns=()=>[...SHEET,...Object.entries(rec).filter(([,r])=>r.k==='town'&&!r.gone).map(([id,r])=>({id,name:String(r.name||'Town'),st:'',pa:clamp(r.pa,1,900),nj:clamp(r.nj,1,900),cute:clamp(r.cute,1,3),fun:clamp(r.fun,1,3),about:'',mine:true}))];
+const nights=()=>{const m={};BEEN.forEach(b=>m['been-'+b]={k:'night',town:b});
+  for(const i in rec)if(rec[i].k==='night')m[i]=rec[i];
+  const T=towns();
+  return Object.entries(m).filter(([,n])=>!n.gone).map(([id,n])=>({...n,id,T:T.find(t=>t.id===n.town)})).filter(n=>n.T)
+    .sort((a,b)=>(+b.year||0)-(+a.year||0))};
+const plan=()=>rec.plan||{};
+const place=t=>t.name+(t.st&&t.st!=='NY'?', '+t.st:'');
+const maps=t=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('restaurants in '+(t.id==='fishtown'?'Fishtown, Philadelphia':place(t)));
+
+const HEART='M12 20C5 14.500 3 11.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 11.500 19 14.500 12 20z',GLASS='M4 5h16l-8 9zM12 14v6M8 20h8';
+const marks=(n,d,l)=>`<span role="img" aria-label="${l}: ${n} of 3">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=n?'on':''}"><path d="${d}"/></svg>`).join('')}</span>`;
+
+function score(){const N=nights(),pa=N.reduce((s,n)=>s+n.T.pa,0),nj=N.reduce((s,n)=>s+n.T.nj,0);return{N,pa,nj,gap:pa-nj}}
+
+function drawPast(){
+  const {N,pa,nj,gap}=score(),seen=new Set(N.map(n=>n.town)),all=towns(),blank=N.filter(n=>!n.eat).length;
+  const p=plan(),pt=all.find(t=>t.id===p.town);
+  $('sub').textContent=`Nights out with the college crew, meeting somewhere in the middle. ${seen.size} towns down, ${all.length-seen.size} to go.`;
+  $('pastP').textContent=blank?`${num(N.length)} ${N.length===1?'night':'nights'} so far. The spreadsheet had the towns but no years or restaurants, so add what you remember.`:`${num(N.length)} ${N.length===1?'night':'nights'} so far, newest first.`;
+  $('nights').innerHTML=N.map(n=>editing===n.id?`<li><form data-id="${esc(n.id)}">
+    <label>Town<select id="nTown">${all.map(t=>`<option value="${esc(t.id)}"${t.id===n.town?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+    <label class="half">Year<input id="nYear" type="number" inputmode="numeric" min="1950" max="2100" value="${esc(n.year)}"></label>
+    <label class="half">Restaurant<input id="nEat" maxlength="120" value="${esc(n.eat)}"></label>
+    <label>What we remember<textarea id="nMemo" maxlength="1000">${esc(n.memo)}</textarea></label>
+    <div class="acts"><button class="btn go">Save</button><button type="button" class="link" data-do="cancel">Cancel</button><button type="button" class="link" data-do="drop">Delete night</button></div></form></li>`
+  :`<li><div>${n.year?`<span class="yr">${esc(n.year)}</span>`:''}<h3>${esc(n.T.name)}</h3></div>
+    ${n.eat?`<p class="eat">${esc(n.eat)}</p>`:''}${n.memo?`<p class="memo">${esc(n.memo)}</p>`:''}
+    ${!n.eat&&!n.memo?`<p class="none">${esc(n.T.about)}</p>`:''}
+    <button class="link" data-do="edit" data-id="${esc(n.id)}" aria-label="Edit ${esc(n.T.name)}">${n.eat||n.year||n.memo?'Edit':'Add year and restaurant'}</button></li>`).join('');
+  const more=gap>0?'Pennsylvania':'New Jersey';
+  $('scoreH').textContent=gap?`${more} has done more of the driving`:'The driving is dead even';
+  $('scoreP').textContent=gap?`Across every night so far, the ${gap>0?'PA':'NJ'} side has driven ${words(Math.abs(gap))} more each way. A town closer to ${more} would start to even it up.`:'Neither side owes the other a trip.';
+  const mx=Math.max(pa,nj,1);
+  $('tot').innerHTML=[['Pennsylvania',pa],['New Jersey',nj]].map(([l,v])=>`<div><b>${hm(v)}</b> hours, ${l}<span style="width:${v/mx*100}%"></span></div>`).join('');
+}
+
+function drawTowns(){
+  const {gap}=score(),seen=new Set(nights().map(n=>n.town)),all=towns(),by=$('sort').value,p=plan();
+  const top=all.filter(t=>!seen.has(t.id)&&t.cute===3&&t.fun===3).map(t=>t.name);
+  $('nextP').textContent=(top.length?`${top.length>1?top.slice(0,-1).join(', ')+' and '+top.at(-1):top[0]} ${top.length>1?'are the towns':'is the only town'} we haven't tried with top marks for both cuteness and nightlife. `:'')+'The bars show the drive from each side: the closer they match, the fairer the trip.';
+  const d=t=>Math.abs(t.pa-t.nj),f={best:t=>-(t.cute+t.fun),fair:d,even:t=>Math.abs(gap+t.pa-t.nj),near:t=>t.pa+t.nj}[by];
+  const L=all.filter(t=>($('again').checked||!seen.has(t.id))&&t.fun>=+$('minN').value&&Math.max(t.pa,t.nj)<=+$('maxD').value).sort((a,b)=>f(a)-f(b)||d(a)-d(b));
+  const mx=Math.max(...all.map(t=>Math.max(t.pa,t.nj)));
+  $('count').textContent=L.length+(L.length===1?' town':' towns');
+  $('towns').innerHTML=L.map(t=>`<article class="town"><div><h3>${esc(t.name)}<small>${[t.st,seen.has(t.id)&&'been there'].filter(Boolean).join(', ')}</small></h3>
+    ${t.about?`<p>${esc(t.about)}</p>`:''}<div class="rate">${t.cute?marks(t.cute,HEART,'Cuteness'):''}${marks(t.fun,GLASS,'Nightlife')}</div></div>
+    <div class="see"><div class="p">PA ${hm(t.pa)}<i style="width:${t.pa/mx*100}%"></i></div><div class="n">${hm(t.nj)} NJ<i style="width:${t.nj/mx*100}%"></i></div>
+    <em>${t.pa===t.nj?'Same drive for both':`${d(t)} minutes longer for ${t.pa>t.nj?'PA':'NJ'}`}</em></div>
+    <div class="side"><button class="btn${p.town===t.id?' go':''}" data-plan="${esc(t.id)}" aria-label="Plan ${esc(t.name)}">${p.town===t.id?'Planned':'Plan it'}</button>
+    ${t.mine?`<button class="link" data-rm="${esc(t.id)}">Remove</button>`:`<a href="${maps(t)}" target="_blank" rel="noopener">Restaurants</a>`}</div></article>`).join('')||'<p class="lead">No towns match. Loosen the nightlife or drive limit, or include towns we\'ve been to.</p>';
+}
+
+const when=p=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(p.date||''),h=/^(\d\d):(\d\d)$/.exec(p.time||'');return m&&new Date(+m[1],m[2]-1,+m[3],h?+h[1]:19,h?+h[2]:0)};
+function invite(p,t){const w=when(p);return[
+  w?w.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+(p.time?' at '+w.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''):'Date to be decided',
+  p.eat?'Dinner at '+p.eat:'Restaurant to be decided',
+  `Drive: ${hm(t.pa)} from PA, ${hm(t.nj)} from NJ`,p.note&&'\n'+p.note].filter(Boolean).join('\n')}
+function drawPlan(fields=true){
+  const p=plan(),all=towns(),t=all.find(t=>t.id===p.town),w=when(p);
+  if(fields){$('pTown').innerHTML='<option value="">Choose a town</option>'+all.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+    $('pTown').value=t?t.id:'';for(const[i,k]of[['pDate','date'],['pTime','time'],['pEat','eat'],['pNote','note']])$(i).value=p[k]||''}
+  $('cTown').textContent=t?t.name:'No town picked yet';
+  $('cText').textContent=t?invite(p,t):'Choose one and the invitation appears here, ready to text to everyone.';
+  $('cActs').hidden=!t;$('cActs').style.display=t?'':'none';
+  if(!t)return;
+  $('eat').href=maps(t);$('cal').style.display=w?'':'none';
+  if(w){const f=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('')+'T'+[d.getHours(),d.getMinutes(),0].map(x=>String(x).padStart(2,'0')).join('');
+    const e=new Date(w);e.setHours(e.getHours()+3);
+    $('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Rutgers Night: '+t.name)+'&dates='+f(w)+'/'+f(e)+'&location='+encodeURIComponent([p.eat,place(t)].filter(Boolean).join(', '))+'&details='+encodeURIComponent(p.note||'')}
+}
+const draw=()=>{drawPast();drawTowns();drawPlan()};
+
+function toast(msg,back){clearTimeout(timer);undo=back;$('toast').innerHTML=`<span>${esc(msg)}</span>${back?'<button class="link" id="undo">Undo</button>':''}`;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,back?8000:3000)}
+$('toast').onclick=e=>{if(e.target.id==='undo'){undo();$('toast').hidden=true;draw()}};
+const newId=k=>k+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const bare=n=>({k:'night',town:n.town,year:n.year||'',eat:n.eat||'',memo:n.memo||''});
+
+$('addNight').onclick=()=>{const id=newId('night');save(id,{k:'night',town:SHEET[0].id,year:String(new Date().getFullYear()),eat:'',memo:''});editing=id;draw();$('nTown').focus()};
+$('nights').onclick=e=>{const b=e.target.closest('[data-do]');if(!b)return;const a=b.dataset.do;
+  if(a==='edit'){editing=b.dataset.id;drawPast();$('nYear').focus();return}
+  const id=editing;editing=null;
+  if(a==='drop'){const old=bare(nights().find(n=>n.id===id));save(id,{...old,gone:true});toast('Night deleted',()=>save(id,old))}
+  draw()};
+$('nights').onsubmit=e=>{e.preventDefault();save(e.target.dataset.id,{k:'night',town:$('nTown').value,year:$('nYear').value,eat:$('nEat').value.trim(),memo:$('nMemo').value.trim()});editing=null;draw();toast('Saved')};
+
+const setPlan=o=>save('plan',{k:'plan',...{town:'',date:'',time:'',eat:'',note:''},...plan(),...o});
+$('towns').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.plan){const id=b.dataset.plan;if(plan().town!==id)setPlan({town:id,eat:''});drawTowns();drawPlan();$('plan').scrollIntoView();return}
+  const r={...rec[b.dataset.rm]},i=b.dataset.rm;save(i,{...r,gone:true});draw();toast(r.name+' removed',()=>save(i,{...r,gone:false}))};
+$('planForm').onsubmit=e=>e.preventDefault();
+$('planForm').oninput=e=>{const town=$('pTown').value;setPlan({town,date:$('pDate').value,time:$('pTime').value,eat:$('pEat').value,note:$('pNote').value});drawPlan(false);if(e.target.id==='pTown')drawTowns()};
+$('copy').onclick=async()=>{const t=towns().find(t=>t.id===plan().town),s='Rutgers Night: '+t.name+'\n'+invite(plan(),t);
+  try{await navigator.clipboard.writeText(s);toast('Invitation copied')}catch{getSelection().selectAllChildren($('cText'));toast('Copy was blocked. The text is selected, so copy it by hand.')}};
+$('went').onclick=()=>{const old={...plan()},id=newId('night');
+  save(id,{k:'night',town:old.town,year:(old.date||String(new Date().getFullYear())).slice(0,4),eat:old.eat||'',memo:''});
+  setPlan({town:'',date:'',time:'',eat:'',note:''});draw();$('past').scrollIntoView();
+  toast('Moved to where we\'ve been',()=>{save(id,{...rec[id],gone:true});setPlan(old)})};
+$('townForm').onsubmit=e=>{e.preventDefault();const name=$('tName').value.trim();if(!name)return;
+  save(newId('town'),{k:'town',name,pa:mins($('tPa').value),nj:mins($('tNj').value),cute:+$('tCute').value,fun:+$('tFun').value});e.target.reset();draw();toast(name+' added')};
+for(const i of['sort','minN','maxD','again'])$(i).onchange=drawTowns;
+
+// Called by the sync script below with the shared copy.
+window.rutgersSync={
+  merge(remote){let fresh=false;
+    for(const i in remote){const r=remote[i];if(r&&typeof r==='object'&&(+r.t||0)>(rec[i]?.t||0)){rec[i]=r;fresh=true}}
+    for(const i in rec)if((rec[i].t||0)>(+remote[i]?.t||0))push?.(i,rec[i]);
+    if(!fresh)return;keep();
+    // Leave a form alone while someone is typing in it.
+    if(!editing)drawPast();drawTowns();drawPlan(!$('planForm').contains(document.activeElement))},
+  on(fn){push=fn},
+  status(s){$('sync').textContent=s}};
+
+// Dusk on the river: two towns joined by a six-span truss bridge.
+{
+  const win=(x,y,w,h)=>{let s='';for(let r=y+12;r<y+h-12;r+=22)for(let c=x+9;c<x+w-10;c+=17)if((c*7+r*3)%5>1)s+=`<rect x="${c}" y="${r}" width="7" height="11"/>`;return s};
+  const town=B=>B.map(([x,w,h,roof])=>{const y=462-h;return`<path fill="#4d0218" d="M${x} 470V${y}${roof?`l${w/2} -${roof}l${w/2} ${roof}`:`h${w}`}V470z"/><path fill="#360110" d="M${x+w*.72} 470V${y}h${w*.28}V470z"/><g fill="#ffd9a0">${win(x,y,w*.75,h)}</g>`}).join('');
+  let br='';const y=398,s=100;
+  for(let i=0;i<6;i++){const x=300+i*s;br+=`<path d="M${x} ${y}L${x+20} ${y-46}H${x+80}L${x+s} ${y}M${x+20} ${y-46}V${y}M${x+40} ${y-46}V${y}M${x+60} ${y-46}V${y}M${x+80} ${y-46}V${y}M${x+20} ${y-46}L${x+40} ${y}M${x+40} ${y-46}L${x+50} ${y-22}L${x+60} ${y-46}M${x+80} ${y-46}L${x+60} ${y}"/>`}
+  $('art').innerHTML=`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a3082c"/><stop offset=".8" stop-color="#f0524f"/></linearGradient><linearGradient id="riv" x2="0" y2="1"><stop stop-color="#b3123a"/><stop offset="1" stop-color="#4a0219"/></linearGradient></defs>
+  <rect y="-600" width="1200" height="1200" fill="#a3082c"/><rect width="1200" height="470" fill="url(#sky)"/>
+  <circle cx="690" cy="330" r="92" fill="#ffc9a8"/>
+  <path fill="#c42840" d="M0 390Q150 318 330 372T680 380T960 352T1200 372V480H0z"/><path fill="#93102f" d="M0 420Q200 372 400 418T800 420T1200 392V480H0z"/>
+  <rect y="462" width="1200" height="140" fill="url(#riv)"/>
+  <g fill="#ffc9a8" opacity=".75"><rect x="622" y="476" width="136" height="5" rx="2"/><rect x="644" y="492" width="94" height="5" rx="2"/><rect x="630" y="510" width="118" height="5" rx="2"/><rect x="662" y="530" width="60" height="5" rx="2"/></g>
+  ${town([[-10,70,120],[60,56,86,34],[116,64,140],[180,50,78,30],[230,58,98]])}
+  ${town([[902,60,104],[962,48,80,30],[1010,40,120,62],[1050,72,132],[1122,90,92,38]])}
+  <path fill="#360110" d="M0 462H270Q318 468 336 600H0zM1200 462H930Q882 468 864 600H1200z"/>
+  <g fill="#360110">${[1,2,3,4,5].map(i=>`<path d="M${292+i*s} ${y+8}h16l5 82h-26z"/>`).join('')}<rect x="270" y="${y}" width="660" height="10"/></g>
+  <path fill="#360110" d="M250 ${y}h54v72h-74zM950 ${y}h-54v72h74z"/>
+  <g fill="none" stroke="#360110" stroke-width="4.500" stroke-linejoin="round">${br}</g>
+  <g fill="#ffe6b8">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${300+i*s}" cy="${y-8}" r="5"/>`).join('')}</g>`;
+}
+draw();
+}
+</script>
+
+<!-- Shared copy in Firebase. The page works without it; needs the "rutgers-nights" rule in database.rules.json published. -->
+<script type="module">
+const S=window.rutgersSync;
+try{
+  const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+  const [{initializeApp},{getAuth,signInAnonymously},{getDatabase,ref,onValue,set}]=await Promise.all([import(V+"app.js"),import(V+"auth.js"),import(V+"database.js")]);
+const firebaseConfig = {
+  apiKey:            "AIzaSyCp2PBbqdj_g6NPR9iYQb7Z6tgXbqLtHIA",
+  authDomain:        "lunch-f7021.firebaseapp.com",
+  databaseURL:       "https://lunch-f7021-default-rtdb.firebaseio.com",
+  projectId:         "lunch-f7021",
+  storageBucket:     "lunch-f7021.firebasestorage.app",
+  messagingSenderId: "1053755216064",
+  appId:             "1:1053755216064:web:14b749200f825a4e9bdd25",
+};
+  const app=initializeApp(firebaseConfig),db=getDatabase(app);
+  await signInAnonymously(getAuth(app));
+  const off=e=>{console.warn('Rutgers Nights sync:',e);S.on(null);S.status('Saved on this device only. The shared copy is not available.')};
+  onValue(ref(db,'rutgers-nights'),snap=>{
+    S.on((id,r)=>set(ref(db,'rutgers-nights/'+id),r).catch(off));
+    S.merge(snap.val()||{});
+    S.status('Shared: anyone who opens this page sees these nights and plans, and can change them.');
+  },off);
+}catch(e){console.warn('Rutgers Nights sync:',e);S.status('Saved on this device only. The shared copy is not available.')}
+</script>
+<!-- razors-edge-home: floating link back to the Razor's Edge hub. Identical in every app; update them together. -->
+<a id="re-home" href="index.html" aria-label="Back to Razor's Edge" title="Razor's Edge">
+  <img src="razor-icon-180.png" alt="" width="26" height="26" onerror="this.onerror=null;this.src='https://razors-edge.xyz/razor-icon-180.png'">
+  <span>Razor's Edge</span>
+</a>
+<style>
+  #re-home {
+    position: fixed; z-index: 2147483000;
+    top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px));
+    display: flex; align-items: center; gap: 0; box-sizing: border-box;
+    height: 38px; margin: 0; padding: 5px;
+    border-radius: 11px; border: 1px solid rgba(216,227,238,.18);
+    background: rgba(11,13,16,.72);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: 0 4px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+    color: #d8e3ee; text-decoration: none;
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em;
+    opacity: .85; -webkit-tap-highlight-color: transparent;
+    transition: opacity .2s, transform .25s ease, gap .25s ease, padding .25s ease, background .2s;
+  }
+  #re-home img { display: block; flex: none; width: 26px; height: 26px; margin: 0; border-radius: 7px; }
+  #re-home span { display: block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .25s ease, opacity .2s; }
+  @media (hover: hover) {
+    #re-home:hover { opacity: 1; gap: 8px; padding-right: 12px; background: rgba(11,13,16,.9); }
+    #re-home:hover span { max-width: 120px; opacity: 1; }
+  }
+  #re-home:focus-visible { opacity: 1; gap: 8px; padding-right: 12px; outline: 2px solid #9fb3c6; outline-offset: 2px; }
+  #re-home:focus-visible span { max-width: 120px; opacity: 1; }
+  #re-home:active { transform: scale(.94); }
+  /* Tucks away while scrolling down, returns on scroll up. */
+  #re-home.re-tuck { transform: translateY(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { #re-home, #re-home span { transition: none; } }
+  @media print { #re-home { display: none; } }
+</style>
+<script>
+  (function () {
+    var a = document.getElementById('re-home'), y = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var n = window.scrollY;
+      if (Math.abs(n - y) < 8) return;
+      a.classList.toggle('re-tuck', n > y && n > 80);
+      y = n;
+    }, { passive: true });
+  })();
+</script>
+<!-- /razors-edge-home -->
+</body>
+</html>
