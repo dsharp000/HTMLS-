@@ -215,6 +215,8 @@ const BEEN=['lambertville','easton','newbrunswick','nyc','montclair','fishtown']
 // so this device and the shared copy can be merged in either direction.
 const KEY='rutgers-nights-v1';
 let rec={};try{rec=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+// home: the side that lived in town that night, so its drive counts as zero. We lived in Fishtown for ours.
+const homeOf=(id,n)=>n.home??(id==='been-fishtown'?'pa':'');
 let push=null,editing=null,undo=null,timer;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch{}};
 const save=(id,o)=>{rec[id]={...o,t:Math.max(Date.now(),(rec[id]?.t||0)+1)};keep();push?.(id,rec[id])};
@@ -224,7 +226,7 @@ const towns=()=>[...SHEET,...Object.entries(rec).filter(([,r])=>r.k==='town'&&!r
 const nights=()=>{const m={};BEEN.forEach(b=>m['been-'+b]={k:'night',town:b});
   for(const i in rec)if(rec[i].k==='night')m[i]=rec[i];
   const T=towns();
-  return Object.entries(m).filter(([,n])=>!n.gone).map(([id,n])=>({...n,id,T:T.find(t=>t.id===n.town)})).filter(n=>n.T)
+  return Object.entries(m).filter(([,n])=>!n.gone).map(([id,n])=>({...n,id,home:homeOf(id,n),T:T.find(t=>t.id===n.town)})).filter(n=>n.T)
     .sort((a,b)=>(+b.year||0)-(+a.year||0))};
 const plan=()=>rec.plan||{};
 const place=t=>t.name+(t.st&&t.st!=='NY'?', '+t.st:'');
@@ -233,7 +235,7 @@ const maps=t=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompon
 const HEART='M12 20C5 14.500 3 11.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 11.500 19 14.500 12 20z',GLASS='M4 5h16l-8 9zM12 14v6M8 20h8';
 const marks=(n,d,l)=>`<span role="img" aria-label="${l}: ${n} of 3">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=n?'on':''}"><path d="${d}"/></svg>`).join('')}</span>`;
 
-function score(){const N=nights(),pa=N.reduce((s,n)=>s+n.T.pa,0),nj=N.reduce((s,n)=>s+n.T.nj,0);return{N,pa,nj,gap:pa-nj}}
+function score(){const N=nights(),pa=N.reduce((s,n)=>s+(n.home==='pa'?0:n.T.pa),0),nj=N.reduce((s,n)=>s+(n.home==='nj'?0:n.T.nj),0);return{N,pa,nj,gap:pa-nj}}
 
 function drawPast(){
   const {N,pa,nj,gap}=score(),seen=new Set(N.map(n=>n.town)),all=towns(),blank=N.filter(n=>!n.eat).length;
@@ -244,11 +246,13 @@ function drawPast(){
     <label>Town<select id="nTown">${all.map(t=>`<option value="${esc(t.id)}"${t.id===n.town?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
     <label class="half">Year<input id="nYear" type="number" inputmode="numeric" min="1950" max="2100" value="${esc(n.year)}"></label>
     <label class="half">Restaurant<input id="nEat" maxlength="120" value="${esc(n.eat)}"></label>
+    <label>Did a side live there?<select id="nHome">${[['','No, everyone drove'],['pa','PA side lived there'],['nj','NJ side lived there']].map(([v,l])=>`<option value="${v}"${v===n.home?' selected':''}>${l}</option>`).join('')}</select></label>
     <label>What we remember<textarea id="nMemo" maxlength="1000">${esc(n.memo)}</textarea></label>
     <div class="acts"><button class="btn go">Save</button><button type="button" class="link" data-do="cancel">Cancel</button><button type="button" class="link" data-do="drop">Delete night</button></div></form></li>`
   :`<li><div>${n.year?`<span class="yr">${esc(n.year)}</span>`:''}<h3>${esc(n.T.name)}</h3></div>
     ${n.eat?`<p class="eat">${esc(n.eat)}</p>`:''}${n.memo?`<p class="memo">${esc(n.memo)}</p>`:''}
     ${!n.eat&&!n.memo?`<p class="none">${esc(n.T.about)}</p>`:''}
+    ${n.home?`<p class="none">${n.home==='pa'?'PA':'NJ'} side lived here, so no drive counted.</p>`:''}
     <button class="link" data-do="edit" data-id="${esc(n.id)}" aria-label="Edit ${esc(n.T.name)}">${n.eat||n.year||n.memo?'Edit':'Add year and restaurant'}</button></li>`).join('');
   const more=gap>0?'Pennsylvania':'New Jersey';
   $('scoreH').textContent=gap?`${more} has done more of the driving`:'The driving is dead even';
@@ -296,7 +300,7 @@ const draw=()=>{drawPast();drawTowns();drawPlan()};
 function toast(msg,back){clearTimeout(timer);undo=back;$('toast').innerHTML=`<span>${esc(msg)}</span>${back?'<button class="link" id="undo">Undo</button>':''}`;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,back?8000:3000)}
 $('toast').onclick=e=>{if(e.target.id==='undo'){undo();$('toast').hidden=true;draw()}};
 const newId=k=>k+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const bare=n=>({k:'night',town:n.town,year:n.year||'',eat:n.eat||'',memo:n.memo||''});
+const bare=n=>({k:'night',town:n.town,year:n.year||'',eat:n.eat||'',memo:n.memo||'',home:n.home||''});
 
 $('addNight').onclick=()=>{const id=newId('night');save(id,{k:'night',town:SHEET[0].id,year:String(new Date().getFullYear()),eat:'',memo:''});editing=id;draw();$('nTown').focus()};
 $('nights').onclick=e=>{const b=e.target.closest('[data-do]');if(!b)return;const a=b.dataset.do;
@@ -304,7 +308,7 @@ $('nights').onclick=e=>{const b=e.target.closest('[data-do]');if(!b)return;const
   const id=editing;editing=null;
   if(a==='drop'){const old=bare(nights().find(n=>n.id===id));save(id,{...old,gone:true});toast('Night deleted',()=>save(id,old))}
   draw()};
-$('nights').onsubmit=e=>{e.preventDefault();save(e.target.dataset.id,{k:'night',town:$('nTown').value,year:$('nYear').value,eat:$('nEat').value.trim(),memo:$('nMemo').value.trim()});editing=null;draw();toast('Saved')};
+$('nights').onsubmit=e=>{e.preventDefault();save(e.target.dataset.id,{k:'night',town:$('nTown').value,year:$('nYear').value,eat:$('nEat').value.trim(),memo:$('nMemo').value.trim(),home:$('nHome').value});editing=null;draw();toast('Saved')};
 
 const setPlan=o=>save('plan',{k:'plan',...{town:'',date:'',time:'',eat:'',note:''},...plan(),...o});
 $('towns').onclick=e=>{const b=e.target.closest('button');if(!b)return;
