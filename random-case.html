@@ -14,9 +14,9 @@
 </head>
 <body>
 <label for="in">Your text</label>
-<textarea id="in" placeholder="Hunting Park" autofocus></textarea>
+<textarea id="in" placeholder="Type something" autofocus>Operation Epic Fury</textarea>
 <label for="out">Converted</label>
-<textarea id="out" placeholder="hUnTInG pArK" readonly></textarea>
+<textarea id="out" readonly></textarea>
 <button id="again">Shuffle again</button><button id="copy">Copy</button>
 <script>
   const input = document.getElementById('in');
@@ -28,6 +28,7 @@
       Math.random() < 0.5 ? c.toLowerCase() : c.toUpperCase()).join('');
   }
 
+  convert();
   input.addEventListener('input', convert);
   document.getElementById('again').addEventListener('click', convert);
   copy.addEventListener('click', async () => {
