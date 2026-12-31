@@ -2278,7 +2278,7 @@ $('#togoList').innerHTML = togo.length
   ? `<div class="togo">${togo.map(({ p, planned: pl }) => pl
       ? `<a class="togo-item planned" href="${hrefOf(pl)}"><b>${esc(shortName(p))}</b><span>Planned · ${esc(whenOf(pl))}</span></a>`
       : `<div class="togo-item"><b>${esc(shortName(p))}</b><span>${esc(p.state)}</span></div>`).join('')}</div>`
-  : '<div class="togo-done"><b>All ${PARKS.length}. Every one.</b>Every national park in the United States, done.</div>';
+  : `<div class="togo-done"><b>All ${PARKS.length}. Every one.</b>Every national park in the United States, done.</div>`;
 
 /* ---------- Visit detail ---------- */
 const shown = entries.filter(v => v.kind !== 'skip');
