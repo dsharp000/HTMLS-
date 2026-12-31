@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>64 National Parks Checklist</title>
-<meta name="description" content="Check off all 64 U.S. national parks on an interactive map.">
+  <title>65 National Parks Checklist</title>
+<meta name="description" content="Check off all 65 U.S. national parks on an interactive map.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%F0%9F%8F%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#7eb8a0">
-<meta property="og:title" content="64 National Parks Checklist">
-<meta property="og:description" content="Check off all 64 U.S. national parks on an interactive map.">
+<meta property="og:title" content="65 National Parks Checklist">
+<meta property="og:description" content="Check off all 65 U.S. national parks on an interactive map.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -364,15 +364,15 @@
 
 <div class="header">
   <p class="header-eyebrow">National Park Service</p>
-  <h1>64 National Parks</h1>
+  <h1>65 National Parks</h1>
   <div class="owner-bar">
     <button class="owner-btn" id="owner-btn" onclick="openOwnerModal()">Whose list?</button>
     <span class="sync-state"><i class="sync-dot" id="sync-dot"></i><span id="sync-label">Local only</span></span>
   </div>
   <div class="stats-bar">
     <div class="stat-pill">Visited: <span id="stat-visited">0</span></div>
-    <div class="stat-pill">Remaining: <span id="stat-remaining">64</span></div>
-    <div class="stat-pill">Total: <span>64</span></div>
+    <div class="stat-pill">Remaining: <span id="stat-remaining">65</span></div>
+    <div class="stat-pill">Total: <span>65</span></div>
   </div>
   <div class="progress-wrap">
     <div class="progress-fill" id="prog-fill" style="width:0%"></div>
@@ -438,7 +438,7 @@ const REGIONS = [
 const REGION_MAP = {};
 REGIONS.forEach(r => REGION_MAP[r.key] = r);
 
-// ── PARKS DATA (all 64) ───────────────────────────────────────────────────────
+// ── PARKS DATA (all 65) ───────────────────────────────────────────────────────
 // inset: null = main map | 'alaska'|'hawaii'|'samoa'|'vi' = inset map
 const PARKS = [
   // Northeast & Appalachian (6)
@@ -494,6 +494,7 @@ const PARKS = [
   { id:'glacier',       name:'Glacier',                        state:'MT',           region:'pacific-nw',lat:48.70,  lng:-113.72, inset:null },
   { id:'mt-rainier',    name:'Mount Rainier',                  state:'WA',           region:'pacific-nw',lat:46.85,  lng:-121.73, inset:null },
   { id:'n-cascades',    name:'North Cascades',                 state:'WA',           region:'pacific-nw',lat:48.70,  lng:-121.20, inset:null },
+  { id:'ocmulgee',      name:'Ocmulgee Mounds',                state:'GA',           region:'southeast', lat:32.84,  lng:-83.61,  inset:null },
   { id:'olympic',       name:'Olympic',                        state:'WA',           region:'pacific-nw',lat:47.97,  lng:-123.50, inset:null },
 
   // California (9)
