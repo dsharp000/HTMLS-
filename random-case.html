@@ -14,7 +14,7 @@
 </head>
 <body>
 <label for="in">Your text</label>
-<textarea id="in" placeholder="Type something" autofocus>Operation Epic Fury</textarea>
+<textarea id="in" placeholder="Type here" autofocus></textarea>
 <label for="out">Converted</label>
 <textarea id="out" readonly></textarea>
 <button id="again">Shuffle again</button><button id="copy">Copy</button>
@@ -23,9 +23,14 @@
   const out = document.getElementById('out');
   const copy = document.getElementById('copy');
 
-  function convert() {
-    out.value = Array.from(input.value, c =>
+  function mix(text) {
+    return Array.from(text, c =>
       Math.random() < 0.5 ? c.toLowerCase() : c.toUpperCase()).join('');
+  }
+
+  function convert() {
+    out.value = mix(input.value);
+    out.placeholder = mix('Operation Epic Fury');
   }
 
   convert();
