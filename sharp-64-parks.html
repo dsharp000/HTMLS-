@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The 64 · Sharp Discovery Tours</title>
-<meta name="description" content="The 64: every U.S. national park, in the order I reached them. A personal quest, from Sharp Discovery Tours.">
+<title>The 65 · Sharp Discovery Tours</title>
+<meta name="description" content="The 65: every U.S. national park, in the order I reached them. A personal quest, from Sharp Discovery Tours.">
 <link rel="icon" type="image/svg+xml" href="sdt-icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="sdt-icon-32.png">
 <link rel="apple-touch-icon" href="sdt-icon-180.png">
@@ -89,7 +89,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.12;
 .progress { height: 6px; background: rgba(255,255,255,.1); }
 .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--brass), var(--brass-2)); transition: width 1s ease; }
 
-/* ---------- The board (64 tiles) ---------- */
+/* ---------- The board (65 tiles) ---------- */
 .board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
 .tile { position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px dashed rgba(18,40,58,.28); background: transparent; color: var(--ink-3); padding: 8px 9px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; text-decoration: none; overflow: hidden; font: inherit; transition: transform .2s, box-shadow .2s; }
 .tile .tn { font: 600 13px/1 var(--serif); opacity: .7; }
@@ -340,7 +340,7 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
         <path d="M5 20 L20 17.4 L35 20 L20 22.6 Z" fill="currentColor" opacity=".8"/>
         <circle cx="20" cy="20" r="2.3" fill="currentColor"/>
       </svg>
-      <span class="brand-name">Sharp Discovery<small>Tours · The 64</small></span>
+      <span class="brand-name">Sharp Discovery<small>Tours · The 65</small></span>
     </a>
     <nav class="nav-links" id="navLinks">
       <a href="#board">The board</a>
@@ -358,12 +358,12 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
   <section class="hero">
     <div class="hero-art" id="heroArt"></div>
     <div class="hero-content wrap">
-      <h1>The <em>64</em>.</h1>
+      <h1>The <em>65</em>.</h1>
       <p class="lead">My quest to see every U.S. national park, from the first one to the last, in the order I got there. Who came along, what I saw, and a few pictures from each.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="#timeline">Start at park one
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-        <a class="btn btn-ghost" href="#board">See all 64</a>
+        <a class="btn btn-ghost" href="#board">See all 65</a>
       </div>
     </div>
   </section>
@@ -378,7 +378,7 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
       <div class="section-head">
         <div>
           <div class="eyebrow">The board</div>
-          <h2>All 64 at a glance</h2>
+          <h2>All 65 at a glance</h2>
         </div>
         <p>Filled in, in order, as I reach them. Tap a park to jump to its story.</p>
       </div>
@@ -441,7 +441,7 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
     </a>
     <nav>
       <a href="sharp-discovery-tours.html">Journeys</a>
-      <a href="#timeline">The 64</a>
+      <a href="#timeline">The 65</a>
       <a href="index.html">Razor's Edge</a>
     </nav>
     <div>© 2015–<span id="year"></span> Sharp Discovery Tours</div>
@@ -2035,13 +2035,17 @@ const VISITS = [
       { src: 'photos/the-64/kobuk-2026-walking-dunes.jpg', caption: 'Heading down across the dunes' },
       { src: 'photos/the-64/kobuk-2026-camp.jpg', caption: 'Our tents on the dunes beside the creek' },
     ] },
-  { park: 'amer-samoa', date: '2027-03', planned: true, title: 'The quest for Park 64', with: ['Family'], trip: 'nz-samoas-2027' },
+  { park: 'ocmulgee', date: '2027-01-30', when: 'January 30, 2027', planned: true, title: 'The newest park', with: ['Keith', 'Mike', 'Ryan'], trip: 'ocmulgee-2027',
+    notes: [
+      'Ocmulgee Mounds in Macon, Georgia became the 65th national park on December 30, 2026. A month later we are flying down to see it: Atlanta on Friday, the mounds by day on Saturday and Athens by night, then home on Sunday.',
+    ] },
+  { park: 'amer-samoa', date: '2027-03', planned: true, title: 'The quest for Park 65', with: ['Family'], trip: 'nz-samoas-2027' },
 ];
 
 /* Hero photo at the top of the page. */
 const HERO = { src: 'photos/grand-circle-2018/36-south-rim-clouds.jpg', pos: '50% 45%', alt: 'Grand Canyon from the South Rim' };
 
-/* All 64, A to Z. */
+/* All 65, A to Z. */
 const PARKS = [
   { id: 'acadia',         name: 'Acadia', state: 'ME' },
   { id: 'amer-samoa',     name: 'National Park of American Samoa', state: 'Am. Samoa' },
@@ -2090,6 +2094,7 @@ const PARKS = [
   { id: 'mt-rainier',     name: 'Mount Rainier', state: 'WA' },
   { id: 'new-river',      name: 'New River Gorge', state: 'WV' },
   { id: 'n-cascades',     name: 'North Cascades', state: 'WA' },
+  { id: 'ocmulgee',       name: 'Ocmulgee Mounds', state: 'GA' },
   { id: 'olympic',        name: 'Olympic', state: 'WA' },
   { id: 'petrified',      name: 'Petrified Forest', state: 'AZ' },
   { id: 'pinnacles',      name: 'Pinnacles', state: 'CA' },
@@ -2122,6 +2127,7 @@ const ADDED = {
   'white-sands':   '2019-12-20',
   'new-river':     '2020-12-27',
   'chiricahua':    '2026-10-20',
+  'ocmulgee':      '2026-12-30',
 };
 
 /* ---------- Helpers ---------- */
@@ -2145,7 +2151,7 @@ if (HERO.src) $('#heroArt').innerHTML = `<img src="${esc(HERO.src)}" alt="${esc(
 
 /* ---------- Work out the order ---------- */
 const unknown = VISITS.filter(v => !parkById[v.park]);
-if (unknown.length) console.warn('The 64: unknown park ids', unknown.map(v => v.park));
+if (unknown.length) console.warn('The 65: unknown park ids', unknown.map(v => v.park));
 const entries = VISITS
   .map((v, i) => ({ ...v, i, p: parkById[v.park], photos: (v.photos || []).map(photoOf), with: v.with || [], notes: [].concat(v.notes || []) }))
   .filter(v => v.p)
@@ -2162,6 +2168,7 @@ entries.forEach(v => {
 const firsts = entries.filter(v => v.kind === 'first');
 const planned = entries.filter(v => v.kind === 'planned');
 const plannedIds = new Set(planned.map(v => v.park));
+planned.forEach((v, k) => { v.n = firsts.length + 1 + k; });
 // How many national parks existed by the end of the visit's year (or month, or day, if given).
 function parksAsOf(d) {
   const [y, m = 12, day = 31] = String(d || '9999').split('-');
@@ -2178,13 +2185,13 @@ const allPhotos = park => entries.filter(v => v.park === park).flatMap(v => v.ph
 const years = firsts.map(v => parseInt(v.date, 10)).filter(Boolean);
 const states = new Set(firsts.flatMap(v => v.p.state.split(' / ')));
 const stats = [
-  [`${firsts.length}<small>/64</small>`, 'Parks visited'],
-  [64 - firsts.length, 'Still to go'],
+  [`${firsts.length}<small>/${PARKS.length}</small>`, 'Parks visited'],
+  [PARKS.length - firsts.length, 'Still to go'],
   [states.size, 'States & territories'],
   [years.length ? Math.min(...years) : '—', 'The first one'],
 ];
 $('#stats').innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
-requestAnimationFrame(() => { $('#progressBar').style.width = (firsts.length / 64 * 100) + '%'; });
+requestAnimationFrame(() => { $('#progressBar').style.width = (firsts.length / PARKS.length * 100) + '%'; });
 
 /* ---------- Board ---------- */
 const coverOf = v => {
@@ -2207,14 +2214,14 @@ $('#boardGrid').innerHTML = [
 /* ---------- Timeline ---------- */
 let newestFirst = false;
 function visitHtml(v) {
-  const label = v.kind === 'first' ? `<small>Park</small><b>${v.n}</b>` : v.kind === 'planned' ? `<small>Next</small><b>${firsts.length + 1}</b>` : `<small>Visit</small><b>${ORD(v.nth)}</b>`;
+  const label = v.kind === 'first' ? `<small>Park</small><b>${v.n}</b>` : v.kind === 'planned' ? `<small>Next</small><b>${v.n}</b>` : `<small>Visit</small><b>${ORD(v.nth)}</b>`;
   const ph = v.photos;
   return `<li class="visit ${v.kind}"${v.kind !== 'repeat' ? ` id="park-${v.park}"` : ''}>
     <div class="vnum">${label}</div>
     <article class="vcard">
       <div class="vcard-body">
         <div class="vmeta"><span class="vdate">${v.kind === 'planned' ? 'Planned · ' : ''}${esc(whenOf(v))}</span><span class="vstate">${esc(v.p.state)}</span></div>
-        <div class="vmeta" style="margin-top:8px">${v.kind !== 'repeat' ? `<span class="vtag vof">Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}</span>` : ''}<span class="vtag">${ORD(v.nth)} visit</span></div>
+        <div class="vmeta" style="margin-top:8px">${v.kind !== 'repeat' ? `<span class="vtag vof">Park ${v.n} of ${parksAsOf(v.date)}</span>` : ''}<span class="vtag">${ORD(v.nth)} visit</span></div>
         <h3><a href="${hrefOf(v)}">${esc(v.p.name)}</a></h3>
         ${v.title ? `<p class="vtitle">${esc(v.title)}</p>` : ''}
         ${v.notes.length ? `<p class="teaser">${esc(v.notes[0])}</p>` : ''}
@@ -2266,18 +2273,18 @@ $('#sortBtn').addEventListener('click', () => {
 
 /* ---------- Still to go ---------- */
 const togo = [...planned.map(v => ({ p: v.p, planned: v })), ...rest.map(p => ({ p }))];
-$('#togoHead').textContent = togo.length ? (togo.length === 1 ? 'The last one' : `The ${togo.length} that are left`) : 'All 64';
+$('#togoHead').textContent = togo.length ? (togo.length === 1 ? 'The last one' : `The ${togo.length} that are left`) : `All ${PARKS.length}`;
 $('#togoList').innerHTML = togo.length
   ? `<div class="togo">${togo.map(({ p, planned: pl }) => pl
       ? `<a class="togo-item planned" href="${hrefOf(pl)}"><b>${esc(shortName(p))}</b><span>Planned · ${esc(whenOf(pl))}</span></a>`
       : `<div class="togo-item"><b>${esc(shortName(p))}</b><span>${esc(p.state)}</span></div>`).join('')}</div>`
-  : '<div class="togo-done"><b>All 64. Every one.</b>Every national park in the United States, done.</div>';
+  : '<div class="togo-done"><b>All ${PARKS.length}. Every one.</b>Every national park in the United States, done.</div>';
 
 /* ---------- Visit detail ---------- */
 const shown = entries.filter(v => v.kind !== 'skip');
 const detail = $('#detail'), closeBtn = $('#closeBtn');
 let current = null;
-const questLabel = v => `Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}`;
+const questLabel = v => `Park ${v.n} of ${parksAsOf(v.date)}`;
 function renderDetail(v) {
   const k = shown.indexOf(v), prev = shown[k - 1], next = shown[k + 1];
   const mine = shown.filter(x => x.park === v.park);
@@ -2287,7 +2294,7 @@ function renderDetail(v) {
   const navLink = (x, dir, cls) => x ? `<a class="${cls}" href="${hrefOf(x)}"><small>${dir}</small><b>${esc(shortName(x.p))}</b><span>${esc(whenOf(x))}</span></a>` : '';
   detail.innerHTML = `
     <div class="d-hero">
-      ${cover ? `<div class="art"><img src="${esc(cover.src)}" alt="${esc(cover.caption || v.p.name)}"></div>` : `<div class="big-n" aria-hidden="true">${v.kind === 'repeat' ? ORD(v.nth) : (v.n || firsts.length + 1)}</div>`}
+      ${cover ? `<div class="art"><img src="${esc(cover.src)}" alt="${esc(cover.caption || v.p.name)}"></div>` : `<div class="big-n" aria-hidden="true">${v.kind === 'repeat' ? ORD(v.nth) : v.n}</div>`}
       <div class="wrap">
         <div class="eyebrow">${eyebrow}</div>
         <h1 id="dTitle">${esc(v.p.name)}</h1>
@@ -2344,12 +2351,12 @@ function route() {
     current = v; renderDetail(v);
     detail.classList.add('open'); detail.scrollTop = 0;
     closeBtn.hidden = false; document.body.classList.add('locked');
-    document.title = `${v.p.name} · The 64 · Sharp Discovery Tours`;
+    document.title = `${v.p.name} · The 65 · Sharp Discovery Tours`;
   } else {
     current = null;
     if (detail.classList.contains('open')) {
       detail.classList.remove('open'); closeBtn.hidden = true; document.body.classList.remove('locked');
-      document.title = 'The 64 · Sharp Discovery Tours';
+      document.title = 'The 65 · Sharp Discovery Tours';
       scrollTo(0, lastScroll);
     }
   }
