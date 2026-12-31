@@ -99,6 +99,28 @@ summary::before{content:"+";font-size:22px;margin-right:8px}[open]>summary::befo
 .card h3{font-size:clamp(28px,4vw,40px);overflow-wrap:anywhere}
 .card pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 16px/1.55 Figtree,system-ui,sans-serif}
 .card .btn{border-color:#fff;color:#fff}.card .btn:hover{background:#a3082c}.card .btn.go{background:#fff;color:#a3082c}
+/* dates */
+:root{--g:light-dark(#1c7a45,#6fd99b);--gb:light-dark(#d3f0de,#143d27);--y:light-dark(#8a5a00,#f3c65a);--yb:light-dark(#fdecc0,#46350c);--r:light-dark(#8f1430,#ff97a8);--rb:light-dark(#f7d5db,#4f1622)}
+.people{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 14px}
+.people .on{background:#c4092f;border-color:#c4092f;color:#fff}
+.join{display:grid;grid-template-columns:minmax(0,260px) 170px auto;gap:12px;align-items:end;justify-content:start}
+.say{margin:20px 0 6px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;min-height:44px;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:16px}
+.key b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;margin-right:6px}
+.g{background:var(--gb);color:var(--g)}.y{background:var(--yb);color:var(--y)}.r{background:var(--rb);color:var(--r)}
+.dates{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:32px 48px;align-items:start}
+.pager{display:flex;justify-content:space-between;margin-bottom:10px}.pager .btn:disabled{opacity:.35;cursor:default}
+.months{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.week span{text-align:center;font-size:13px;color:var(--soft)}
+.day{border:1.5px solid var(--line);border-radius:7px;background:none;min-height:50px;padding:3px 0;display:grid;grid-template-rows:22px 16px;justify-items:center;align-content:center;cursor:pointer;font-weight:600;font-size:15px;line-height:22px}
+.day.we{border-color:var(--soft)}.day.g{background:var(--gb);border-color:var(--g);color:var(--g)}.day.y{background:var(--yb);border-color:var(--y);color:var(--y)}.day.r{background:var(--rb);border-color:var(--r);color:var(--r)}
+.day:disabled{opacity:.35;cursor:default}
+.day small{font-size:13px;line-height:16px;font-weight:600}
+.best{margin-top:10px}.pager+.months{margin-top:18px}
+.best li{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:6px;justify-items:start}
+.best li strong{font-size:18px}.best p{font-size:15px;overflow-wrap:anywhere}
+.warn{background:var(--yb);color:var(--ink);padding:10px 14px;border-radius:8px;margin-top:16px;max-width:70ch}
 footer{color:var(--soft);font-size:14px}footer p{max-width:80ch}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50%;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:10px;display:flex;gap:10px;align-items:center;z-index:9;max-width:calc(100vw - 32px)}
 #toast[hidden]{display:none}#toast button{color:inherit}
@@ -106,6 +128,8 @@ footer{color:var(--soft);font-size:14px}footer p{max-width:80ch}
 @media(max-width:820px){.score .in,.plan .in{grid-template-columns:minmax(0,1fr)}
   .town{grid-template-columns:minmax(0,1fr)}.town .side{grid-template-columns:1fr 1fr;gap:10px;align-items:center}
   .grid{grid-template-columns:1fr 1fr}}
+@media(max-width:980px){.dates{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.months{grid-template-columns:minmax(0,1fr)}.months section+section{display:none}.join{grid-template-columns:1fr 1fr;justify-content:stretch}.join label:first-child{grid-column:1/-1}}
 @media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}header{min-height:540px}.top{padding-bottom:270px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -160,7 +184,7 @@ footer{color:var(--soft);font-size:14px}footer p{max-width:80ch}
 
 <section class="band plan" id="plan"><div class="in">
   <div><h2>Plan the next night</h2>
-    <p class="lead">Pick a town above or here. The invitation updates as you type.</p>
+    <p class="lead">Pick a town above or here. The invitation updates as you type. Not sure when? <a href="#dates">See which dates work for everyone</a>.</p>
     <form id="planForm" class="grid">
       <label class="w">Town<select id="pTown"></select></label>
       <label>Date<input type="date" id="pDate"></label>
@@ -170,6 +194,24 @@ footer{color:var(--soft);font-size:14px}footer p{max-width:80ch}
     </form></div>
   <div class="card"><h3 id="cTown"></h3><pre id="cText"></pre>
     <div class="acts" id="cActs"><button class="btn go" id="copy">Copy invitation</button><a class="btn" id="cal" target="_blank" rel="noopener">Google Calendar</a><a class="btn" id="eat" target="_blank" rel="noopener">Find restaurants</a><button class="btn" id="went">We went!</button></div>
+  </div>
+</div></section>
+
+<section class="band" id="dates"><div class="in">
+  <h2>When can everyone make it?</h2>
+  <p class="lead">Add your name, then tap the days: once for free, twice for maybe, three times for can't. A fourth tap clears it.</p>
+  <p class="warn" id="warn">Not connected to the shared copy, so dates you add here stay on this device.</p>
+  <div class="people" id="people"></div>
+  <form class="join" id="join">
+    <label>Your name<input id="jName" required maxlength="40" autocomplete="off"></label>
+    <label>Coming from<select id="jSide"><option value="pa">PA side</option><option value="nj">NJ side</option></select></label>
+    <button class="btn go">Add me</button>
+  </form>
+  <div class="say" id="say" role="status"></div>
+  <div class="key"><span><b class="g">✓</b>Free</span><span><b class="y">?</b>Maybe</span><span><b class="r">✕</b>Can't</span><span>The number under a day is how many are free.</span></div>
+  <div class="dates">
+    <div><div class="pager"><button class="btn" id="prev">Earlier</button><button class="btn" id="later">Later</button></div><div class="months" id="months"></div></div>
+    <div><h3>Best dates so far</h3><ul class="best" id="best"></ul><button class="btn" id="ask">Copy a link for the group</button></div>
   </div>
 </div></section>
 </main>
@@ -295,7 +337,32 @@ function drawPlan(fields=true){
     const e=new Date(w);e.setHours(e.getHours()+3);
     $('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Rutgers Night: '+t.name)+'&dates='+f(w)+'/'+f(e)+'&location='+encodeURIComponent([p.eat,place(t)].filter(Boolean).join(', '))+'&details='+encodeURIComponent(p.note||'')}
 }
-const draw=()=>{drawPast();drawTowns();drawPlan()};
+
+// Availability: one record per person, {k:'person', name, side, days:{'2027-01-09':'g'|'y'|'r'}}.
+const ME='rutgers-nights-me',ymd=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const MARK={g:'✓',y:'?',r:'✕'},SAY={g:'free',y:'maybe',r:"can't"};
+let me='',page=0;try{me=localStorage.getItem(ME)||''}catch{}
+const setMe=id=>{me=id;try{localStorage.setItem(ME,id)}catch{}};
+const people=()=>Object.entries(rec).filter(([,p])=>p.k==='person'&&!p.gone).map(([id,p])=>({id,name:String(p.name||'Someone'),side:p.side==='nj'?'NJ':'PA',days:p.days||{}})).sort((a,b)=>a.side<b.side?1:a.side>b.side?-1:a.name.localeCompare(b.name));
+const today=()=>{const n=new Date();return ymd(n.getFullYear(),n.getMonth(),n.getDate())};
+const day=k=>{const[y,m,d]=k.split('-');return new Date(+y,m-1,+d)};
+const long=k=>day(k).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+function drawDates(){
+  const P=people(),my=P.find(p=>p.id===me),now=new Date(),t0=today(),focus=document.activeElement?.dataset?.day;
+  $('people').innerHTML=P.map(p=>`<button class="btn${p===my?' on':''}" data-me="${esc(p.id)}" aria-pressed="${p===my}">${esc(p.name)}, ${p.side}</button>`).join('');
+  $('say').innerHTML=my?`<span>Marking dates for ${esc(my.name)}</span><button class="link" data-out="1">Remove ${esc(my.name)}</button>`:`<span>${P.length?'Tap your name to mark your dates, or add yourself.':'Nobody has added dates yet. Be the first.'}</span>`;
+  $('prev').disabled=page===0;$('later').disabled=page>=11;
+  $('months').innerHTML=[page,page+1].map(o=>{const f=new Date(now.getFullYear(),now.getMonth()+o,1),y=f.getFullYear(),m=f.getMonth(),n=new Date(y,m+1,0).getDate();
+    return`<section><h3>${f.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h3><div class="week">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')}${Array.from({length:n},(_,i)=>{
+      const k=ymd(y,m,i+1),v=MARK[my?.days[k]]?my.days[k]:'',c=P.filter(p=>p.days[k]==='g').length,w=(f.getDay()+i)%7;
+      return`<button class="day ${v}${w>4?' we':''}" data-day="${k}"${i?'':` style="grid-column:${w+1}"`}${k<t0?' disabled':''} aria-label="${long(k)}${v?', you: '+SAY[v]:''}${c?`, ${c} free`:''}">${i+1}<small>${v?MARK[v]:''}${c?' '+c:''}</small></button>`}).join('')}</div></section>`}).join('');
+  if(focus)document.querySelector(`[data-day="${focus}"]`)?.focus({preventScroll:true});
+  const D={};P.forEach(p=>{for(const k in p.days)if(/^\d{4}-\d\d-\d\d$/.test(k)&&k>=t0&&MARK[p.days[k]])(D[k]??={g:[],y:[],r:[]})[p.days[k]].push(p.name)});
+  const val=d=>d.g.length+d.y.length/2,L=Object.entries(D).filter(([,d])=>val(d)).sort(([a,x],[b,z])=>val(z)-val(x)||x.r.length-z.r.length||(a<b?-1:1)).slice(0,5);
+  $('best').innerHTML=L.map(([k,d])=>{const said=[...d.g,...d.y,...d.r].length;return`<li><strong>${long(k)}</strong><p>${[['g','Free'],['y','Maybe'],['r',"Can't"]].filter(([v])=>d[v].length).map(([v,l])=>`${l}: ${esc(d[v].join(', '))}`).join('<br>')}${said<P.length?`<br>No answer yet: ${P.length-said}`:''}</p>
+    <button class="btn${plan().date===k?' go':''}" data-use="${k}">${plan().date===k?'Date picked':'Use this date'}</button></li>`}).join('')||'<li><p>The top five dates show up here once people mark when they\'re free. A maybe counts as half.</p></li>';
+}
+const draw=()=>{drawPast();drawTowns();drawPlan();drawDates()};
 
 function toast(msg,back){clearTimeout(timer);undo=back;$('toast').innerHTML=`<span>${esc(msg)}</span>${back?'<button class="link" id="undo">Undo</button>':''}`;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,back?8000:3000)}
 $('toast').onclick=e=>{if(e.target.id==='undo'){undo();$('toast').hidden=true;draw()}};
@@ -315,7 +382,7 @@ $('towns').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.plan){const id=b.dataset.plan;if(plan().town!==id)setPlan({town:id,eat:''});drawTowns();drawPlan();$('plan').scrollIntoView();return}
   const r={...rec[b.dataset.rm]},i=b.dataset.rm;save(i,{...r,gone:true});draw();toast(r.name+' removed',()=>save(i,{...r,gone:false}))};
 $('planForm').onsubmit=e=>e.preventDefault();
-$('planForm').oninput=e=>{const town=$('pTown').value;setPlan({town,date:$('pDate').value,time:$('pTime').value,eat:$('pEat').value,note:$('pNote').value});drawPlan(false);if(e.target.id==='pTown')drawTowns()};
+$('planForm').oninput=e=>{const town=$('pTown').value;setPlan({town,date:$('pDate').value,time:$('pTime').value,eat:$('pEat').value,note:$('pNote').value});drawPlan(false);if(e.target.id==='pTown')drawTowns();if(e.target.id==='pDate')drawDates()};
 $('copy').onclick=async()=>{const t=towns().find(t=>t.id===plan().town),s='Rutgers Night: '+t.name+'\n'+invite(plan(),t);
   try{await navigator.clipboard.writeText(s);toast('Invitation copied')}catch{getSelection().selectAllChildren($('cText'));toast('Copy was blocked. The text is selected, so copy it by hand.')}};
 $('went').onclick=()=>{const old={...plan()},id=newId('night');
@@ -324,6 +391,19 @@ $('went').onclick=()=>{const old={...plan()},id=newId('night');
   toast('Moved to where we\'ve been',()=>{save(id,{...rec[id],gone:true});setPlan(old)})};
 $('townForm').onsubmit=e=>{e.preventDefault();const name=$('tName').value.trim();if(!name)return;
   save(newId('town'),{k:'town',name,pa:mins($('tPa').value),nj:mins($('tNj').value),cute:+$('tCute').value,fun:+$('tFun').value});e.target.reset();draw();toast(name+' added')};
+$('join').onsubmit=e=>{e.preventDefault();const name=$('jName').value.trim();if(!name)return;
+  const same=people().find(p=>p.name.toLowerCase()===name.toLowerCase()&&p.side.toLowerCase()===$('jSide').value);
+  if(same){setMe(same.id);toast(same.name+' is already on the list, so we picked that name')}else{const id=newId('person');save(id,{k:'person',name,side:$('jSide').value,days:{}});setMe(id)}
+  $('jName').value='';drawDates()};
+$('dates').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.me){setMe(d.me===me?'':d.me);drawDates()}
+  else if(d.day){const p=rec[me];if(!p||p.gone||p.k!=='person'){toast('Tap your name or add yourself first');return}
+    const days={...p.days},n={g:'y',y:'r',r:''}[days[d.day]]??'g';if(n)days[d.day]=n;else delete days[d.day];save(me,{...p,days});drawDates()}
+  else if(d.out){const id=me,p={...rec[id]};save(id,{...p,gone:true});setMe('');drawDates();toast(p.name+' removed',()=>{save(id,{...p,gone:false});setMe(id)})}
+  else if(d.use){setPlan({date:d.use});drawPlan();drawDates();toast('Date added to the plan')}};
+$('prev').onclick=()=>{page--;drawDates()};$('later').onclick=()=>{page++;drawDates()};
+$('ask').onclick=async()=>{const s='When can you make the next Rutgers Night? Add your dates here: https://razors-edge.xyz/rutgers-nights.html#dates';
+  try{await navigator.clipboard.writeText(s);toast('Message and link copied')}catch{toast('Copy was blocked. The link is razors-edge.xyz/rutgers-nights.html#dates')}};
 for(const i of['sort','minN','maxD','again'])$(i).onchange=drawTowns;
 
 // Called by the sync script below with the shared copy.
@@ -333,9 +413,9 @@ window.rutgersSync={
     for(const i in rec)if((rec[i].t||0)>(+remote[i]?.t||0))push?.(i,rec[i]);
     if(!fresh)return;keep();
     // Leave a form alone while someone is typing in it.
-    if(!editing)drawPast();drawTowns();drawPlan(!$('planForm').contains(document.activeElement))},
+    if(!editing)drawPast();drawTowns();drawPlan(!$('planForm').contains(document.activeElement));drawDates()},
   on(fn){push=fn},
-  status(s){$('sync').textContent=s}};
+  status(s,ok){$('sync').textContent=s;$('warn').hidden=!!ok}};
 
 // Dusk on the river: two towns joined by a six-span truss bridge.
 {
@@ -382,7 +462,7 @@ const firebaseConfig = {
   onValue(ref(db,'rutgers-nights'),snap=>{
     S.on((id,r)=>set(ref(db,'rutgers-nights/'+id),r).catch(off));
     S.merge(snap.val()||{});
-    S.status('Shared: anyone who opens this page sees these nights and plans, and can change them.');
+    S.status('Shared: anyone who opens this page sees these nights and plans, and can change them.',true);
   },off);
 }catch(e){console.warn('Rutgers Nights sync:',e);S.status('Saved on this device only. The shared copy is not available.')}
 </script>
