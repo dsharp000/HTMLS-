@@ -2035,7 +2035,11 @@ const VISITS = [
       { src: 'photos/the-64/kobuk-2026-walking-dunes.jpg', caption: 'Heading down across the dunes' },
       { src: 'photos/the-64/kobuk-2026-camp.jpg', caption: 'Our tents on the dunes beside the creek' },
     ] },
-  { park: 'amer-samoa', date: '2027-03', planned: true, title: 'The quest for Park 64', with: ['Family'], trip: 'nz-samoas-2027' },
+  { park: 'ocmulgee', date: '2027-01-30', when: 'January 30, 2027', planned: true, title: 'The newest park', with: ['Keith', 'Mike', 'Ryan'], trip: 'ocmulgee-2027',
+    notes: [
+      'Ocmulgee Mounds in Macon, Georgia became the 65th national park on December 30, 2026. A month later we are flying down to see it: Atlanta on Friday, the mounds by day on Saturday and Athens by night, then home on Sunday.',
+    ] },
+  { park: 'amer-samoa', date: '2027-03', planned: true, title: 'The quest for Park 65', with: ['Family'], trip: 'nz-samoas-2027' },
 ];
 
 /* Hero photo at the top of the page. */
@@ -2164,6 +2168,7 @@ entries.forEach(v => {
 const firsts = entries.filter(v => v.kind === 'first');
 const planned = entries.filter(v => v.kind === 'planned');
 const plannedIds = new Set(planned.map(v => v.park));
+planned.forEach((v, k) => { v.n = firsts.length + 1 + k; });
 // How many national parks existed by the end of the visit's year (or month, or day, if given).
 function parksAsOf(d) {
   const [y, m = 12, day = 31] = String(d || '9999').split('-');
@@ -2209,14 +2214,14 @@ $('#boardGrid').innerHTML = [
 /* ---------- Timeline ---------- */
 let newestFirst = false;
 function visitHtml(v) {
-  const label = v.kind === 'first' ? `<small>Park</small><b>${v.n}</b>` : v.kind === 'planned' ? `<small>Next</small><b>${firsts.length + 1}</b>` : `<small>Visit</small><b>${ORD(v.nth)}</b>`;
+  const label = v.kind === 'first' ? `<small>Park</small><b>${v.n}</b>` : v.kind === 'planned' ? `<small>Next</small><b>${v.n}</b>` : `<small>Visit</small><b>${ORD(v.nth)}</b>`;
   const ph = v.photos;
   return `<li class="visit ${v.kind}"${v.kind !== 'repeat' ? ` id="park-${v.park}"` : ''}>
     <div class="vnum">${label}</div>
     <article class="vcard">
       <div class="vcard-body">
         <div class="vmeta"><span class="vdate">${v.kind === 'planned' ? 'Planned · ' : ''}${esc(whenOf(v))}</span><span class="vstate">${esc(v.p.state)}</span></div>
-        <div class="vmeta" style="margin-top:8px">${v.kind !== 'repeat' ? `<span class="vtag vof">Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}</span>` : ''}<span class="vtag">${ORD(v.nth)} visit</span></div>
+        <div class="vmeta" style="margin-top:8px">${v.kind !== 'repeat' ? `<span class="vtag vof">Park ${v.n} of ${parksAsOf(v.date)}</span>` : ''}<span class="vtag">${ORD(v.nth)} visit</span></div>
         <h3><a href="${hrefOf(v)}">${esc(v.p.name)}</a></h3>
         ${v.title ? `<p class="vtitle">${esc(v.title)}</p>` : ''}
         ${v.notes.length ? `<p class="teaser">${esc(v.notes[0])}</p>` : ''}
@@ -2268,18 +2273,18 @@ $('#sortBtn').addEventListener('click', () => {
 
 /* ---------- Still to go ---------- */
 const togo = [...planned.map(v => ({ p: v.p, planned: v })), ...rest.map(p => ({ p }))];
-$('#togoHead').textContent = togo.length ? (togo.length === 1 ? 'The last one' : `The ${togo.length} that are left`) : 'All 65';
+$('#togoHead').textContent = togo.length ? (togo.length === 1 ? 'The last one' : `The ${togo.length} that are left`) : `All ${PARKS.length}`;
 $('#togoList').innerHTML = togo.length
   ? `<div class="togo">${togo.map(({ p, planned: pl }) => pl
       ? `<a class="togo-item planned" href="${hrefOf(pl)}"><b>${esc(shortName(p))}</b><span>Planned · ${esc(whenOf(pl))}</span></a>`
       : `<div class="togo-item"><b>${esc(shortName(p))}</b><span>${esc(p.state)}</span></div>`).join('')}</div>`
-  : '<div class="togo-done"><b>All 65. Every one.</b>Every national park in the United States, done.</div>';
+  : `<div class="togo-done"><b>All ${PARKS.length}. Every one.</b>Every national park in the United States, done.</div>`;
 
 /* ---------- Visit detail ---------- */
 const shown = entries.filter(v => v.kind !== 'skip');
 const detail = $('#detail'), closeBtn = $('#closeBtn');
 let current = null;
-const questLabel = v => `Park ${v.kind === 'first' ? v.n : firsts.length + 1} of ${parksAsOf(v.date)}`;
+const questLabel = v => `Park ${v.n} of ${parksAsOf(v.date)}`;
 function renderDetail(v) {
   const k = shown.indexOf(v), prev = shown[k - 1], next = shown[k + 1];
   const mine = shown.filter(x => x.park === v.park);
@@ -2289,7 +2294,7 @@ function renderDetail(v) {
   const navLink = (x, dir, cls) => x ? `<a class="${cls}" href="${hrefOf(x)}"><small>${dir}</small><b>${esc(shortName(x.p))}</b><span>${esc(whenOf(x))}</span></a>` : '';
   detail.innerHTML = `
     <div class="d-hero">
-      ${cover ? `<div class="art"><img src="${esc(cover.src)}" alt="${esc(cover.caption || v.p.name)}"></div>` : `<div class="big-n" aria-hidden="true">${v.kind === 'repeat' ? ORD(v.nth) : (v.n || firsts.length + 1)}</div>`}
+      ${cover ? `<div class="art"><img src="${esc(cover.src)}" alt="${esc(cover.caption || v.p.name)}"></div>` : `<div class="big-n" aria-hidden="true">${v.kind === 'repeat' ? ORD(v.nth) : v.n}</div>`}
       <div class="wrap">
         <div class="eyebrow">${eyebrow}</div>
         <h1 id="dTitle">${esc(v.p.name)}</h1>
