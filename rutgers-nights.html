@@ -46,6 +46,8 @@ header{position:relative;background:#c4092f;color:#fff;overflow:hidden;display:g
 header>svg{position:absolute;inset:auto 0 0;width:100%;height:100%}
 .top{position:relative;padding:clamp(56px,7vw,76px) max(5vw,16px) 300px;width:100%}
 .top p{font-size:clamp(17px,2vw,20px);max-width:44ch;margin-top:12px}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;background:#fff;color:#a3082c;font-weight:600;text-decoration:none}nav a:hover{background:#ffe3e7}nav a:focus-visible{outline-color:#fff}
 .bank{position:absolute;bottom:16px;font-weight:700;font-size:15px}
 .bank.l{left:max(5vw,16px)}.bank.r{right:max(5vw,16px);text-align:right}
 
@@ -92,7 +94,7 @@ summary::before{content:"+";font-size:22px;margin-right:8px}[open]>summary::befo
 .grid .w{grid-column:1/-1}
 
 /* plan */
-.plan{background:var(--tint)}
+.plan,.tint{background:var(--tint)}
 .plan .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 56px}
 .plan .grid{grid-template-columns:1fr 1fr;margin-top:22px}
 .card{background:#c4092f;color:#fff;border-radius:14px;padding:clamp(22px,3vw,34px);align-self:start;display:grid;gap:14px}
@@ -107,7 +109,7 @@ summary::before{content:"+";font-size:22px;margin-right:8px}[open]>summary::befo
 .say{margin:20px 0 6px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;min-height:44px;font-weight:600}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:16px}
 .key b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;margin-right:6px}
-.g{background:var(--gb);color:var(--g)}.y{background:var(--yb);color:var(--y)}.r{background:var(--rb);color:var(--r)}
+.key .g{background:var(--gb);color:var(--g)}.key .y{background:var(--yb);color:var(--y)}.key .r{background:var(--rb);color:var(--r)}
 .dates{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:32px 48px;align-items:start}
 .pager{display:flex;justify-content:space-between;margin-bottom:10px}.pager .btn:disabled{opacity:.35;cursor:default}
 .months{display:grid;grid-template-columns:1fr 1fr;gap:28px}
@@ -137,7 +139,7 @@ footer{color:var(--soft);font-size:14px}footer p{max-width:80ch}
 <body>
 <header>
   <svg id="art" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-  <div class="top"><div class="in"><h1>Rutgers Nights</h1><p id="sub"></p></div></div>
+  <div class="top"><div class="in"><h1>Rutgers Nights</h1><p id="sub"></p><nav aria-label="Jump to"><a href="#past">Where we've been</a><a href="#next">Future locations</a><a href="#dates">Available dates</a></nav></div></div>
   <div class="bank l">Pennsylvania</div>
   <div class="bank r">New Jersey</div>
 </header>
@@ -153,6 +155,24 @@ footer{color:var(--soft);font-size:14px}footer p{max-width:80ch}
 <section class="band score"><div class="in">
   <div><h2 id="scoreH"></h2><p class="lead" id="scoreP"></p></div>
   <div class="tot" id="tot"></div>
+</div></section>
+
+<section class="band tint" id="dates"><div class="in">
+  <h2>When can everyone make it?</h2>
+  <p class="lead">Add your name, then tap the days: once for free, twice for maybe, three times for can't. A fourth tap clears it.</p>
+  <p class="warn" id="warn">Not connected to the shared copy, so dates you add here stay on this device.</p>
+  <div class="people" id="people"></div>
+  <form class="join" id="join">
+    <label>Your name<input id="jName" required maxlength="40" autocomplete="off"></label>
+    <label>Coming from<select id="jSide"><option value="pa">PA side</option><option value="nj">NJ side</option></select></label>
+    <button class="btn go">Add me</button>
+  </form>
+  <div class="say" id="say" role="status"></div>
+  <div class="key"><span><b class="g">✓</b>Free</span><span><b class="y">?</b>Maybe</span><span><b class="r">✕</b>Can't</span><span>The number under a day is how many are free.</span></div>
+  <div class="dates">
+    <div><div class="pager"><button class="btn" id="prev">Earlier</button><button class="btn" id="later">Later</button></div><div class="months" id="months"></div></div>
+    <div><h3>Best dates so far</h3><ul class="best" id="best"></ul><button class="btn" id="ask">Copy a link for the group</button></div>
+  </div>
 </div></section>
 
 <section class="band" id="next"><div class="in">
@@ -194,24 +214,6 @@ footer{color:var(--soft);font-size:14px}footer p{max-width:80ch}
     </form></div>
   <div class="card"><h3 id="cTown"></h3><pre id="cText"></pre>
     <div class="acts" id="cActs"><button class="btn go" id="copy">Copy invitation</button><a class="btn" id="cal" target="_blank" rel="noopener">Google Calendar</a><a class="btn" id="eat" target="_blank" rel="noopener">Find restaurants</a><button class="btn" id="went">We went!</button></div>
-  </div>
-</div></section>
-
-<section class="band" id="dates"><div class="in">
-  <h2>When can everyone make it?</h2>
-  <p class="lead">Add your name, then tap the days: once for free, twice for maybe, three times for can't. A fourth tap clears it.</p>
-  <p class="warn" id="warn">Not connected to the shared copy, so dates you add here stay on this device.</p>
-  <div class="people" id="people"></div>
-  <form class="join" id="join">
-    <label>Your name<input id="jName" required maxlength="40" autocomplete="off"></label>
-    <label>Coming from<select id="jSide"><option value="pa">PA side</option><option value="nj">NJ side</option></select></label>
-    <button class="btn go">Add me</button>
-  </form>
-  <div class="say" id="say" role="status"></div>
-  <div class="key"><span><b class="g">✓</b>Free</span><span><b class="y">?</b>Maybe</span><span><b class="r">✕</b>Can't</span><span>The number under a day is how many are free.</span></div>
-  <div class="dates">
-    <div><div class="pager"><button class="btn" id="prev">Earlier</button><button class="btn" id="later">Later</button></div><div class="months" id="months"></div></div>
-    <div><h3>Best dates so far</h3><ul class="best" id="best"></ul><button class="btn" id="ask">Copy a link for the group</button></div>
   </div>
 </div></section>
 </main>
